@@ -7,18 +7,19 @@ import {
 } from '../lib/lunar-flow.mjs';
 
 export const surfaceVertex = `
-varying vec3 vPosition, vNormal, vView;
+varying vec3 vPosition, vNormal, vView, vEye;
 varying vec2 vUv;
 void main(){
   vPosition=position; vUv=uv;
   vec4 mv=modelViewMatrix*vec4(position,1.);
+  vEye=normalize(-modelViewMatrix[3].xyz);
   vView=mv.xyz; vNormal=normalMatrix*normal;
   gl_Position=projectionMatrix*mv;
 }`;
 export const surfaceFragment = `
-uniform float uProgress, uSpin, uTime;
+uniform float uProgress, uSpin, uTime, uPhase, uPaper;
 uniform sampler2D uTexture;
-varying vec3 vPosition, vNormal, vView;
+varying vec3 vPosition, vNormal, vView, vEye;
 varying vec2 vUv;
 ${erosionGLSL}
 ${lunarNotchGLSL}
@@ -41,11 +42,22 @@ void main(){
   vec2 uv=vec2(vUv.x+uSpin/6.2831853,vUv.y);
   vec3 tex=texture2D(uTexture,uv,min(3.,feather*2.7)).rgb;
   float lum=dot(tex,vec3(.299,.587,.114));
-  float light=.48+.55*pow(max(0.,dot(p,normalize(vec3(.75,.35,1.8)))),.5);
-  float shadow=mix(.30,1.,smoothstep(-.68,.15,p.x+sin(p.y*3.)*.04));
-  float alpha=rim*remaining*cutaway;
-  vec3 color=vec3(.94,.95,.91)*pow(lum,.46)*1.16*light*shadow;
-  gl_FragColor=vec4(color,alpha);
+  // Rotate incident sunlight from a sliver through quadrature to full.
+  float angle=(1.-uPhase)*3.14159265;
+  // Express the phase in the viewer's frame even when the moon sits off-axis.
+  vec3 eye=normalize(vEye);
+  vec3 right=normalize(cross(vec3(0.,1.,0.),eye));
+  vec3 sun=normalize(right*.968+cross(eye,right)*.25)*sin(angle)+eye*cos(angle);
+  float diffuse=dot(p,sun);
+  float light=smoothstep(-.045,.07,diffuse)*(.46+.54*sqrt(max(0.,diffuse)));
+  float earthshine=.095+.21*(1.-light);
+  vec3 rock=vec3(.86,.941,1.)*pow(lum,.52);
+  vec3 color=rock*(light*1.21+earthshine*vec3(.39,.63,.88));
+  float limb=pow(1.-facing,3.);
+  color+=limb*vec3(.14,.28,.38)*(.4+.6*light);
+  color*=1.-uPaper*.14;
+  float edge=mix(cutaway,1.,(1.-smoothstep(0.,.27,uProgress))*.97);
+  gl_FragColor=vec4(color,rim*remaining*edge);
 }`;
 
 export const flowVertex = `
@@ -118,8 +130,8 @@ void main(){
   if(r>.5) discard;
   vec3 tex=texture2D(uTexture,vec2(vUv.x+uSpin/6.2831853,vUv.y)).rgb;
   float lum=dot(tex,vec3(.299,.587,.114));
-  vec3 milk=vec3(.96,.95,.91)*(.4+.6*pow(lum,.75))*vLight;
-  vec3 color=mix(milk,vec3(.35,.34,.32),uPaper);
+  vec3 milk=vec3(.64,.86,1.)*(.4+.6*pow(lum,.75))*vLight;
+  vec3 color=mix(milk,vec3(.13,.39,.57),uPaper);
   color=mix(color,vTargetColor,vGather);
   float grain=1.-smoothstep(.10,.5,r);
   if(vInk<=0.){ gl_FragColor=vec4(color,vAlpha*grain); return; }

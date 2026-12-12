@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/content-meta.css';
+import '../styles/navigation.css';
+import QuickSearch from '../components/QuickSearch.astro';
 import Seo from '../components/Seo.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Footer from '../components/Footer.astro';
@@ -22,8 +24,16 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Opt into cross-document transitions before external stylesheets load. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#030512" />
+    <meta name="theme-color" content="#050c18" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Seo {title} {description} {page} {article} {noindex} />
     <title>{title}</title>
@@ -35,7 +45,7 @@ const {
           document.documentElement.dataset.theme = 'paper';
           document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', '#eef0f5');
+            ?.setAttribute('content', '#f3f7fa');
         }
       } catch {}
     </script>
@@ -68,25 +78,85 @@ const {
     <div class="paper-grain" aria-hidden="true"></div>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Feedstar 首页">
-        <span class="brand-lockup">
-          <Wordmark />
-          <span class="brand-caption">PERSONAL OBSERVATORY</span>
-        </span>
+        <svg
+          viewBox="0 0 48 48"
+          class="brand-icon"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="24" cy="24" r="14" />
+          <ellipse
+            cx="24"
+            cy="24"
+            rx="23"
+            ry="7"
+            transform="rotate(-35 24 24)"
+          />
+          <path
+            d="M36 2Q36 10 44 10Q36 10 36 18Q36 10 28 10Q36 10 36 2"
+            fill="currentColor"
+            stroke="none"
+          />
+        </svg>
+        <Wordmark />
       </a>
-      <nav aria-label="主导航">
-        {siteNavigation.map((item) => (
-          <a
-            href={item.href}
-            aria-current={page === item.page ? 'page' : undefined}
-          >
-            <span class="nav-number">{item.number}</span> {item.label}
-          </a>
-        ))}
+      <nav id="site-nav" aria-label="主导航">
+        {siteNavigation
+          .filter((item) => item.page !== 'search')
+          .map((item) => (
+            <a
+              href={item.href}
+              aria-current={page === item.page ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
       </nav>
-      <button class="theme-toggle" aria-label="切换明暗主题" title="纸 / 墨">
-        <span class="theme-orb"></span>
-      </button>
+      <div class="nav-tools">
+        <a
+          class="nav-search"
+          href="/search/"
+          aria-current={page === 'search' ? 'page' : undefined}
+          aria-label="搜索"
+          title="搜索 (Ctrl / ⌘ + K)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <span>搜索</span>
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </a>
+        <button
+          class="theme-toggle"
+          aria-label="切换明暗主题"
+          title="切换明暗主题"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun">
+            <circle cx="12" cy="12" r="4.3" />
+            <path d="M12 1v2.2M12 20.8V23M1 12h2.2m17.6 0H23M4.22 4.22l1.56 1.56m12.44 12.44 1.56 1.56M4.22 19.78l1.56-1.56M18.22 5.78l1.56-1.56" />
+          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="crescent">
+            <path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2 9.2 9.2 0 1 0 20.8 14.4Z" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="nav-menu"
+          aria-label="菜单"
+          aria-expanded="false"
+          aria-controls="site-nav"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 8h20" />
+            <path d="M2 16h20" />
+          </svg>
+        </button>
+      </div>
     </header>
+    {page !== 'search' && <QuickSearch />}
     <main id="main">
       <slot />
     </main>
@@ -96,20 +166,8 @@ const {
       import { createPointer } from '../scripts/pointer';
       import { createTitleMotion } from '../scripts/title-motion';
       import { createChapters } from '../scripts/chapters';
-      document.addEventListener('keydown', (event) => {
-        if (
-          (event.ctrlKey || event.metaKey) &&
-          event.key.toLowerCase() === 'k' &&
-          !event.altKey
-        ) {
-          event.preventDefault();
-          const field =
-            document.querySelector<HTMLInputElement>('#search-query');
-          if (field && document.documentElement.dataset.boot === 'done')
-            field.focus();
-          else location.assign('/search/');
-        }
-      });
+      import { initNavigation } from '../scripts/navigation';
+      initNavigation();
       createPointer();
       createTitleMotion();
       createChapters();
@@ -140,7 +198,7 @@ const {
       );
       const header = document.querySelector('.site-header');
       const updateHeader = () =>
-        header?.classList.toggle('is-scrolled', scrollY > 30);
+        header?.classList.toggle('is-scrolled', scrollY > 36);
       window.addEventListener('scroll', updateHeader, { passive: true });
       updateHeader();
       const io = new IntersectionObserver(
@@ -151,7 +209,7 @@ const {
               io.unobserve(e.target);
             }
         },
-        { threshold: 0.12 },
+        { threshold: 0.03 },
       );
       document
         .querySelectorAll('[data-reveal]')

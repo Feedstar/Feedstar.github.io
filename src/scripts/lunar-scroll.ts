@@ -17,6 +17,7 @@ export function createLunarScroll(journey: HTMLElement) {
         !reduced.matches &&
         !touching &&
         !document.hidden &&
+        !document.querySelector('dialog[open]') &&
         journey.dataset.static !== 'true' &&
         document.documentElement.dataset.boot === 'done',
     }),
@@ -59,6 +60,7 @@ export function createLunarScroll(journey: HTMLElement) {
     const target = event.target as HTMLElement;
     if (
       event.key === 'Escape' ||
+      target.closest('dialog') ||
       target.closest('input, textarea, select, [contenteditable="true"]')
     ) {
       snap.interrupt();

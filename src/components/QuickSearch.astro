@@ -1,0 +1,38 @@
+---
+import { kindLabels } from '../lib/content-directory';
+---
+
+<dialog
+  class="quick-search"
+  aria-label="全站搜索"
+  data-kinds={JSON.stringify(kindLabels)}
+>
+  <div class="quick-window">
+    <form role="search" action="/search/" method="get">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="7.5" />
+        <path d="m16 16 5 5" />
+      </svg>
+      <input
+        type="text"
+        inputmode="search"
+        autofocus
+        aria-label="搜索关键词"
+        name="q"
+        placeholder="搜索实验、手记和工作文档"
+        maxlength="160"
+        autocomplete="off"
+      />
+      <button type="button" aria-label="关闭搜索">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 5 14 14M5 19 19 5" />
+        </svg>
+      </button>
+    </form>
+    <p role="status" aria-live="polite"></p>
+    <div class="quick-options"></div>
+    <a class="quick-more" href="/search/">
+      打开完整搜索页 <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</dialog>

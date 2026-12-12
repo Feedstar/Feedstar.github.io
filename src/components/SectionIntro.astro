@@ -12,6 +12,7 @@ interface Props {
   action: string;
   id: string;
   icon?: string;
+  compact?: boolean;
 }
 const {
   number,
@@ -24,19 +25,37 @@ const {
   href,
   action,
   id,
+  compact = false,
   icon = '↓',
 } = Astro.props;
 ---
 
-<section class="section-intro" aria-labelledby={id}>
+<section
+  class:list={['section-intro', { 'section-intro-compact': compact }]}
+  aria-labelledby={id}
+>
   <div class="section-intro-inner">
     <div class="section-intro-meta">
       <span>
         FEEDSTAR / {number} <i aria-hidden="true">—</i> {label}
       </span>
+      {compact && (
+        <svg
+          class="section-signal"
+          aria-hidden="true"
+          width="110"
+          height="20"
+          viewBox="0 0 110 20"
+          fill="none"
+          stroke="currentColor"
+        >
+          <path d="M0 10H10C17 10 18 1 25 1S35 19 42 19S52 4 59 4S69 15 76 15S85 8 92 8S99 10 105 10" />
+          <circle cx="107" cy="10" r="2" fill="currentColor" />
+        </svg>
+      )}
       <span>{detail}</span>
     </div>
-    <h1 id={id}>
+    <h1 id={id} aria-label={compact ? title : undefined}>
       <span>{first}</span> <em>{second}</em>
     </h1>
     <div class="section-intro-bottom">

@@ -1,4 +1,4 @@
-import { clamp, smoothstep } from '../lib/erosion.mjs';
+import { smoothstep } from '../lib/erosion.mjs';
 
 // Native scrolling drives the content chapters in both directions.
 export function createChapters() {
@@ -10,7 +10,6 @@ export function createChapters() {
   const cards = Array.from(
     document.querySelectorAll<HTMLElement>('.study-card'),
   );
-  const notesMark = document.querySelector<HTMLElement>('.notes-asterisk');
   let frame = 0;
   const update = () => {
     frame = 0;
@@ -35,10 +34,6 @@ export function createChapters() {
         section.style.clipPath = reduced.matches
           ? ''
           : `inset(0 0 0 round ${(1 - p) * 42}vw ${(1 - p) * 42}vw 0 0)`;
-        if (notesMark)
-          notesMark.style.transform = reduced.matches
-            ? ''
-            : `rotate(${(1 - p) * -100 + clamp(-rect.top / height) * 55}deg)`;
       } else {
         const rule = section.querySelector<HTMLElement>('.chapter-rule');
         if (rule) rule.style.transform = `scaleX(${p})`;

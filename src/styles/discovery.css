@@ -1,5 +1,5 @@
 .discovery-page {
-  padding-top: 175px;
+  padding-top: calc(var(--header-height) + 60px);
   padding-bottom: 100px;
   max-width: 1050px;
 }
@@ -55,9 +55,9 @@
   min-height: 48px;
   padding: 10px 22px;
   border-radius: 999px;
-  background: var(--fg);
+  background: var(--accent);
   color: var(--bg);
-  border: 1px solid var(--fg);
+  border: 1px solid var(--accent);
   white-space: nowrap;
 }
 .search-form button span {
@@ -165,11 +165,8 @@
 }
 @media (max-width: 650px) {
   .discovery-page {
-    padding-top: 140px;
+    padding-top: calc(var(--header-height) + 36px);
     padding-bottom: 65px;
-  }
-  .discovery-page h1 em {
-    display: block;
   }
   .search-form {
     display: grid;
@@ -188,5 +185,89 @@
   }
   .subscription-card {
     padding: 22px;
+  }
+}
+
+.search-examples:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.search-examples button {
+  padding: 6px 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+}
+.search-examples button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.search-thumb {
+  float: left;
+  margin-right: 24px;
+  margin-top: 4px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.search-specimen {
+  object-fit: contain;
+  padding: 5px;
+  background: radial-gradient(circle, var(--art-bg), var(--surface));
+}
+.search-results a {
+  display: flow-root;
+}
+.search-results p {
+  margin-left: 152px;
+}
+.search-results h2 {
+  overflow-wrap: anywhere;
+}
+.subscription-card button {
+  background: var(--accent);
+  color: var(--bg);
+  margin-right: 16px;
+}
+.subscription-card button:hover {
+  color: var(--fg);
+}
+.subscription-card button[hidden] {
+  display: none;
+}
+@media (max-width: 650px) {
+  .search-thumb {
+    width: 64px;
+    height: 54px;
+    margin-right: 12px;
+  }
+  .search-results p {
+    clear: both;
+    margin-left: 0;
+  }
+  .search-results h2 {
+    gap: 4px;
+    margin-top: 6px;
+    font: 500 17px/1.55 var(--sans);
+  }
+  .search-result-meta {
+    gap: 2px;
+  }
+  .search-examples:not([hidden]) {
+    gap: 3px 12px;
+    font-size: 12px;
+  }
+  .search-form button {
+    padding-inline: 14px;
+  }
+  .subscription-card .pill-link {
+    gap: 8px;
+    padding: 12px;
   }
 }

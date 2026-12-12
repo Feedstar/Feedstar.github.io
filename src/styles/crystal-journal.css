@@ -12,61 +12,14 @@
 }
 .crystal-viewport {
   position: relative;
-  padding: 48px 6vw 80px;
-}
-.crystal-toolbar {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 70px;
-}
-.crystal-index-label {
-  display: flex;
-  gap: 25px;
-  align-items: center;
-  font: 9px/1.6 var(--sans);
-  letter-spacing: 0.15em;
-  color: var(--crystal-soft);
-}
-.crystal-index-label span:last-child {
-  letter-spacing: 0.04em;
-}
-.crystal-toolbar nav {
-  display: flex;
-  gap: 4px;
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 4px;
-  background: var(--surface);
-}
-.crystal-toolbar button {
-  border: 0;
-  border-radius: 24px;
-  color: var(--muted);
-  background: transparent;
-  font: 11px/1.3 var(--sans);
-  padding: 10px 15px;
-}
-.crystal-toolbar button::before,
-.crystal-toolbar button::after {
-  display: none;
-}
-.crystal-toolbar button[aria-pressed='true'],
-.crystal-toolbar button:hover {
-  background: var(--fg);
-  color: var(--bg);
-}
-.crystal-toolbar sup {
-  margin-left: 4px;
-  font-size: 8px;
+  padding: 0 0 80px;
 }
 .crystal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 36px 10%;
+  width: min(var(--page-width), 100% - var(--page-gutter) * 2);
+  margin: 36px auto 0;
 }
 .crystal-entry {
   padding-top: 24px;
@@ -182,22 +135,8 @@
 }
 .js .crystal-journal:not([data-scene-state='static']) .crystal-viewport {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  min-height: 540px;
   padding: 0;
   overflow: clip;
-}
-.js .crystal-journal:not([data-scene-state='static']) .crystal-toolbar {
-  position: absolute;
-  top: 125px;
-  left: 5vw;
-  right: 5vw;
-  margin: 0;
-  pointer-events: none;
-}
-.js .crystal-journal:not([data-scene-state='static']) .crystal-toolbar nav {
-  pointer-events: auto;
 }
 .crystal-canvas {
   visibility: hidden;
@@ -217,6 +156,8 @@
   display: block;
   position: absolute;
   inset: 0;
+  width: auto;
+  margin: 0;
   pointer-events: none;
   z-index: 2;
 }
@@ -346,7 +287,11 @@
     place-items: center;
     pointer-events: none;
     transform: translate(-50%, -50%);
-    background: radial-gradient(circle at 35% 30%, #ceccff18, transparent 70%);
+    background: radial-gradient(
+      circle at 35% 30%,
+      var(--accent-soft),
+      transparent 70%
+    );
     box-shadow: inset 0 0 20px #ffffff08;
   }
   .crystal-cursor span {
@@ -363,34 +308,9 @@
   }
 }
 @media (max-width: 767px) {
-  .crystal-viewport {
-    padding-inline: 24px;
-  }
-  .crystal-toolbar {
-    flex-direction: column;
-    gap: 16px;
-  }
-  .crystal-index-label {
-    width: 100%;
-    justify-content: space-between;
-    font-size: 8px;
-  }
-  .crystal-toolbar nav {
-    gap: 2px;
-  }
-  .crystal-toolbar button {
-    font-size: 10px;
-    padding: 9px 11px;
-  }
   .crystal-grid {
     grid-template-columns: 1fr;
     gap: 70px;
-  }
-  .js .crystal-journal:not([data-scene-state='static']) .crystal-toolbar {
-    top: 119px;
-    left: 24px;
-    right: 24px;
-    gap: 10px;
   }
   .crystal-journal[data-motion='ready'] .crystal-progress {
     right: 24px;
@@ -457,11 +377,6 @@
     display: inline;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .crystal-toolbar button {
-    transition: none;
-  }
-}
 :root[data-theme='paper'] .crystal-journal[data-motion='ready'] .crystal-copy {
-  background: radial-gradient(ellipse, #eef0f5e6, #eef0f500 72%);
+  background: radial-gradient(ellipse, var(--bg), transparent 72%);
 }

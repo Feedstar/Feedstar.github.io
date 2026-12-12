@@ -1,3 +1,4 @@
+import { bindArchiveView } from './archive-view';
 import { loadResource } from '../lib/load-resource.mjs';
 import {
   bootCancelled,
@@ -41,7 +42,10 @@ export function createCrystalJournal() {
   const cursor = root.querySelector<HTMLElement>('[data-crystal-cursor]')!;
   const progress = root.querySelector<HTMLElement>('[data-crystal-progress]')!;
   const position = root.querySelector<HTMLElement>('[data-crystal-position]')!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // In short landscape windows a pinned canvas cannot fit a readable card.
+  const reduce = matchMedia(
+    '(prefers-reduced-motion: reduce), (max-height: 499px)',
+  );
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const events = new AbortController();
   const { signal } = events;
@@ -189,15 +193,20 @@ export function createCrystalJournal() {
       columns === 2
         ? Math.max(240, Math.min(600, width * 0.38, height - 240))
         : Math.min(430, width * 0.78, height - 240);
-    const toolbar = root.querySelector<HTMLElement>('.crystal-toolbar')!;
-    captionSafeTop = toolbar.offsetTop + toolbar.offsetHeight + 18;
+    const filterBar = root.querySelector<HTMLElement>('.crystal-toolbar')!;
+    captionSafeTop = filterBar.offsetTop + filterBar.offsetHeight + 18;
     const rowGap = columns === 2 ? -cardSize * 0.38 : 100;
-    const startY = Math.max(height * 0.58, 195 + cardSize * 0.5);
+    const startY = Math.max(height * 0.51, captionSafeTop + cardSize * 0.46);
     step = cardSize + rowGap;
     travel = Math.max(0, active.length - 1) * step;
     root.style.setProperty('--crystal-height', `${height}px`);
     root.style.setProperty('--crystal-travel', `${travel}px`);
-    top = runway.getBoundingClientRect().top + scrollY;
+    const offset = toolbar
+      ? Number.parseFloat(
+          getComputedStyle(toolbar).getPropertyValue('--archive-offset'),
+        )
+      : 0;
+    top = runway.getBoundingClientRect().top + scrollY - offset;
     field.layout(
       { width, height, cardSize, gap: 32, rowGap, startY, columns },
       active,
@@ -207,10 +216,11 @@ export function createCrystalJournal() {
     paint();
     resume();
   };
+  const listing = () => root.dataset.archiveView === 'list';
   const fallback = (failed = false) => {
     loadFailed ||= failed;
     viewport.setAttribute('aria-busy', 'false');
-    sceneState(root, 'fallback');
+    sceneState(root, listing() ? 'ready' : 'fallback');
     ready = false;
     stop();
     hidePointer();
@@ -232,36 +242,30 @@ export function createCrystalJournal() {
     field = null;
   });
   const enhance = async () => {
-    if (bootCancelled()) {
-      fallback();
-      return;
-    }
-    if (reduce.matches) {
-      fallback();
-      return;
-    }
     if (
-      building ||
-      ready ||
-      disposed ||
-      contextLost ||
+      bootCancelled() ||
       loadFailed ||
+      contextLost ||
+      listing() ||
       reduce.matches
-    )
+    ) {
+      fallback();
       return;
+    }
+    if (building || ready || disposed) return;
     building = true;
     root.dataset.sceneState = 'loading';
     viewport.setAttribute('aria-busy', 'true');
     try {
       await prepareFonts();
-      if (bootCancelled()) return;
+      if (bootCancelled() || listing()) return;
       if (!field) field = await createCrystalField(canvas, links, root);
       if (disposed || bootCancelled()) {
         field.dispose();
         field = null;
         return;
       }
-      if (reduce.matches || contextLost) return;
+      if (listing() || reduce.matches || contextLost) return;
       root.dataset.motion = 'ready';
       ready = true;
       measure();
@@ -272,7 +276,15 @@ export function createCrystalJournal() {
         ),
         { signal: bootSignal },
       );
-      if (disposed || bootCancelled() || reduce.matches || contextLost) return;
+      if (
+        !ready ||
+        disposed ||
+        bootCancelled() ||
+        listing() ||
+        reduce.matches ||
+        contextLost
+      )
+        return;
       viewport.setAttribute('aria-busy', 'false');
       sceneState(root, 'ready');
       root.dataset.sceneState = 'ready';
@@ -286,8 +298,27 @@ export function createCrystalJournal() {
       );
     } finally {
       building = false;
+      // A rapid list → gallery round trip can interrupt the two-frame gate.
+      if (
+        !ready &&
+        root.dataset.sceneState === 'static' &&
+        !listing() &&
+        !disposed &&
+        !contextLost &&
+        !loadFailed &&
+        !reduce.matches &&
+        !bootCancelled()
+      )
+        void enhance();
     }
   };
+  const toolbar = root.querySelector<HTMLElement>('[data-archive-toolbar]');
+  if (toolbar)
+    bindArchiveView(root, toolbar, runway, signal, (list) => {
+      focused = hovered = -1;
+      if (list) fallback();
+      else void enhance();
+    });
   const intersection = new IntersectionObserver(
     ([entry]) => {
       inView = entry.isIntersecting;

@@ -1,3 +1,4 @@
+import { bindArchiveView } from './archive-view';
 import { bootCancelled, sceneState, onBootCancel } from './page-resources';
 import { createDocumentField } from './document-field';
 import { dampDocumentScroll } from '../lib/document-motion.mjs';
@@ -20,7 +21,10 @@ export function createDocumentGallery() {
   const buttons = [
     ...root.querySelectorAll<HTMLButtonElement>('[data-document-filter]'),
   ];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // In short landscape windows a pinned canvas cannot fit a readable card.
+  const reduce = matchMedia(
+    '(prefers-reduced-motion: reduce), (max-height: 499px)',
+  );
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const events = new AbortController();
   const { signal } = events;
@@ -41,7 +45,8 @@ export function createDocumentGallery() {
     startY = 0,
     columns: 1 | 2 = 2;
   let hover = -1;
-  let fieldInset = 0;
+  let fieldInset = 0,
+    entranceLift = 0;
   let viewportWidth = 0,
     viewportHeight = 0;
 
@@ -52,6 +57,11 @@ export function createDocumentGallery() {
   };
   const readScroll = () => {
     target = Math.max(0, Math.min(travel, scrollY - top));
+    // Fill the space before the gallery pins. The canvas and native links
+    // move together, leaving the full bend field untouched once pinned.
+    const lift = Math.min(entranceLift, Math.max(0, top - scrollY) * 0.92);
+    if (lift) root.style.setProperty('--document-lift', '-' + lift + 'px');
+    else root.style.removeProperty('--document-lift');
   };
   const paint = () => {
     if (!field || !ready) return;
@@ -110,24 +120,25 @@ export function createDocumentGallery() {
         : Math.min(640, width - (width < 650 ? 48 : 100));
     const captionHeight = columns === 2 ? 156 : 174;
     const rowGap = columns === 2 ? 30 : 26;
-    const toolbar = root.querySelector<HTMLElement>('.document-toolbar')!;
+    const filterBar = root.querySelector<HTMLElement>('.document-toolbar')!;
     startY = Math.max(
       height * 0.33,
-      toolbar.offsetTop + toolbar.offsetHeight + 38,
+      filterBar.offsetTop + filterBar.offsetHeight + 38,
     );
     // The site's navigation is taller than the reference's. Frame the same
     // curve below the controls so folded sheets never obscure the filters.
     fieldInset =
       columns === 1
-        ? toolbar.offsetTop + toolbar.offsetHeight + 18
+        ? filterBar.offsetTop + filterBar.offsetHeight + 18
         : Math.max(
             80,
-            toolbar.offsetTop + toolbar.offsetHeight - height * 0.19 + 22,
+            filterBar.offsetTop + filterBar.offsetHeight - height * 0.19 + 22,
           );
     // Start the first phone/tablet sheet below the bend so it can be read flat
     // before scrolling carries its leading edge into the visible curl.
     if (columns === 1)
       startY = Math.max(startY, fieldInset + (height - fieldInset) * 0.4);
+    entranceLift = Math.max(0, startY - fieldInset - 20);
     root.style.setProperty('--document-field-inset', `${fieldInset}px`);
     rowPitch = (cardWidth * 430) / 820 + captionHeight + rowGap;
     const cardHeight = (cardWidth * 430) / 820 + captionHeight;
@@ -140,7 +151,12 @@ export function createDocumentGallery() {
       lastRowClearance;
     root.style.setProperty('--document-height', `${height}px`);
     root.style.setProperty('--document-travel', `${travel}px`);
-    top = runway.getBoundingClientRect().top + scrollY;
+    const offset = toolbar
+      ? Number.parseFloat(
+          getComputedStyle(toolbar).getPropertyValue('--archive-offset'),
+        )
+      : 0;
+    top = runway.getBoundingClientRect().top + scrollY - offset;
     field.layout(
       {
         width,
@@ -166,14 +182,17 @@ export function createDocumentGallery() {
       fail(error);
     }
   };
+  const listing = () => root.dataset.archiveView === 'list';
   const fallback = () => {
-    sceneState(root, 'fallback');
+    sceneState(root, listing() ? 'ready' : 'fallback');
     ready = false;
     stop();
     delete root.dataset.motion;
     root.style.removeProperty('--document-height');
     root.style.removeProperty('--document-travel');
     root.style.removeProperty('--document-field-inset');
+    entranceLift = 0;
+    root.style.removeProperty('--document-lift');
     entries.forEach((entry, i) => {
       entry.removeAttribute('style');
       entry.removeAttribute('data-onstage');
@@ -197,15 +216,11 @@ export function createDocumentGallery() {
     field = null;
   });
   const enhance = async () => {
-    if (bootCancelled()) {
+    if (bootCancelled() || listing() || reduce.matches) {
       fallback();
       return;
     }
-    if (reduce.matches) {
-      fallback();
-      return;
-    }
-    if (building || disposed || reduce.matches || ready) return;
+    if (building || disposed || ready) return;
     building = true;
     try {
       if (!field) field = await createDocumentField(canvas, links, root);
@@ -214,7 +229,7 @@ export function createDocumentGallery() {
         field = null;
         return;
       }
-      if (reduce.matches) {
+      if (listing() || reduce.matches) {
         fallback();
         return;
       }
@@ -229,6 +244,13 @@ export function createDocumentGallery() {
     }
   };
 
+  const toolbar = root.querySelector<HTMLElement>('[data-archive-toolbar]');
+  if (toolbar)
+    bindArchiveView(root, toolbar, runway, signal, (list) => {
+      hover = -1;
+      if (list) fallback();
+      else void enhance();
+    });
   const intersection = new IntersectionObserver(
     ([entry]) => {
       inView = entry.isIntersecting;

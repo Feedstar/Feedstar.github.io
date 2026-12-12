@@ -5,82 +5,14 @@
 }
 .document-viewport {
   position: relative;
-  padding: 72px 8vw 0;
-}
-.document-heading {
-  position: relative;
-  z-index: 3;
-  text-align: center;
-}
-.document-heading p {
-  margin: 0 0 8px;
-  font: 13px/1.6 var(--serif);
-  color: var(--ink-soft);
-  letter-spacing: 0.12em;
-}
-.document-heading h2 {
-  margin: 0;
-  font: 400 clamp(36px, 4.8vw, 68px)/1.15 var(--roman);
-  letter-spacing: -0.04em;
-}
-.document-heading sup {
-  font: 10px var(--sans);
-  vertical-align: top;
-  display: inline-block;
-  margin: 12px 0 0 5px;
-  letter-spacing: 0;
-}
-.document-toolbar {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin: 24px 0 52px;
-}
-.document-toolbar nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px;
-  padding: 5px;
-  border: 1px solid var(--space-line);
-  border-radius: 26px;
-  background: var(--surface);
-}
-.document-toolbar button {
-  color: var(--ink-soft);
-  background: transparent;
-  border: 0;
-  border-radius: 22px;
-  padding: 9px 15px;
-  font: 11px/1.2 var(--sans);
-  white-space: nowrap;
-  transition:
-    color 180ms,
-    background 180ms;
-}
-.document-toolbar button[aria-pressed='true'],
-.document-toolbar button:hover {
-  color: var(--space);
-  background: var(--ink);
-}
-.document-toolbar sup {
-  margin-left: 5px;
-  font-size: 8px;
-}
-.document-toolbar > span {
-  font: 9px/1.2 var(--sans);
-  letter-spacing: 0.1em;
-  color: var(--ink-soft);
+  padding-bottom: 80px;
 }
 .document-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 36px 40px;
-  max-width: 1320px;
-  margin: auto;
+  max-width: min(var(--page-width), 100% - var(--page-gutter) * 2);
+  margin: 36px auto 0;
 }
 .document-entry[hidden] {
   display: none !important;
@@ -173,29 +105,12 @@
   height: calc(var(--document-height) + var(--document-travel));
 }
 .document-collection[data-motion='ready'] .document-viewport {
-  height: 100svh;
-  min-height: 520px;
   position: sticky;
-  top: 0;
-  padding: 126px 0 0;
+  padding: 0;
   overflow: clip;
 }
-.document-collection[data-motion='ready'] .document-heading,
-.document-collection[data-motion='ready'] .document-toolbar {
-  pointer-events: none;
-}
-.document-collection[data-motion='ready'] .document-toolbar nav {
-  pointer-events: auto;
-}
-.document-collection[data-motion='ready'] .document-toolbar {
-  margin: 18px 20px 0;
-}
-.document-collection[data-motion='ready'] .document-toolbar > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.document-collection[data-motion='ready'] :is(.document-field, .document-grid) {
+  transform: translateY(var(--document-lift, 0));
 }
 .document-collection[data-motion='ready'] .document-field {
   display: block;
@@ -256,53 +171,12 @@
 @media (max-width: 1023px) {
   .document-grid {
     grid-template-columns: 1fr;
-    max-width: 640px;
-  }
-  .document-heading h2 {
-    font-size: clamp(36px, 7vw, 60px);
-  }
-  .document-collection[data-motion='ready'] .document-viewport {
-    padding-top: 116px;
+    max-width: min(640px, 100% - var(--page-gutter) * 2);
   }
 }
 @media (max-width: 650px) {
-  .document-viewport {
-    padding: 50px 24px 0;
-  }
-  .document-heading p {
-    font-size: 11px;
-    margin-bottom: 5px;
-  }
-  .document-heading h2 {
-    font-size: 38px;
-  }
-  .document-heading sup {
-    margin-top: 6px;
-  }
-  .document-toolbar {
-    margin: 20px 0 30px;
-    gap: 9px;
-  }
-  .document-toolbar nav {
-    gap: 1px;
-    padding: 4px;
-  }
-  .document-toolbar button {
-    font-size: 10px;
-    padding: 9px 9px;
-  }
-  .document-toolbar sup {
-    margin-left: 3px;
-    font-size: 7px;
-  }
   .document-title {
     font-size: 21px;
-  }
-  .document-collection[data-motion='ready'] .document-viewport {
-    padding-top: 112px;
-  }
-  .document-collection[data-motion='ready'] .document-toolbar {
-    margin-top: 14px;
   }
   .document-end {
     display: block;
@@ -312,10 +186,5 @@
   .document-end p {
     margin: 25px 0;
     font-size: 27px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .document-toolbar button {
-    transition: none;
   }
 }

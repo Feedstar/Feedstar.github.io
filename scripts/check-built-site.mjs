@@ -27,6 +27,51 @@ assert.ok(
     (entry) => entry.url === '/docs/gazebo-custom-robot/',
   ),
 );
+// The index, gallery and keyboard-friendly list must lead to the same articles.
+// Scope to main to exclude the hand-picked links repeated by the footer.
+const main = (name) => read(name).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const articleLinks = (html, kind) =>
+  Array.from(html.matchAll(/<a\b[^>]*\bhref="(\/[^"]+)"/g), (m) => m[1]).filter(
+    (href) =>
+      href.startsWith('/' + kind + '/') &&
+      href.split('/').length === 4 &&
+      href.endsWith('/'),
+  );
+const byKind = (kind) => index.filter((entry) => entry.kind === kind);
+const orderedDocs = byKind('docs');
+const documentURLs = orderedDocs.map((entry) => entry.url);
+const journalURLs = byKind('journal').map((entry) => entry.url);
+const published = orderedDocs.map(
+  (entry) => entry.publishedDate || '9999-12-31',
+);
+assert.deepEqual(published, [...published].sort(), 'Document chronology');
+assert.deepEqual(articleLinks(main('index.html'), 'docs'), documentURLs);
+assert.deepEqual(
+  articleLinks(main('index.html').split('id="notes"')[1], 'journal'),
+  journalURLs.slice(-4),
+);
+for (const [kind, urls] of [
+  ['docs', documentURLs],
+  ['journal', journalURLs],
+]) {
+  const archive = main(kind + '/index.html');
+  assert.deepEqual(articleLinks(archive, kind), urls, kind + ' order');
+  for (const mode of ['gallery', 'list'])
+    assert.ok(archive.includes(`data-mode="${mode}"`));
+}
+const experiments = byKind('lab');
+assert.deepEqual(
+  journalURLs,
+  experiments.map((exp) => '/journal/' + exp.id.slice(4) + '/'),
+);
+for (const [n, url] of journalURLs.entries()) {
+  const note = main(url.slice(1) + 'index.html');
+  assert.ok(
+    note.includes(`href="${experiments[n].url}"`),
+    'Missing experiment link in ' + url,
+  );
+}
+
 const dates = {
   'gazebo-custom-robot': '2024-07-12',
   'reinforcement-learning-new-robot': '2024-07-27',

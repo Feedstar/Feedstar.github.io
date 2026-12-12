@@ -2,48 +2,50 @@
 import Layout from '../layouts/Layout.astro';
 import SectionIntro from '../components/SectionIntro.astro';
 import LabWorkspace from '../components/LabWorkspace';
-import ExperimentCollection from '../components/ExperimentCollection.astro';
+import { experimentCatalog } from '../lib/experiment-catalog';
 import '../styles/lab.css';
 import '../styles/arm-lab.css';
 import '../styles/lab-course.css';
 ---
 
-<Layout title="实验室 · Feedstar" page="lab">
+<Layout
+  title="实验室 · Feedstar"
+  description="在浏览器里运行 MuJoCo 仿真，调整模型参数，对照运动轨迹与传感器读数。每项实验都有配套手记与可下载的模型。"
+  page="lab"
+>
   <SectionIntro
+    compact
     number="01"
     label="LABORATORY"
-    first="A small"
-    second="laboratory."
-    title="实验室 / 把好奇，变成可以触碰的东西。"
-    description="从一个模型、一个参数、一次观察开始。让抽象的概念，在可运行的程序里变得具体。"
-    detail="11 EXPERIMENTS"
+    first="Motion"
+    second="lab."
+    title="仿真实验室"
+    description="调一次阻尼，看摆幅怎样衰减。再把同样的问题带到机械臂上，看看关节、接触力和传感器之间的关系。"
+    detail={`${experimentCatalog.length} EXPERIMENTS`}
     href="#catalog"
-    action="进入实验"
+    action="选择实验"
     id="lab-title"
   />
-  <section
-    class="portfolio-field project-archive"
-    id="catalog"
-    aria-label="实验目录"
-  >
-    <div class="wrap">
-      <ExperimentCollection />
-    </div>
-  </section>
-  <section class="page-content wrap">
+  <div class="wrap lab-stage">
     <LabWorkspace client:visible />
     <noscript>
+      <style is:inline>
+        .lab-stage .lab-course {
+          display: none;
+        }
+      </style>
       <p>
-        交互实验需要启用 JavaScript。你可以直接下载
+        交互实验需要启用 JavaScript。你可以阅读下列手记，也可以下载
         <a href="/examples/pendulum.xml">单摆模型</a>与
         <a href="/examples/run.py">Python 运行程序</a>。
       </p>
+      <ol>
+        {experimentCatalog.map((entry) => (
+          <li>
+            <a href={`/journal/${entry.id}/`}>{entry.title}</a>
+          </li>
+        ))}
+      </ol>
     </noscript>
-  </section>
+  </div>
 </Layout>
-
-<style>
-  #catalog {
-    scroll-margin-top: 120px;
-  }
-</style>

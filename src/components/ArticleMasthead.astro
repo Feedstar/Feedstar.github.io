@@ -1,6 +1,8 @@
 ---
 import '../styles/reading-room.css';
 import ContentDates from './ContentDates.astro';
+import { experimentCatalog, experimentHref } from '../lib/experiment-catalog';
+
 interface Props {
   kind: 'journal' | 'docs';
   id: string;
@@ -14,53 +16,141 @@ interface Props {
 }
 const { kind, id, title, description, number, category, cover } = Astro.props;
 const notes = kind === 'journal';
+const experiment = notes
+  ? experimentCatalog.find((entry) => entry.id === id)
+  : null;
+const artwork = notes ? '/journal-covers/' + id + '.webp' : cover;
 ---
 
 <header class:list={['reading-frontispiece', `reading-frontispiece-${kind}`]}>
   <div class="reading-frontispiece-inner">
-    <a class="reading-back" href={`/${kind}/`}>
-      ← {notes ? '全部手记 / NOTES ON MOTION' : '全部文档 / WORKING ARCHIVE'}
-    </a>
-    <div class="reading-edition">
-      <span>{notes ? 'EXPERIMENT NOTE' : 'FIELD RECORD'}</span>
-      <strong>{number}</strong>
-      <span>{category}</span>
-    </div>
-    <div
-      class="reading-cover"
-      data-shared-cover={id}
-      style={`view-transition-name:cover-${kind}-${id}`}
-    >
-      <img
-        src={notes ? '/journal-covers/' + id + '.webp' : cover}
-        alt=""
-        width={notes ? 1280 : 1600}
-        height={notes ? 1280 : 800}
-        fetchpriority="high"
-      />
-      <span aria-hidden="true">
-        {notes
-          ? 'OBSERVE · UNDERSTAND · REPEAT'
-          : 'A PAGE FROM THE WORKING ARCHIVE'}
-      </span>
-    </div>
-    <div class="reading-title-block">
-      <p>
-        {notes
-          ? '关于运动的第 ' + number + ' 次观察'
-          : '工作记录与心得 / ' + category}
-      </p>
-      <h1 style={`view-transition-name:title-${kind}-${id}`}>{title}</h1>
-      <p class="reading-deck">{description}</p>
-      {!notes && (
+    <div class="reading-topline">
+      <a class="reading-back" href={`/${kind}/#archive-index`}>
+        <span aria-hidden="true">←</span> {notes ? '全部手记' : '全部文档'}
+      </a>
+      {experiment ? (
+        <span lang="en">{experiment.english}</span>
+      ) : (
         <ContentDates
           publishedDate={Astro.props.publishedDate}
           updatedDate={Astro.props.updatedDate}
         />
       )}
     </div>
-    <a class="reading-enter" href="#article-start">
-      进入正文 <span aria-hidden="true">↓</span>
-    </a>
+    <div class="reading-title-block">
+      <div class="reading-edition">
+        <span lang="en">
+          {notes ? 'NOTE' : 'DOC'} {number}
+        </span>
+        <span>{experiment?.title || category}</span>
+      </div>
+      <h1 style={`view-transition-name:title-${kind}-${id}`}>{title}</h1>
+      <p class="reading-deck">{description}</p>
+      <div class="reading-actions">
+        <a class="reading-enter" href="#article-start">
+          进入正文 <span aria-hidden="true">↓</span>
+        </a>
+        {experiment && (
+          <a class="reading-experiment" href={experimentHref(experiment.id)}>
+            运行实验 <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    </div>
+    {artwork && (
+      <a
+        class="reading-cover"
+        data-shared-cover={id}
+        href={artwork}
+        aria-label={`查看封面大图，${title}`}
+        target="_blank"
+        rel="noopener"
+        style={`view-transition-name:cover-${kind}-${id}`}
+      >
+        {notes && (
+          <svg
+            class="reading-guides"
+            viewBox="0 0 400 320"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <circle cx="200" cy="160" r="134" stroke-dasharray="1 5" />
+            <circle cx="200" cy="160" r="110" stroke-opacity=".55" />
+            <path d="M200 10v300M50 160h300" stroke-dasharray="4 8" />
+            <path
+              pathLength="1"
+              class="reading-orbit"
+              d="M66 160a134 134 0 0 1 184-124.32M334 160a134 134 0 0 1-184 124.32"
+            />
+          </svg>
+        )}
+        <img
+          src={artwork}
+          alt=""
+          width={notes ? 1280 : 1600}
+          height={notes ? 1280 : 800}
+          fetchpriority="high"
+        />
+        <span class="reading-expand" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.5"
+          >
+            <path d="M2 6V2H6M10 2h4v4M2 10v4h4M10 14h4v-4" />
+          </svg>
+        </span>
+      </a>
+    )}
   </div>
 </header>
+
+<dialog class="reading-lightbox" aria-label="图片预览">
+  <div class="image-toolbar">
+    <span class="image-position"></span>
+    <a class="image-original" target="_blank" rel="noopener">
+      原图 ↗
+    </a>
+    <button type="button" class="image-zoom">
+      放大
+    </button>
+    <button type="button" class="image-close" aria-label="关闭预览" autofocus>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="M3 3l12 12M15 3L3 15" />
+      </svg>
+    </button>
+  </div>
+  <div
+    class="image-stage"
+    role="region"
+    tabindex="0"
+    aria-label="图片，放大后可用方向键移动"
+  >
+    <p hidden>图片加载失败，请尝试打开原图。</p>
+  </div>
+  <div class="image-navigation">
+    <button type="button" class="image-prev" aria-label="上一张">
+      ←
+    </button>
+    <span class="image-caption" aria-live="polite"></span>
+    <button type="button" class="image-next" aria-label="下一张">
+      →
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { enableReadingImages } from '../scripts/reading-images';
+  enableReadingImages();
+</script>

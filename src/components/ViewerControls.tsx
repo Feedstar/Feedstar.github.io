@@ -243,46 +243,74 @@ export function ViewerControls({
           <>
             <b>{s.name}</b>
             <span>
-              {s.dragging
-                ? !playing || s.mocap
-                  ? '正在编辑姿态'
-                  : '原生扰动力 / 力矩'
-                : s.mocap
-                  ? 'Mocap · 可直接编辑姿态'
-                  : !s.movable
-                    ? '固定物体'
-                    : !playing
-                      ? s.editable
-                        ? '已暂停 · 可编辑自由物体姿态'
-                        : '已暂停 · 关节约束保留，运行后可施力'
-                      : 'Ctrl + 左键旋转 · Ctrl + 右键平移'}
+              {s.dragging ? (
+                !playing || s.mocap ? (
+                  '正在编辑姿态'
+                ) : (
+                  '原生扰动力 / 力矩'
+                )
+              ) : s.mocap ? (
+                'Mocap · 可直接编辑姿态'
+              ) : !s.movable ? (
+                '固定物体'
+              ) : !playing ? (
+                s.editable ? (
+                  '已暂停 · 可编辑自由物体姿态'
+                ) : (
+                  '已暂停 · 关节约束保留，运行后可施力'
+                )
+              ) : (
+                <>
+                  <span className="mouse-tip">
+                    Ctrl + 左键旋转 · Ctrl + 右键平移
+                  </span>
+                  <span className="touch-tip">选择平移或旋转后拖动物体</span>
+                </>
+              )}
             </span>
             {s.following && <span>相机跟随中</span>}
           </>
         ) : (
-          <span>双击选中 · Ctrl + 左键旋转 / 右键平移</span>
+          <>
+            <span className="mouse-tip">
+              双击选中 · Ctrl + 左键旋转 / 右键平移
+            </span>
+            <span className="touch-tip">
+              {viewer.mode === 'camera'
+                ? '单指旋转视角 · 双指平移或缩放'
+                : '拖动物体施力，切回「视角」调整镜头'}
+            </span>
+          </>
         )}
       </div>
       {viewer.help && (
         <div className="viewer-help viewer-help-panel">
-          <strong>接近 MuJoCo simulate 的操作</strong>
-          <p>
-            左键旋转视角，右键竖直平移，Shift +
-            右键水平平移；中键拖动或滚轮缩放。
+          <strong>三维视图操作</strong>
+          <p className="touch-tip">
+            在「视角」模式下，单指拖动旋转视角，双指捏合缩放，双指同向移动平移视角。
           </p>
-          <p>
-            双击选中物体。Ctrl + 左键旋转选中物体；Ctrl + 右键竖直平移，叠加
-            Shift 水平平移。也可先点「平移物体 / 旋转物体」再直接左键拖动。
+          <p className="touch-tip">
+            选择「平移物体」或「旋转物体」，在模型上拖动。操作后切回「视角」即可继续观察。
           </p>
+          <div className="mouse-tip">
+            <p>
+              左键旋转视角，右键竖直平移，Shift +
+              右键水平平移；中键拖动或滚轮缩放。
+            </p>
+            <p>
+              双击选中物体。Ctrl + 左键旋转选中物体；Ctrl + 右键竖直平移，叠加
+              Shift 水平平移。也可先点「平移物体 / 旋转物体」再直接左键拖动。
+            </p>
+          </div>
           <p>
-            运行时施加力或力矩；暂停时可编辑自由关节物体与 Mocap
+            运行时施加力或力矩，暂停时可编辑自由关节物体与 Mocap
             姿态，铰接关节仍保留约束。松手撤力。
           </p>
-          <p>
+          <p className="mouse-tip">
             右键双击聚焦；Ctrl + 右键双击跟随。Esc 回到自由视角，PageUp
             选择父级，Ctrl + A 复位视角。
           </p>
-          <p>
+          <p className="mouse-tip">
             点击画布后：Space 暂停 / 运行，→ 单步，Backspace 重置，＋ / −
             调速，F1 帮助，F2 统计，F5 全屏。
           </p>

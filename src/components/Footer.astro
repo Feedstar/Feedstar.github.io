@@ -7,12 +7,10 @@ import { siteNavigation } from '../lib/site-navigation';
 import { experimentCatalog } from '../lib/experiment-catalog';
 
 const posts = (await getCollection('journal')).sort((a, b) =>
-  b.data.number.localeCompare(a.data.number),
+  a.data.number.localeCompare(b.data.number),
 );
-const latest = posts.slice(0, 3);
-const documents = (await getCollection('docs')).sort(
-  compareDocumentDates,
-);
+const featuredNotes = posts.slice(-3);
+const documents = (await getCollection('docs')).sort(compareDocumentDates);
 ---
 
 <footer class="site-footer">
@@ -55,12 +53,12 @@ const documents = (await getCollection('docs')).sort(
           <span>01</span> 实验手记
         </h2>
         <ul class="footer-notes">
-          {latest.map((post) => (
+          {featuredNotes.map((post) => (
             <li>
               <a href={`/journal/${post.id}/`}>
                 <span class="footer-note-title">{post.data.title}</span>
                 <span class="footer-note-meta">
-                  {post.data.number} / {post.data.category}
+                  {post.data.number.slice(-2)} / {post.data.category}
                 </span>
               </a>
             </li>

@@ -41,9 +41,9 @@ void main(){
   float warp=noise(vec2(q.x*.8+time*.5,q.y*4.-time*.17));
   float cloud=wisps(vec2(q.x*.88+time,q.y*7.5+warp*.8));
   float lower=wisps(vec2(vUv.x*5.2+time*.65,vUv.y*30.+warp*.6));
-  float density=middle*smoothstep(.16,.80,cloud)*.3;
-  density+=floorBand*smoothstep(.18,.82,lower)*.27;
+  float density=middle*smoothstep(.16,.80,cloud)*.16;
+  density+=floorBand*smoothstep(.18,.82,lower)*.13;
   density*=1.-smoothstep(.18,.70,uProgress);
-  vec3 color=mix(vec3(.71,.74,.71),vec3(.34,.36,.33),uPaper);
+  vec3 color=mix(vec3(.31,.56,.76),vec3(.17,.35,.53),uPaper);
   gl_FragColor=vec4(color,density);
 }`;

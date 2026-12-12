@@ -4,9 +4,7 @@ import { compareDocumentDates } from '../lib/document-order';
 import Layout from '../layouts/Layout.astro';
 import SectionIntro from '../components/SectionIntro.astro';
 import DocumentGallery from '../components/DocumentGallery.astro';
-const documents = (await getCollection('docs')).sort(
-  compareDocumentDates,
-);
+const documents = (await getCollection('docs')).sort(compareDocumentDates);
 const groups = [...new Set(documents.map((doc) => doc.data.category))];
 const titles: Record<string, string> = {
   'urdf-export-checklist': 'The shape of a robot',
@@ -32,12 +30,13 @@ const items = documents.map((doc, i) => ({
   description="Feedstar 的工作记录、研究综述与心得。记录机器人建模、仿真、强化学习、动作模仿与 Agent 的探索过程。"
 >
   <SectionIntro
+    compact
     number="03"
     label="DOCUMENTS"
-    first="In the"
-    second="making."
-    title="文档 / 理解，生长于实践。"
-    description="那些走过的步骤，与留下的思考。关于建模、学习，以及让想法发生的过程。"
+    first="Field"
+    second="docs."
+    title="工作文档"
+    description="从 Gazebo 建模到动作模仿训练，按时间整理机器人的配置步骤、调试记录与研究综述。"
     detail={String(items.length).padStart(2, '0') + ' RECORDS'}
     href="#archive-index"
     action="浏览文档"

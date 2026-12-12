@@ -23,28 +23,8 @@ let fonts: Promise<boolean> | undefined;
 export function prepareFonts() {
   if (fonts) return fonts;
   fonts = (async () => {
-    const link = document.querySelector<HTMLLinkElement>('[data-site-fonts]');
-    let observer: MutationObserver | undefined;
     try {
-      await loadResource(
-        new Promise<void>((resolve, reject) => {
-          const check = () => {
-            if (!link || link.dataset.settled === 'ready') resolve();
-            else if (link.dataset.settled === 'failed')
-              reject(new Error('Font stylesheet unavailable'));
-          };
-          if (link) {
-            observer = new MutationObserver(check);
-            observer.observe(link, {
-              attributes: true,
-              attributeFilter: ['data-settled'],
-            });
-          }
-          check();
-        }),
-        { timeout: 5000, signal: bootSignal },
-      );
-      // Apply the stylesheet before asking FontFaceSet about used faces.
+      // Let the browser resolve the local font stacks before sampling glyphs.
       document.body.getBoundingClientRect();
       await loadResource(document.fonts.ready, {
         timeout: 5000,
@@ -57,13 +37,7 @@ export function prepareFonts() {
     } catch {
       document.documentElement.dataset.fontState = 'fallback';
       document.documentElement.setAttribute('data-font-fallback', '');
-      if (link) {
-        link.disabled = true;
-        link.media = 'not all';
-      }
       return false;
-    } finally {
-      observer?.disconnect();
     }
   })();
   return fonts;

@@ -1,6 +1,7 @@
 ---
 import '../styles/crystal-journal.css';
 import SectionIntro from './SectionIntro.astro';
+import ArchiveToolbar from './ArchiveToolbar.astro';
 interface Item {
   id: string;
   title: string;
@@ -24,13 +25,14 @@ const { items, groups } = Astro.props;
   data-scene-state="waiting"
 >
   <SectionIntro
+    compact
     number="02"
     label="JOURNAL"
-    first="Notes on"
-    second="motion."
-    title="手记 / 让观察，有迹可循。"
-    description="一次运动，一种解释。在现象、原理与代码之间，重新看见细节。"
-    detail={String(items.length).padStart(2, '0') + ' STUDIES'}
+    first="Lab"
+    second="notes."
+    title="实验手记"
+    description="每篇手记对应一个 MuJoCo 实验。跟着单摆、机械臂和传感器，从运动现象读到模型与代码。"
+    detail={String(items.length).padStart(2, '0') + ' NOTES'}
     href="#archive-index"
     action="进入手记"
     id="crystal-title"
@@ -39,29 +41,7 @@ const { items, groups } = Astro.props;
   <section id="archive-index" class="crystal-collection" aria-label="手记目录">
     <div class="crystal-runway" data-crystal-runway>
       <div class="crystal-viewport" data-crystal-viewport>
-        <header class="crystal-toolbar">
-          <div class="crystal-index-label">
-            <span>SELECTED NOTES</span>
-            <span data-crystal-count aria-live="polite">
-              {String(items.length).padStart(2, '0')} 篇手记
-            </span>
-          </div>
-          <nav aria-label="筛选手记">
-            <button type="button" data-crystal-filter="all" aria-pressed="true">
-              全部 <sup>{items.length}</sup>
-            </button>
-            {groups.map((group) => (
-              <button
-                type="button"
-                data-crystal-filter={group}
-                aria-pressed="false"
-              >
-                {group}{' '}
-                <sup>{items.filter((item) => item.group === group).length}</sup>
-              </button>
-            ))}
-          </nav>
-        </header>
+        <ArchiveToolbar kind="crystal" {items} {groups} />
         <canvas
           class="crystal-canvas"
           data-crystal-canvas
@@ -127,9 +107,9 @@ const { items, groups } = Astro.props;
   </section>
   <footer class="crystal-end">
     <span>OBSERVE · UNDERSTAND · EXPERIMENT</span>
-    <p>理解没有终点。</p>
+    <p>到实验里验证想法。</p>
     <a href="/lab/">
-      让它发生一次 · 进入实验室 <span aria-hidden="true">↗</span>
+      进入实验室 <span aria-hidden="true">↗</span>
     </a>
   </footer>
 </div>

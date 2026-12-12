@@ -17,12 +17,12 @@ const entries = await contentDirectory();
     aria-labelledby="search-title"
     data-search
   >
-    <p class="eyebrow">FIND A THREAD / 在记录之间</p>
+    <p class="eyebrow">05 / SEARCH</p>
     <h1 id="search-title">
-      循着问题，<em>找到线索。</em>
+      全站<em>搜索</em>
     </h1>
     <p class="discovery-intro">
-      搜索仿真实验、配套手记与工作文档。试试「关节」「奖励」或「MuJoCo」。
+      在实验、手记和工作文档中查找关键词。多个关键词用空格分隔。
     </p>
     <form class="search-form" role="search" action="/search/" method="get">
       <div class="search-query">
@@ -31,7 +31,7 @@ const entries = await contentDirectory();
           id="search-query"
           name="q"
           type="search"
-          placeholder="一个关键词，也可以是一组问题…"
+          placeholder="输入模型名称或关键词"
           maxlength="160"
           autocomplete="off"
         />
@@ -49,6 +49,14 @@ const entries = await contentDirectory();
         查找 <span aria-hidden="true">↗</span>
       </button>
     </form>
+    <div class="search-examples" hidden>
+      <span>试试</span>
+      {['机械臂', '阻尼', '强化学习', 'Agent', 'URDF'].map((word) => (
+        <button type="button" data-suggestion={word}>
+          {word}
+        </button>
+      ))}
+    </div>
     <noscript>
       <p class="discovery-notice">
         当前展示完整目录。启用 JavaScript
@@ -79,6 +87,21 @@ const entries = await contentDirectory();
           data-tags={JSON.stringify(entry.tags)}
         >
           <a href={entry.url}>
+            <img
+              class:list={[
+                'search-thumb',
+                { 'search-specimen': entry.kind !== 'docs' },
+              ]}
+              loading="lazy"
+              width="128"
+              height="82"
+              alt=""
+              src={
+                entry.kind === 'docs'
+                  ? entry.cover
+                  : '/journal-covers/' + entry.id.split(':')[1] + '.webp'
+              }
+            />
             <div class="search-result-meta">
               <span>
                 {kindLabels[entry.kind]} / {entry.category}

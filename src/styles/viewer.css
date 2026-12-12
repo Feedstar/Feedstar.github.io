@@ -238,3 +238,15 @@
 .viewer-display-options {
   z-index: 3;
 }
+
+@media (pointer: coarse) {
+  .viewer-tools .mouse-tip,
+  .simulation-view > .view-bottom > span:first-child {
+    display: none;
+  }
+}
+@media not all and (pointer: coarse) {
+  .viewer-tools .touch-tip {
+    display: none;
+  }
+}

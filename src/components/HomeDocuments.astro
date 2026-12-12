@@ -29,16 +29,10 @@ const remaining = documents.slice(3);
     </p>
     <div class="field-title">
       <h2 id="home-documents-title" data-reveal>
-        把经验，
-        <br />
-        <span>写成路径。</span>
+        工作<span>文档</span>
       </h2>
       <div data-reveal>
-        <p>
-          从模型搭建到动作模仿，
-          <br />
-          把配置、过程与踩过的坑，整理成可以重走的路径。
-        </p>
+        <p>记录机器人建模、训练和动作模仿的实际步骤，整理研究进展。</p>
         <a class="text-link" href="/docs/#archive-index">
           翻阅全部文档 <span aria-hidden="true">↗</span>
         </a>
@@ -80,6 +74,7 @@ const remaining = documents.slice(3);
           <a href={`/docs/${post.id}/`}>
             <span class="home-document-index-number">{post.number}</span>
             <span>{post.data.title}</span>
+            <ContentDates publishedDate={post.data.publishedDate} />
             <span class="home-document-index-arrow" aria-hidden="true">
               ↗
             </span>

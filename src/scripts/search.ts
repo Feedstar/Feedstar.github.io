@@ -124,6 +124,16 @@ export function startSearch() {
     void load();
   });
   window.addEventListener('popstate', readURL);
+  const examples = root.querySelector<HTMLElement>('.search-examples')!;
+  examples.hidden = false;
+  examples.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+    button.addEventListener('click', () => {
+      clearTimeout(timer);
+      query.value = button.dataset.suggestion!;
+      query.focus();
+      update();
+    });
+  });
   readURL();
   void load();
 }

@@ -3,6 +3,8 @@ import { titleSpring } from '../lib/motion.mjs';
 export function createTitleMotion() {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Leave headings intact on touch screens and for reduced motion.
+  if (!fine.matches || reduced.matches) return;
   const controller = new AbortController();
   const { signal } = controller;
   type Glyph = {
@@ -88,10 +90,12 @@ export function createTitleMotion() {
       }
       node.replaceWith(fragment);
     }
-    const label = document.createElement('span');
-    label.className = 'sr-only';
-    label.textContent = accessibleText;
-    title.append(label);
+    if (!title.hasAttribute('aria-label')) {
+      const label = document.createElement('span');
+      label.className = 'sr-only';
+      label.textContent = accessibleText;
+      title.append(label);
+    }
     const glyphs = Array.from(
       title.querySelectorAll<HTMLElement>('.motion-glyph'),
       (element) => ({

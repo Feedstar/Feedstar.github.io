@@ -11,6 +11,7 @@ export interface DirectoryEntry {
   category: string;
   tags: string[];
   text: string;
+  cover?: string;
   publishedDate?: string;
   updatedDate?: string;
 }
@@ -39,20 +40,19 @@ export async function contentDirectory(): Promise<DirectoryEntry[]> {
     getCollection('docs'),
   ]);
   return [
-    ...documents
-      .sort(compareDocumentDates)
-      .map((entry) => ({
-        id: `docs:${entry.id}`,
-        kind: 'docs' as const,
-        url: `/docs/${entry.id}/`,
-        title: entry.data.title,
-        description: entry.data.description,
-        category: entry.data.category,
-        tags: entry.data.tags,
-        text: plainText(entry.body || ''),
-        publishedDate: entry.data.publishedDate,
-        updatedDate: entry.data.updatedDate,
-      })),
+    ...documents.sort(compareDocumentDates).map((entry) => ({
+      id: `docs:${entry.id}`,
+      kind: 'docs' as const,
+      url: `/docs/${entry.id}/`,
+      title: entry.data.title,
+      description: entry.data.description,
+      category: entry.data.category,
+      tags: entry.data.tags,
+      text: plainText(entry.body || ''),
+      cover: entry.data.cover,
+      publishedDate: entry.data.publishedDate,
+      updatedDate: entry.data.updatedDate,
+    })),
     ...notes
       .sort((a, b) => a.data.number.localeCompare(b.data.number))
       .map((entry) => ({

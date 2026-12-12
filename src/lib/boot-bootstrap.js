@@ -37,9 +37,7 @@
       label.textContent = outcome === 'ready' ? '进入观测站' : '进入阅读';
     if (status)
       status.textContent =
-        outcome === 'ready'
-          ? '微光已就绪，由你开启这次探索。'
-          : '部分影像暂未就绪，可以先从文字开始。';
+        outcome === 'ready' ? '准备就绪' : '部分资源未加载，可以先阅读。';
   };
   const reveal = (instant = false) => {
     if (released) return;

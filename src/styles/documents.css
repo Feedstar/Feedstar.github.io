@@ -2,19 +2,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
-  margin-top: 26px;
-  font: 11px/1.8 var(--sans);
+  font: 12px/1.8 var(--sans);
   color: var(--subtle);
 }
 .document-meta > :first-child {
   color: var(--accent);
-}
-.document-article .article-header h1 {
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.document-article .prose {
-  overflow-wrap: anywhere;
 }
 .document-article .prose table {
   display: block;
@@ -25,9 +17,12 @@
   border-collapse: collapse;
   font: 14px/1.9 var(--sans);
   scrollbar-width: thin;
+  scrollbar-color: var(--muted) var(--surface);
+  overscroll-behavior-inline: contain;
 }
 .document-article .prose :is(th, td) {
   min-width: 9em;
+  overflow-wrap: break-word;
   padding: 14px 18px;
   border-bottom: 1px solid var(--line);
   text-align: left;
@@ -42,17 +37,31 @@
   font-size: 18px;
   line-height: 1.9;
   margin-top: 30px;
-  scroll-margin-top: 44px;
 }
 .document-article .prose hr {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 48px 0;
 }
-.document-image-link {
+.document-article .prose .document-image-link {
   display: block;
-  border: 0 !important;
-  margin: 30px 0;
+  width: fit-content;
+  max-width: 100%;
+  border: 0;
+  margin: 32px auto;
+  cursor: zoom-in;
+}
+.document-image-link:hover img,
+.document-image-link:focus-visible img {
+  border-color: var(--accent);
+}
+.document-article .document-image-link + p:has(> em:only-child) {
+  margin-top: -18px;
+  font: 13px/1.8 var(--sans);
+  color: var(--muted);
+}
+.document-image-link + p > em:only-child {
+  font-style: normal;
 }
 .document-image-link img {
   display: block;
@@ -75,7 +84,7 @@
   width: 100%;
   height: auto;
   max-height: 75dvh;
-  background: #090a0e;
+  background: var(--scene-bg);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -96,11 +105,6 @@
 .document-next {
   text-align: right;
   max-width: 65%;
-}
-@media (max-width: 1000px) {
-  .document-article .prose :is(h4, h5, h6) {
-    scroll-margin-top: 108px;
-  }
 }
 @media (max-width: 650px) {
   .document-next {

@@ -25,6 +25,9 @@ import { mistVertex, mistFragment, mistCompositeFragment } from './lunar-mist';
 export function createMoon(canvas: HTMLCanvasElement) {
   const host = canvas.parentElement!;
   const journey = document.getElementById('orbit-journey')!;
+  const phase = journey.querySelector<HTMLInputElement>('#lunar-phase')!;
+  const controls = phase.closest<HTMLElement>('.phase-control')!;
+  const phaseName = controls.querySelector<HTMLElement>('[data-phase-name]')!;
   let failed = false,
     textureReady = false,
     fontsReady = false,
@@ -32,6 +35,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
   let stopFailed = () => {};
   const fallback = () => {
     failed = true;
+    controls.hidden = true;
     host.dataset.fallback = 'true';
     host.dataset.ready = 'false';
     journey.dataset.static = 'true';
@@ -87,6 +91,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
   const uniforms = {
     uProgress: { value: 0 },
     uSpin: { value: 2.39 },
+    uPhase: { value: phase.valueAsNumber / 100 },
     uTexture: { value: texture },
     uDpr: { value: renderer.getPixelRatio() },
     uTime: { value: 0 },
@@ -253,7 +258,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
     // offsetTop excludes the scroll-driven title transform, so rotating a phone
     // or loading its fonts midway through the journey cannot shift the origin.
     const layout =
-      w <= 650
+      w <= 720 && (w < 500 || h > 500)
         ? mobileMoonLayout(
             w,
             h,
@@ -263,9 +268,9 @@ export function createMoon(canvas: HTMLCanvasElement) {
             viewH,
           )
         : {
-            radius: Math.min(viewH * 0.34, viewW * 0.27),
-            x: viewW * 0.15,
-            y: viewH * 0.01,
+            radius: Math.min(viewH * 0.305, viewW * 0.188, (340 * viewH) / h),
+            x: Math.min(viewW * 0.195, (324 * viewW) / w),
+            y: -viewH * 0.005,
           };
     const { radius } = layout;
     group.scale.setScalar(radius);
@@ -275,6 +280,9 @@ export function createMoon(canvas: HTMLCanvasElement) {
     const moonX = (0.5 + group.position.x / viewW) * w;
     const moonY = (0.5 - group.position.y / viewH) * h;
     const moonRadius = (radius / viewH) * h;
+    host.style.setProperty('--luna-x', moonX + 'px');
+    host.style.setProperty('--luna-y', moonY + 'px');
+    host.style.setProperty('--luna-r', moonRadius + 'px');
     uniforms.uMoon.value.set(moonX, h - moonY, moonRadius);
     uniforms.uViewport.value.set(w, h);
     const { samples, mask } = sampleArrival(
@@ -322,9 +330,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
   const bottom = journey.querySelector<HTMLElement>('.hero-bottom');
   const intro = journey.querySelector<HTMLElement>('.hero-copy');
   const indicator = document.getElementById('orbit-progress');
-  const ornaments = journey.querySelectorAll<HTMLElement>(
-    '.orbital-lines, .moon-caption',
-  );
+  const ornaments = journey.querySelectorAll<HTMLElement>('.orbital-lines');
   let measureScroll = true;
   const updatePresentation = () => {
     uniforms.uProgress.value = reduced.matches ? 0 : progress;
@@ -343,10 +349,14 @@ export function createMoon(canvas: HTMLCanvasElement) {
     mist.visible = reduced.matches || progress < 0.7;
     const introOpacity = 1 - smoothstep(0.08, 0.4, progress);
     if (intro) {
+      intro.inert = introOpacity < 0.15;
       intro.style.opacity = String(introOpacity);
       intro.style.transform = `translateY(${reduced.matches ? 0 : -progress * 65}px)`;
     }
-    if (bottom) bottom.style.opacity = String(introOpacity);
+    if (bottom) {
+      bottom.style.opacity = String(introOpacity);
+      bottom.inert = introOpacity < 0.15;
+    }
     ornaments.forEach((el) => {
       el.style.opacity = String(introOpacity);
     });
@@ -368,11 +378,6 @@ export function createMoon(canvas: HTMLCanvasElement) {
         String(progress < (reduced.matches ? 0.55 : lunarTiming.handoffEnd)),
       );
     }
-    if (bottom) bottom.inert = progress > 0.43;
-    if (intro) {
-      intro.inert = progress > 0.43;
-      intro.setAttribute('aria-hidden', String(progress > 0.43));
-    }
     canvas.dataset.progress = progress.toFixed(4);
     canvas.dataset.targetProgress = targetProgress.toFixed(4);
     canvas.dataset.stage =
@@ -385,7 +390,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
             : progress < lunarTiming.handoffEnd
               ? 'forming-ink'
               : 'content';
-    if (indicator) indicator.style.transform = `scaleY(${progress})`;
+    if (indicator) indicator.style.transform = `scaleX(${progress})`;
     host.dataset.active = String(active && visible);
   };
   const measure = () => {
@@ -430,6 +435,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
         pointer.x - rect.left,
         rect.bottom - pointer.y,
       );
+      sky.style.transform = `translate3d(${(pointer.x / rect.width - 0.5) * -14}px,${(pointer.y / rect.height - 0.5) * -10}px,0)`;
       pointer = null;
     }
     if (
@@ -478,6 +484,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
       if (!failed) {
         preparing = false;
         host.dataset.ready = 'true';
+        if (controls.hidden) controls.hidden = false;
         sceneState(host, 'ready');
       }
       if (dt === 0) {
@@ -528,12 +535,32 @@ export function createMoon(canvas: HTMLCanvasElement) {
       event.pointerType === 'touch'
     )
       return;
-    pointer = { x: event.clientX, y: event.clientY };
+    if (progress < 0.4) pointer = { x: event.clientX, y: event.clientY };
   };
+  const sky = host.querySelector<HTMLElement>('.observatory-sky')!;
   const onPointerLeave = () => {
+    sky.style.transform = '';
     pointer = null;
     uniforms.uPointer.value.set(-1000, -1000);
   };
+  const changePhase = () => {
+    const n = phase.valueAsNumber;
+    uniforms.uPhase.value = n / 100;
+    const name =
+      n >= 98 ? '满月' : n > 52 ? '盈凸月' : n >= 48 ? '上弦月' : '蛾眉月';
+    phaseName.textContent = name;
+    phase.setAttribute(
+      'aria-valuetext',
+      name +
+        '，光照面积约 ' +
+        Math.round((1 - Math.cos((Math.PI * n) / 100)) * 50) +
+        '%',
+    );
+    dirty = true;
+    wake();
+  };
+  phase.addEventListener('input', changePhase);
+  changePhase();
   const onFonts = () => {
     if (!disposed) resize();
   };
@@ -583,6 +610,7 @@ export function createMoon(canvas: HTMLCanvasElement) {
     if (disposed) return;
     disposed = true;
     loop.dispose();
+    phase.removeEventListener('input', changePhase);
     document.fonts.removeEventListener('loadingdone', onFonts);
     observer.disconnect();
     themeObserver.disconnect();

@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import '../styles/observatory.css';
+import { experimentCatalog } from '../lib/experiment-catalog';
 import Moon from '../components/Moon.astro';
 import { siteProfile } from '../lib/site-profile';
 import ExperimentCollection from '../components/ExperimentCollection.astro';
@@ -18,12 +20,9 @@ const posts = (await getCollection('journal')).sort((a, b) =>
   >
     <div class="orbit-sticky">
       <Moon />
-      <div class="orbital-lines" aria-hidden="true">
-        <i>FIELD 001 / LUNAR DUST</i>
-      </div>
       <div class="hero-copy wrap">
         <p class="eyebrow hero-eyebrow">
-          <i class="status-dot"></i> FEEDSTAR'S PERSONAL OBSERVATORY
+          <span aria-hidden="true"></span> FEEDSTAR &nbsp;/&nbsp; 个人观测站
         </p>
         <h1>
           <span class="hero-english">
@@ -31,44 +30,79 @@ const posts = (await getCollection('journal')).sort((a, b) =>
             <br />
             <em>in motion.</em>
           </span>
-          <span class="hero-chinese">
-            在微光里，
-            <br />
-            让好奇发生。
-          </span>
+          <span class="hero-chinese">在微光里，让好奇发生。</span>
         </h1>
         <p class="hero-identity">
-          我是 {siteProfile.name}，从事机器人行业 {siteProfile.experience}。
+          我是 <strong>{siteProfile.name}</strong>，有 {siteProfile.experience}{' '}
+          {siteProfile.industry}行业经验。
           <br />
-          专注强化学习与物理仿真。
+          在这里分享强化学习与物理仿真的实验和笔记。
         </p>
+        <div class="hero-links">
+          <a class="launch" href="/lab/#experiment">
+            <svg aria-hidden="true" viewBox="0 0 20 20">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+                d="M5 3 16 10 5 17Z"
+              />
+            </svg>
+            运行实验
+          </a>
+          <a class="hero-read" href="/journal/#archive-index">
+            阅读手记 <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
       <div class="hero-bottom wrap">
         <a class="scroll-cue" href="#arrival">
-          <span class="scroll-orb">↓</span>
-          <span>
-            向下探索<small>SCROLL TO UNFOLD</small>
+          <span class="scroll-orb" aria-hidden="true">
+            ↓
           </span>
+          向下探索
         </a>
-        <p class="hero-description">仿真实验 · 配套手记 · 工作记录</p>
+        <div class="phase-control" hidden>
+          <label for="lunar-phase">
+            月相 <span data-phase-name>盈凸月</span>
+          </label>
+          <div>
+            <svg aria-hidden="true" viewBox="0 0 18 18">
+              <path d="M7 2a7 7 0 1 1 0 14Q15 9 7 2Z" fill="currentColor" />
+            </svg>
+            <input
+              type="range"
+              min="20"
+              max="100"
+              value="68"
+              id="lunar-phase"
+              aria-label="调整月相光照"
+              aria-valuetext="盈凸月"
+            />
+            <svg aria-hidden="true" viewBox="0 0 18 18">
+              <circle cx="9" cy="9" r="7" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
       </div>
       <div class="arrival wrap" id="arrival">
         <p class="eyebrow" data-particle-text>
           01 / FROM WONDER TO UNDERSTANDING
         </p>
         <h2>
-          <span data-particle-text>从一个疑问，</span>
+          <span data-particle-text>从一个单摆，</span>
           <br />
-          <em data-particle-text>到一次发生。</em>
+          <em data-particle-text>到一台机器人。</em>
         </h2>
         <div class="arrival-bottom">
           <p>
-            <span data-particle-text>把问题拆小，把运动看清。</span>
+            <span data-particle-text>改变阻尼，观察摆幅。</span>
             <br />
-            <span data-particle-text>在思考与实践之间，寻找自己的轨道。</span>
+            <span data-particle-text>再试着让机械臂抵达指定的位置。</span>
           </p>
           <a class="pill-link" href="#explore" data-particle-border>
-            <span data-particle-text>进入探索</span>{' '}
+            <span data-particle-text>浏览实验</span>{' '}
             <span data-particle-text>↘</span>
           </a>
         </div>
@@ -76,28 +110,21 @@ const posts = (await getCollection('journal')).sort((a, b) =>
       <div class="orbit-meter" aria-hidden="true">
         <span id="orbit-progress"></span>
       </div>
-      <span class="moon-caption">MOVE GENTLY / 星屑会回应你的靠近</span>
     </div>
   </section>
   <section class="portfolio-field" id="explore" data-chapter="gallery">
     <div class="wrap">
       <div class="field-intro">
         <p class="eyebrow" data-reveal>
-          01 / SELECTED EXPLORATIONS <span>2026 — ONGOING</span>
+          01 / SIMULATIONS <span>{experimentCatalog.length} 个交互实验</span>
         </p>
         <div class="field-title">
           <h2 data-reveal>
-            把问题，
-            <br />
-            <span>交给实验。</span>
+            仿真<span>实验室</span>
           </h2>
           <div data-reveal>
-            <p>
-              一个模型，一次观察，一点新的理解。
-              <br />
-              从最小的运动，走进更大的世界。
-            </p>
-            <a class="text-link" href="/lab/">
+            <p>从单摆到机械臂，在浏览器里调节参数，观察运动。</p>
+            <a class="text-link" href="/lab/#catalog">
               全部实验 <span>↗</span>
             </a>
           </div>
@@ -106,43 +133,41 @@ const posts = (await getCollection('journal')).sort((a, b) =>
       <ExperimentCollection />
     </div>
   </section>
-  <section class="notes-chapter" data-chapter="notes">
+  <section class="notes-chapter" id="notes" data-chapter="notes">
     <div class="notes-field wrap">
       <div class="notes-heading" data-reveal>
-        <p class="eyebrow">02 / MUJOCO NOTES</p>
+        <p class="eyebrow">02 / EXPERIMENT NOTES</p>
         <h2>
-          沿途的
-          <br />
-          <em>微光。</em>
+          实验<em>手记</em>
         </h2>
-        <p>
-          MuJoCo 实验的配套解析。
-          <br />
-          把现象、原理与代码，慢慢读懂。
-        </p>
-        <a class="text-link" href="/journal/">
+        <p>结合 MuJoCo 模型和代码，拆解每个实验里的物理现象。</p>
+        <a class="text-link" href="/journal/#archive-index">
           翻开全部手记 <span>↗</span>
         </a>
-        <span class="notes-asterisk" aria-hidden="true">
-          ✳
-        </span>
       </div>
       <div class="journal-list">
-        {posts
-          .slice(-4)
-          .reverse()
-          .map((post) => (
-            <a href={`/journal/${post.id}/`} data-reveal>
-              <span class="eyebrow">
-                {post.data.category} <span>NOTE / {post.data.number}</span>
-              </span>
-              <h3>{post.data.title}</h3>
-              <p>{post.data.description}</p>
-              <span class="note-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          ))}
+        {posts.slice(-4).map((post) => (
+          <a href={`/journal/${post.id}/`} data-reveal>
+            <span class="note-specimen" aria-hidden="true">
+              <img
+                src={`/journal-covers/${post.id}.webp`}
+                width="256"
+                height="256"
+                loading="lazy"
+                alt=""
+              />
+            </span>
+            <span class="eyebrow">
+              {post.data.category}{' '}
+              <span>NOTE / {post.data.number.slice(-2)}</span>
+            </span>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+            <span class="note-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ))}
       </div>
     </div>
   </section>

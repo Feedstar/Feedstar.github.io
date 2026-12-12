@@ -19,10 +19,10 @@ html[data-boot-mode='intro']:is(
     [data-boot='leaving']
   )
   .site-loader {
-  --boot-bg: #030512;
+  --boot-bg: #050c18;
   --boot-ink: #edf0f7;
-  --boot-muted: #aeb6cb;
-  --boot-accent: #b6b5e6;
+  --boot-muted: #adbed0;
+  --boot-accent: #96dcfb;
   --boot-line: #b6bfd62e;
   --boot-progress: 0;
   display: grid;
@@ -42,10 +42,10 @@ html[data-boot-mode='intro']:is(
     visibility 500ms;
 }
 html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
-  --boot-bg: #eef0f5;
+  --boot-bg: #f3f7fa;
   --boot-ink: #252c40;
   --boot-muted: #566179;
-  --boot-accent: #625b91;
+  --boot-accent: #096386;
   --boot-line: #485b802b;
 }
 .site-loader::before {
@@ -103,8 +103,42 @@ html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
   background: transparent;
   cursor: wait;
 }
+.boot-entry:enabled {
+  background: var(--boot-accent);
+  color: var(--boot-bg);
+  font-size: 14px;
+  font-weight: 600;
+}
 .boot-entry:enabled:hover {
-  background: color-mix(in srgb, var(--boot-accent) 18%, transparent);
+  background: var(--boot-ink);
+  border-color: var(--boot-ink);
+}
+.site-loader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, var(--boot-line) 0.7px, transparent 1px)
+    center / 27px 27px;
+  mask-image: radial-gradient(ellipse at center, transparent 10%, black 95%);
+  pointer-events: none;
+}
+.boot-instrument::before {
+  content: '';
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--boot-accent) 0deg 0.45deg,
+    transparent 0.45deg 6deg
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 62%,
+    black 62% 65%,
+    transparent 65%
+  );
+  opacity: 0.35;
 }
 .boot-entry:focus-visible {
   outline: 2px solid var(--boot-accent);
@@ -160,17 +194,17 @@ html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
 }
 .boot-moon {
   position: absolute;
-  width: 42px;
-  height: 42px;
+  width: 24%;
+  height: 24%;
   border-radius: 50%;
   inset: 0;
   margin: auto;
   background: radial-gradient(
     circle at 32% 32%,
-    #f6f4ff,
-    #a9aec8 35%,
-    #464b6c 65%,
-    #171d30 85%
+    #f6fcff,
+    #9cd7f3 28%,
+    #30507b 59%,
+    #09192d 85%
   );
   box-shadow: 0 0 36px color-mix(in srgb, var(--boot-accent) 14%, transparent);
 }
@@ -180,7 +214,7 @@ html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
   left: 0;
   width: 100%;
   color: var(--boot-muted);
-  font-size: 7px;
+  font-size: 9px;
   letter-spacing: 0.14em;
 }
 .boot-wordmark {
@@ -195,7 +229,7 @@ html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
 .boot-motto {
   margin: 12px 0 24px;
   font:
-    12px/1.8 'Songti SC',
+    14px/1.8 'Songti SC',
     SimSun,
     serif;
   letter-spacing: 0.12em;
@@ -211,7 +245,7 @@ html[data-theme='paper'][data-boot-mode='intro'] .site-loader {
   text-align: left;
 }
 [data-boot-status] {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.8;
   letter-spacing: 0.03em;
 }
@@ -341,4 +375,34 @@ html[data-boot-mode='navigation'][data-boot='loading'][data-boot-hint]
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+/* Landscape phones keep the entry action next to the orbital progress ring. */
+@media (max-height: 500px) and (min-width: 500px) {
+  html[data-boot-mode='intro'][data-boot] .site-loader {
+    padding: 12px 5vw;
+  }
+  .boot-observatory {
+    display: grid;
+    width: min(550px, 100%);
+    grid-template-columns: 32% 1fr;
+    gap: 0 5%;
+    align-items: center;
+  }
+  .boot-instrument {
+    grid-row: 1/6;
+    margin: 0 auto 12px;
+    width: min(100%, 38svh);
+  }
+  .boot-wordmark {
+    font-size: 34px;
+  }
+  .boot-motto {
+    font-size: 12px;
+    margin: 4px 0 14px;
+  }
+  .boot-entry {
+    margin-top: 12px;
+    padding: 10px 18px;
+  }
 }

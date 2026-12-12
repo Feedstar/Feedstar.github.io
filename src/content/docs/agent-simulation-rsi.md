@@ -5,7 +5,7 @@ description: "从资产建设、任务编排到机器人能力与 RSI，梳理 A
 category: "研究综述"
 tags: ["Agent", "仿真", "RSI", "具身智能", "MuJoCo", "Isaac"]
 order: 7
-cover: /document-covers/agent-simulation-rsi.webp
+cover: /document-covers/agent-twin.webp
 ---
 
 **综合研究报告 · 资产建设 / 任务编排 / 机器人能力 / RSI**  

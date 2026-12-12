@@ -10,10 +10,10 @@ export function mobileMoonLayout(
 ) {
   const top = headerBottom + 24;
   const bottom = Math.max(top + 24, copyTop - 24);
-  const radiusPixels = Math.min(width * 0.29, (bottom - top) * 0.5) * 0.88;
+  const radiusPixels = Math.min(width * 0.34, (bottom - top) * 0.5) * 0.88;
   return {
     radius: (radiusPixels / height) * viewHeight,
-    x: viewWidth * 0.1,
+    x: viewWidth * 0.032,
     y: (0.5 - ((top + bottom) * 0.5) / height) * viewHeight,
   };
 }

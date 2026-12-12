@@ -13,12 +13,13 @@ const { compact = false } = Astro.props;
   sizes={
     compact
       ? '80px'
-      : '(max-width: 700px) 280px, (max-width: 900px) 240px, 350px'
+      : '(max-width: 700px) 27vw, (max-width: 760px) 246px, (max-width: 1200px) 32vw, 380px'
   }
   width="1122"
   height="1402"
   alt={compact ? '' : siteProfile.name + ' 的个人画像'}
-  loading="lazy"
+  loading={compact ? 'lazy' : 'eager'}
+  fetchpriority={compact ? 'auto' : 'high'}
   decoding="async"
 />
 <style>

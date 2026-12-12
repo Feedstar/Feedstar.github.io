@@ -3,8 +3,50 @@
   id="moon-scene"
   data-boot-scene="moon"
   role="img"
-  aria-label="月体右侧明亮、左侧暗蚀，星屑与薄雾向左流动，随滚动聚拢成下一屏文字与入口"
+  aria-label="月面光照随月相控件变化，星屑与薄雾向左流动，随滚动聚拢成下一屏文字与入口"
 >
+  <div class="orbital-lines" aria-hidden="true">
+    <div class="observatory-sky"></div>
+    <div class="astrolabe">
+      <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor">
+        <g class="scale-marks">
+          <circle r="81" stroke-width=".16" opacity=".24" />
+          <circle
+            r="84"
+            pathLength="360"
+            stroke-width="1.8"
+            stroke-dasharray=".12 2.88"
+            opacity=".46"
+          />
+          <circle
+            r="84"
+            pathLength="360"
+            stroke-width="4"
+            stroke-dasharray=".2 29.8"
+            opacity=".7"
+          />
+        </g>
+        <g transform="rotate(-26)">
+          <ellipse
+            class="orbital-path"
+            pathLength="1"
+            rx="111"
+            ry="42"
+            stroke-width=".21"
+          />
+          <circle
+            cx="105.56"
+            cy="12.98"
+            r="1.1"
+            fill="currentColor"
+            stroke="none"
+          />
+          <circle cx="105.56" cy="12.98" r="2.4" stroke-width=".22" />
+          <circle cx="-109.31" cy="7.29" r=".7" fill="currentColor" />
+        </g>
+      </svg>
+    </div>
+  </div>
   <div class="moon-fallback" aria-hidden="true"></div>
   <canvas id="moon-canvas" aria-hidden="true"></canvas>
 </div>
