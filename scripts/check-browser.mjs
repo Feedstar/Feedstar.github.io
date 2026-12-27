@@ -396,9 +396,11 @@ async function live() {
   const shots = process.argv.includes('--screenshots');
   if (shots) mkdirSync('work/live-check', { recursive: true });
   await page.setViewportSize({ width: 1440, height: 940 });
+  // The arm scene includes a free body that can both rotate and translate.
+  const models = inputOnly ? ['arm-model'] : Object.keys(lessons);
   let count = 0;
   for (const world of worldNames) {
-    for (const id of Object.keys(lessons)) {
+    for (const id of models) {
       await visit('/lab/' + id + '/');
       await setTheme(world);
       assert.equal(page.frames().length, 1);
@@ -436,15 +438,7 @@ async function live() {
         await page
           .locator('.viewer-window[data-live-state="ready"]')
           .waitFor({ timeout: 45000 });
-        assert.equal(
-          await viewer
-            .contentFrame()
-            .locator('#pan:not([hidden])')
-            .getAttribute('aria-pressed'),
-          'false',
-          key + ' must start in rotation mode',
-        );
-        if (count === 0) {
+        if (id === 'arm-model' && variant === 'a' && world === worldNames[0]) {
           const { checkInput, checkWindow } =
             await import('./check-live-input.mjs');
           await checkInput(page, viewer);

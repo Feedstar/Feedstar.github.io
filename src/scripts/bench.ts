@@ -20,9 +20,35 @@ export function setupLab() {
   function blockSecondary(event: MouseEvent) {
     if (event.button === 2) event.preventDefault();
   }
-  live.addEventListener('pointerdown', blockSecondary);
   live.addEventListener('mousedown', blockSecondary);
   live.addEventListener('auxclick', blockSecondary);
+  // Some browsers send the release to the host if the pointer leaves an
+  // isolated iframe. Let Studio clear its held buttons on real focus loss.
+  // A press that starts in this document keeps its normal context menu.
+  let externalMenu = false;
+  function outsidePointer(event: PointerEvent) {
+    if (event.type === 'pointerdown') externalMenu = false;
+    const frame = stage.firstElementChild;
+    if (
+      event.pointerType !== 'mouse' ||
+      !(frame instanceof HTMLIFrameElement) ||
+      document.activeElement !== frame ||
+      event.target === frame
+    )
+      return;
+    frame.blur();
+    externalMenu = event.type === 'pointerup' && event.button === 2;
+  }
+  document.addEventListener('pointerdown', outsidePointer, true);
+  document.addEventListener('pointerup', outsidePointer, true);
+  document.addEventListener(
+    'contextmenu',
+    (event) => {
+      if (externalMenu && event.button === 2) event.preventDefault();
+      externalMenu = false;
+    },
+    true,
+  );
   const label = live.querySelector<HTMLElement>('[role=status]')!;
   const enlarge = live.querySelector<HTMLButtonElement>('[data-enlarge]')!;
   const exit = live.querySelector<HTMLButtonElement>('[data-close]')!;
@@ -72,6 +98,7 @@ export function setupLab() {
   }
   function detach() {
     clearTimeout(timer);
+    externalMenu = false;
     stage.setAttribute('aria-busy', 'false');
     delete stage.dataset.liveState;
     stage.replaceChildren();
@@ -137,7 +164,7 @@ export function setupLab() {
         ? '工作台加载中断，请检查网络和图形加速后重新开始。'
         : touch.matches
           ? '在画面上拖动可调整视角。'
-          : '左键旋转，Alt + 左键平移，滚轮缩放。可拖入 XML 更换模型。';
+          : '左键旋转视角，右键平移，滚轮缩放。双击选中物体后，Ctrl + 左键旋转物体，Ctrl + 右键拖动物体。可拖入 XML 更换模型。';
   });
   function choose(next: string) {
     variant = next;
