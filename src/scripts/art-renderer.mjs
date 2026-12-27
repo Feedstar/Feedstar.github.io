@@ -1,6 +1,7 @@
 // One GPU surface in the worker. Publish only finished, transparent frames.
 import { createGallery } from '../lib/art-engine.mjs';
-let canvas, gallery;
+import { capture, publish } from '../lib/frame-surface.mjs';
+let canvas, gallery, take;
 self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'release') {
@@ -9,6 +10,7 @@ self.onmessage = async ({ data }) => {
     }
     if (data.type === 'init') {
       canvas = new OffscreenCanvas(1, 1);
+      take = capture(data.pixels, true);
       canvas.addEventListener('webglcontextlost', () =>
         self.postMessage('lost'),
       );
@@ -27,8 +29,7 @@ self.onmessage = async ({ data }) => {
       }
       self.postMessage({ type: 'save', blob });
     } else {
-      const bitmap = canvas.transferToImageBitmap();
-      self.postMessage({ bitmap, version: data.version }, [bitmap]);
+      publish(take(canvas), { version: data.version });
     }
   } catch {
     self.postMessage('lost');

@@ -1,8 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Measurement from '../../components/Measurement.astro';
-import CoverEdge from '../../components/CoverEdge.astro';
-import Photo from '../../components/Photo.astro';
+import Exhibit from '../../components/Exhibit.astro';
 import {
   experimentCatalog,
   experimentHref,
@@ -114,9 +113,8 @@ const primary = scenes[0];
           ))}
         </div>
       </div>
-      <div class="bench-photo">
-        <CoverEdge />
-        <Photo kind="lab" {id} large eager decorative={false} />
+      <div class="bench-photo" data-auto-art>
+        <Exhibit kind="lab" {id} {number} detail eager />
         <button
           type="button"
           data-launch

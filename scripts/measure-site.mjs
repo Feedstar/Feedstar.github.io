@@ -91,7 +91,7 @@ export async function measure(page, base) {
       for (const file of row.files) {
         assert.equal(new URL(file).origin, base, file);
         assert(
-          !/art-engine|art-renderer|vignette-worker|search-index\.json|\.wasm|\/live\//.test(
+          !/art-engine|art-renderer|vignette-worker|entry-worker|\/entries\.|exhibits\/|search-index\.json|\.wasm|\/live\//.test(
             file,
           ),
           file,

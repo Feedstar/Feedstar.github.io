@@ -21,7 +21,9 @@
   aspect-ratio: 16/9;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 .vignette img,
 .vignette canvas,
@@ -36,7 +38,7 @@
 .vignette img:not([src]),
 .vignette.drawing img,
 .vignette:not(.drawing) canvas {
-  opacity: 0;
+  visibility: hidden;
 }
 .vignette img {
   pointer-events: none;

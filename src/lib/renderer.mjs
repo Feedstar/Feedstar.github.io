@@ -1,7 +1,7 @@
-// Keep one submitted frame, one replaceable motion sample and no frame queue.
-// The on-screen canvas never holds a WebGL drawing buffer. We present an
-// entire image at once, so clearing, reallocating or losing the GPU surface
-// cannot expose a black rectangle, even when the poster is no longer visible.
+import { needsPixels, surface, capture } from './frame-surface.mjs';
+
+// One submitted frame and one replaceable motion sample. Drop obsolete
+// results, including frames which finish after a pause or a theme switch.
 export async function renderer(canvas, full, lost, painted) {
   let size = 0,
     frame,
@@ -9,13 +9,13 @@ export async function renderer(canvas, full, lost, painted) {
     queued = false,
     start,
     worker,
-    local,
-    task;
+    local;
   let save,
     timeout,
     disposed = false,
     version = 0;
-  let front;
+  const pixels = needsPixels();
+  const front = surface(canvas, pixels);
   const fallback = async () => {
     const { createGallery } = await import('./art-engine.mjs');
     const surface = document.createElement('canvas');
@@ -25,8 +25,7 @@ export async function renderer(canvas, full, lost, painted) {
       e.preventDefault();
       fail();
     });
-    front = canvas.getContext('2d', { alpha: true });
-    if (!front) throw Error('Canvas unavailable');
+    const copy = pixels ? capture(true, true) : (canvas) => canvas;
     return {
       resize(n) {
         size = n;
@@ -36,13 +35,11 @@ export async function renderer(canvas, full, lost, painted) {
         try {
           local.resize(size);
           local.draw(...args);
-          if (canvas.width !== size) {
-            canvas.width = size;
-            canvas.height = size;
+          const image = copy(surface);
+          if (image) {
+            front(image);
+            painted(0);
           }
-          front.globalCompositeOperation = 'copy';
-          front.drawImage(surface, 0, 0);
-          painted(0);
         } catch {
           fail();
         }
@@ -70,8 +67,7 @@ export async function renderer(canvas, full, lost, painted) {
   if (
     !window.Worker ||
     !window.OffscreenCanvas ||
-    !OffscreenCanvas.prototype.transferToImageBitmap ||
-    !window.ImageBitmapRenderingContext
+    (!pixels && !OffscreenCanvas.prototype.transferToImageBitmap)
   )
     return fallback();
   try {
@@ -92,10 +88,8 @@ export async function renderer(canvas, full, lost, painted) {
         end(false);
       };
       worker.onmessageerror = () => end(false);
-      worker.postMessage({ type: 'init', full });
+      worker.postMessage({ type: 'init', full, pixels });
     });
-    front = canvas.getContext('bitmaprenderer', { alpha: true });
-    if (!front) throw Error('Bitmap renderer unavailable');
   } catch {
     worker?.terminate();
     return fallback();
@@ -121,21 +115,17 @@ export async function renderer(canvas, full, lost, painted) {
       return;
     }
     busy = false;
-    const bitmap = data.bitmap;
-    // Drop frames superseded by theme changes and off-screen suspension.
-    if (disposed || data.version !== version) bitmap.close();
-    else {
+    if (data.image) {
       try {
-        if (canvas.width !== bitmap.width) {
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
+        if (!disposed && data.version === version) {
+          front(data.image);
+          painted(performance.now() - start);
         }
-        front.transferFromImageBitmap(bitmap);
-        painted(performance.now() - start);
       } catch {
-        bitmap.close();
         fail();
         return;
+      } finally {
+        data.image.close?.();
       }
     }
     if (queued && !disposed) submit();

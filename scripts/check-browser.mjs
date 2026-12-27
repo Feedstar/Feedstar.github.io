@@ -7,7 +7,8 @@ import { preview } from './preview-live.mjs';
 import works from '../src/data/works.json' with { type: 'json' };
 import lessons from '../src/data/live.json' with { type: 'json' };
 
-const checkLive = process.argv.includes('--live');
+const inputOnly = process.argv.includes('--live-input');
+const checkLive = inputOnly || process.argv.includes('--live');
 const browser = await chromium.launchPersistentContext('', {
   channel:
     process.env.BROWSER_CHANNEL ||
@@ -324,12 +325,22 @@ async function layout() {
     .filter((s) => s !== '/projects/');
   let count = 0;
   for (const url of pages) {
+    if (url === '/live/viewer/') {
+      log.length = 0;
+      await page.goto(base + url, { waitUntil: 'load' });
+      assert.match(await page.locator('#progress').innerText(), /选择模型/);
+      assert.equal(page.frames().length, 1);
+      assert(!log.some((r) => r.startsWith(studio + '/')));
+      continue;
+    }
     await visit(url);
     assert.equal(await page.locator('iframe').count(), 0);
     assert.equal(page.workers().length, 0, url);
     assert(
       !log.some((req) =>
-        /art-engine|art-renderer|vignette-worker|\.wasm/.test(req),
+        /art-engine|art-renderer|vignette-worker|entry-worker|exhibits\/|\.wasm/.test(
+          req,
+        ),
       ),
       url,
     );
@@ -403,7 +414,14 @@ async function live() {
         assert(res.ok(), path);
         const viewer = page.locator('iframe');
         const src = new URL(await viewer.getAttribute('src'));
-        assert.equal(src.origin, studio);
+        assert.equal(src.origin, base);
+        assert.equal(src.pathname, '/live/viewer/');
+        assert.equal(src.searchParams.get('model'), base + path);
+        assert(
+          !String(await viewer.getAttribute('sandbox')).includes(
+            'allow-same-origin',
+          ),
+        );
         assert.equal(src.searchParams.get('keyframe'), 'start');
         assert.equal(
           await page.locator('[data-xml]').getAttribute('href'),
@@ -415,6 +433,25 @@ async function live() {
           .locator('canvas')
           .first()
           .waitFor({ state: 'visible' });
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector('.viewer-foot [role=status]')
+              ?.textContent.includes('右键平移'),
+          null,
+          { timeout: 45000 },
+        );
+        if (count === 0) {
+          const { checkInput, checkWindow } =
+            await import('./check-live-input.mjs');
+          await checkInput(page, viewer);
+          if (inputOnly) {
+            await click('[data-close]');
+            await page.waitForFunction(() => window.frames.length === 0);
+            await checkWindow(page);
+            return;
+          }
+        }
         if (shots) {
           // Allow the transient to settle for the visual comparison.
           await page.waitForTimeout(1820);
@@ -455,7 +492,13 @@ async function live() {
 }
 try {
   if (checkLive) await live();
-  else if (process.argv.includes('--scenes')) {
+  else if (process.argv.includes('--exhibits')) {
+    const { checkExhibits } = await import('./check-exhibits.mjs');
+    await checkExhibits({ page, visit, click, worldNames });
+  } else if (process.argv.includes('--mobile-art')) {
+    const { mobileArt } = await import('./check-mobile-art.mjs');
+    await mobileArt({ page, visit, click, worldNames });
+  } else if (process.argv.includes('--scenes')) {
     const { checkScenes } = await import('./check-scenes.mjs');
     await checkScenes({
       page,

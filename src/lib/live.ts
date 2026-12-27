@@ -11,8 +11,8 @@ function exampleFor(id: ExperimentId) {
   return '/examples/measure.py';
 }
 
-// Production is always the official public viewer. A URL points to a single
-// static MJCF file, so the same model works in the iframe and in a new tab.
+// Direct public links for the no-script fallback. The embedded Studio and
+// the standalone window load the same static MJCF with the same keyframe.
 export function liveModel(id: ExperimentId, site: URL, studio?: string) {
   const { names, action, tip } = lessons[id];
   const bundle = exampleFor(id);

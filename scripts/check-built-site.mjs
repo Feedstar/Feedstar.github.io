@@ -261,6 +261,13 @@ for (const file of files) {
     /<iframe\b|<link[^>]*rel="(?:preload|prefetch|preconnect)"[^>]*live\.mujoco|<(?:script|img)\b[^>]*src="https?:\/\//i,
     file,
   );
+  if (file === 'live/viewer/index.html') {
+    assert.match(html, /name="robots" content="noindex"/);
+    assert.ok(html.includes('data-studio="https://live.mujoco.org"'));
+    assert.ok(html.includes('mujoco_studio.js'));
+    assert.doesNotMatch(html, /allow-same-origin/);
+    continue;
+  }
   assert(
     html.includes('data-world-choice="bloom"') &&
       html.includes('data-world-choice="resonance"') &&

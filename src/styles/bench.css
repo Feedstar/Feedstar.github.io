@@ -136,26 +136,27 @@
 }
 .launch-photo {
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: clamp(58px, 6vw, 100px);
+  inset: auto 0 2% auto;
+  width: clamp(46px, 4.1vw, 68px);
   aspect-ratio: 1;
   height: fit-content;
   display: grid;
   place-items: center;
-  background: #060a1470;
-  color: #fff;
-  backdrop-filter: blur(5px);
+  background: var(--fg);
+  color: var(--bg);
   border-radius: 50%;
-  border: 1px solid #ffffffb0;
+  border: 2px solid var(--bg);
   transition:
     background 0.3s,
     transform 0.45s var(--ease-out);
 }
+.launch-photo svg {
+  width: 40%;
+  height: auto;
+}
 .launch-photo:hover {
   transform: scale(1.09);
-  background: var(--scene-accent);
-  color: var(--scene-bg);
+  background: var(--accent);
 }
 .viewer-panel {
   padding: 0 0 30px;
@@ -286,11 +287,8 @@
 [data-world='resonance'] .launch-photo {
   border-radius: 8px;
 }
-[data-world='eclipse'] .bench-photo .photo {
-  border-radius: 50% 50% 7px 7px / 70% 70% 7px 7px;
-}
 [data-world='eclipse'] .launch-photo {
-  outline: 1px solid #ffdeac77;
+  outline: 1px solid var(--line);
   outline-offset: 6px;
 }
 @media (min-width: 960px) {

@@ -88,6 +88,7 @@ export function enableReadingImages() {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', (event) => {
       if (
+        event.defaultPrevented ||
         event.button ||
         event.ctrlKey ||
         event.metaKey ||

@@ -123,10 +123,6 @@
   display: block;
   cursor: zoom-in;
   border-radius: var(--frame);
-  box-shadow: var(--shadow);
-}
-.reading-cover .photo {
-  width: 100%;
 }
 .reading-title-block h1 {
   font-family: var(--display);
@@ -138,9 +134,6 @@
 }
 [data-world='resonance'] .reading-topline > [lang='en'] {
   font: 14px/1.4 var(--mono);
-}
-[data-world='eclipse'] .reading-cover .photo {
-  border-radius: 50% 50% 8px 8px / 68% 68% 8px 8px;
 }
 [data-world='eclipse'] .reading-title-block h1 {
   letter-spacing: 0.035em;

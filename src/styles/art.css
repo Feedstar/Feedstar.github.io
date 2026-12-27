@@ -178,9 +178,8 @@
 }
 .art-board {
   position: absolute;
-  top: var(--cy);
-  left: var(--cx);
-  transform: translate(-50%, -50%);
+  top: calc(var(--cy) - var(--piece) / 2);
+  left: calc(var(--cx) - var(--piece) / 2);
   width: var(--piece);
   aspect-ratio: 1;
   z-index: 1;
@@ -207,15 +206,8 @@
   height: auto;
   color: var(--accent);
 }
-.art-board img,
-.art-canvas {
-  mask-image: radial-gradient(
-    ellipse closest-side,
-    #000 79%,
-    #000d 88%,
-    transparent 99.9%
-  );
-}
+/* The shader and posters already have feathered, transparent edges. Keep
+   the live surface out of CSS mask, clip-path and opacity compositing layers. */
 .art-board img {
   pointer-events: none;
 }
@@ -224,13 +216,70 @@
   visibility: hidden;
 }
 .art-canvas {
-  opacity: 0;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   outline: none;
   -webkit-touch-callout: none;
-  transition: opacity 0.32s;
-  clip-path: circle(49% at center);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.art-charge {
+  position: absolute;
+  translate: -50% -50%;
+  visibility: hidden;
+  pointer-events: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+  transform: rotate(-90deg);
+}
+.art-charge circle:first-child {
+  stroke: var(--fg);
+  opacity: 0.45;
+  stroke-width: 1.5;
+}
+.art-charge.charging {
+  visibility: visible;
+  animation: charge-in 0.32s var(--ease-out);
+}
+.art-charge.charging circle:last-child {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: charge-fill 0.95s ease-in-out both;
+}
+.art-charge.discharged {
+  animation: charge-out 0.38s ease-out;
+}
+@keyframes charge-in {
+  from {
+    scale: 0.42;
+  }
+}
+@keyframes charge-fill {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes charge-out {
+  from {
+    visibility: visible;
+    scale: 1;
+  }
+  to {
+    visibility: visible;
+    scale: 1.8;
+    opacity: 0;
+  }
+}
+@media (pointer: coarse), (max-width: 740px) {
+  .sky-field :is(.orbits i, .botanic::before, .botanic::after) {
+    mask-image: none;
+  }
 }
 .art-canvas:active {
   cursor: grabbing;
@@ -240,11 +289,10 @@
   outline: 2px dotted var(--accent);
 }
 .gallery.is-live .art-canvas {
-  opacity: 1;
+  visibility: visible;
 }
 .gallery.is-live .prints {
   visibility: hidden;
-  transition: visibility 0s 0.36s;
 }
 .gallery.waiting .art-canvas {
   pointer-events: none;
@@ -550,9 +598,9 @@
   --bn: clamp(16px, 4svh, 57px);
 }
 .gallery.immersive .art-board {
-  top: 50%;
-  left: 50%;
-  width: min(106svh, 98vw, 1800px);
+  --cy: 50%;
+  --cx: 50%;
+  --piece: min(106svh, 98vw, 1800px);
 }
 .gallery.immersive .registration {
   inset: 10%;
@@ -765,8 +813,8 @@
     padding: 15px 18px;
   }
   .immersive:has(.instrument:not([hidden])) .art-board {
-    top: 38%;
-    width: min(98vw, 62svh);
+    --cy: 38%;
+    --piece: min(98vw, 62svh);
   }
   .gallery.immersive .interact {
     margin: 0 auto;

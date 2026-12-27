@@ -1,7 +1,6 @@
 ---
 import '../styles/reading-room.css';
-import CoverEdge from './CoverEdge.astro';
-import Photo from './Photo.astro';
+import Exhibit from './Exhibit.astro';
 import ContentDates from './ContentDates.astro';
 import { experimentCatalog, experimentHref } from '../lib/experiment-catalog';
 
@@ -62,6 +61,7 @@ const artwork = notes ? '/covers/journal/' + id + '.webp' : cover;
     {artwork && (
       <a
         class="reading-cover"
+        data-auto-art
         data-shared-cover={id}
         href={artwork}
         aria-label={`查看封面大图，${title}`}
@@ -69,8 +69,7 @@ const artwork = notes ? '/covers/journal/' + id + '.webp' : cover;
         rel="noopener"
         style={`view-transition-name:cover-${kind}-${id}`}
       >
-        <CoverEdge />
-        <Photo {kind} {id} large eager decorative={false} />
+        <Exhibit {kind} {id} {number} detail eager />
         <span class="reading-expand" aria-hidden="true">
           <svg
             width="16"

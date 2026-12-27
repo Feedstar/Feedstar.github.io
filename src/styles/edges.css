@@ -190,45 +190,8 @@
     opacity: 1;
   }
 }
-:is(.reading-cover, .bench-photo):hover .cover-edge .in-resonance::before {
-  background: var(--fg);
-}
-[data-world='resonance'] :is(.bench-photo, .reading-cover) .photo::after {
-  background:
-    linear-gradient(123deg, #295cff19, transparent 56%, #ff703909),
-    linear-gradient(
-        180deg,
-        transparent 37%,
-        #9aafff26 49%,
-        #c9ddff70 49.75%,
-        transparent 50%
-      )
-      center 0%/100% 246%;
-  animation: edge-expose 8s linear infinite;
-}
-@keyframes edge-expose {
-  0%,
-  24% {
-    background-position:
-      0 0,
-      0 0;
-  }
-  58%,
-  100% {
-    background-position:
-      0 0,
-      0 100%;
-  }
-}
 [data-theme='paper'] .cover-edge .in-bloom::before {
   opacity: 0.35;
-}
-[data-world='eclipse'] .reading-cover {
-  box-shadow: none;
-  border-radius: 50% 50% 8px 8px/68% 68% 8px 8px;
-}
-[data-world='eclipse'] :is(.reading-cover, .bench-photo) .photo {
-  box-shadow: var(--shadow);
 }
 [data-world='eclipse'] .about-portrait .in-eclipse {
   border-radius: 50% 50% 2% 2%/40% 40% 2% 2%;

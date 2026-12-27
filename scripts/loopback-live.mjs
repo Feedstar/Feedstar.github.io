@@ -55,7 +55,7 @@ export async function serveStudio(port = 0) {
     // No general-purpose proxy. No client headers, URLs, model paths or queries are
     // sent upstream. Keep the official program in memory only while previewing.
     if (
-      !/^\/(?:live\.(?:css|js)|bin\/(?:mujoco_studio\.(?:js|wasm)|assets\/[\w.\[\]-]+))?$/.test(
+      !/^\/(?:live\.(?:css|js)|bin\/(?:ios\/)?(?:mujoco_studio\.(?:js|wasm)|assets\/[\w.\[\]-]+))?$/.test(
         path,
       )
     ) {
@@ -74,6 +74,7 @@ export async function serveStudio(port = 0) {
     res.writeHead(200, {
       'Content-Type': type || 'application/octet-stream',
       'Cache-Control': 'private, max-age=3600',
+      'Access-Control-Allow-Origin': '*',
       'Content-Length': body.length,
     });
     res.end(body);

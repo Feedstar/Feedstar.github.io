@@ -60,7 +60,17 @@ export async function preview(port = 0) {
     res.setHeader('Content-Type', types[ext] || 'application/octet-stream');
     res.setHeader('Cache-Control', 'no-cache');
     if (path.startsWith('/live/') && ext === '.xml')
-      res.setHeader('Access-Control-Allow-Origin', studio);
+      res.setHeader('Access-Control-Allow-Origin', '*');
+    if (path === '/live/viewer/') {
+      const html = await readFile(target, 'utf8');
+      res.end(
+        html.replace(
+          'data-studio="' + official + '"',
+          'data-studio="' + studio + '"',
+        ),
+      );
+      return;
+    }
     if (ext === '.html' && path.startsWith('/lab/')) {
       const text = await readFile(target, 'utf8');
       const publicUrl =

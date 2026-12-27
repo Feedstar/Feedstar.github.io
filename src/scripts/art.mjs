@@ -1,3 +1,4 @@
+import { needsPixels } from '../lib/frame-surface.mjs';
 import { renderer } from '../lib/renderer.mjs';
 import works from '../data/works.json';
 const root = document.getElementById('gallery'),
@@ -23,6 +24,7 @@ const angles = works.map((w) => ({
   flow: 0,
 }));
 const prefs = document.documentElement.dataset;
+const mobile = needsPixels();
 const lite = () => prefs.lite === 'true';
 let current = Math.max(
     0,
@@ -86,6 +88,8 @@ function setPause(v) {
   paused = v;
   if (!v && deferred) useGPU();
   root.classList.toggle('is-paused', paused);
+  for (const archive of document.querySelectorAll('.archive.featured'))
+    archive.dataset.paused = String(paused);
   const title = v ? '播放动画' : '暂停动画';
   pause.setAttribute('aria-label', title);
   pause.title = title;
@@ -117,8 +121,8 @@ function adjust() {
   let px =
     Math.round(
       (Math.min(
-        w * Math.min(Math.max(devicePixelRatio, 1.22), 2),
-        w <= 610 ? 920 : 1280,
+        w * Math.min(Math.max(devicePixelRatio, 1.22), mobile ? 1.58 : 2),
+        mobile ? 648 : w <= 610 ? 920 : 1280,
       ) *
         quality) /
         8,
@@ -279,9 +283,9 @@ function update(now) {
   }
   if (!paused) {
     const elapsed =
-      drag && !drag.moved ? Math.max(0, now - drag.start - 110) : 0;
-    const level = Math.min(1, elapsed / 1050);
-    if (level > 0) press = level * level * (3 - 2 * level);
+      drag && !drag.moved ? Math.max(0, now - drag.start - 55) : 0;
+    const level = Math.min(1, elapsed / 900);
+    if (level > 0) press = 0.12 + 0.88 * level * level * (3 - 2 * level);
     else press *= Math.exp(-dt * 4.4);
     if (press < 0.0005) press = 0;
     s.time +=
@@ -296,7 +300,7 @@ function update(now) {
     burst = 1;
   }
   const easing =
-    paused || media.matches ? 1 : 1 - Math.exp(-dt * (drag ? 24 : 11));
+    paused || media.matches ? 1 : 1 - Math.exp(-dt * (drag ? 38 : 14));
   s.x += (s.tx - s.x) * easing;
   s.y += (s.ty - s.y) * easing;
   if (!paused || dirty) paint();
@@ -365,10 +369,6 @@ function display(i, reveal) {
       ],
       { duration: 430, easing: 'cubic-bezier(.21,.7,.18,1)' },
     );
-    board.animate([{ scale: '.965' }, { scale: '1' }], {
-      duration: 540,
-      easing: 'cubic-bezier(.2,.8,.2,1)',
-    });
   }
 }
 function select(i, link = false) {
@@ -498,7 +498,22 @@ shape.addEventListener('input', () => {
   updateShape();
   request(true);
 });
+const reticle = $('.art-charge');
+function charge(x, y) {
+  if (paused || media.matches) return;
+  const rect = canvas.getBoundingClientRect();
+  reticle.style.left = x - rect.left + 'px';
+  reticle.style.top = y - rect.top + 'px';
+  reticle.classList.remove('discharged');
+  reticle.classList.add('charging');
+}
+function clearCharge(release = false) {
+  if (!reticle.classList.contains('charging')) return;
+  reticle.classList.remove('charging');
+  if (release) reticle.classList.add('discharged');
+}
 function cancelPress() {
+  clearCharge();
   if (drag && drag.id !== -1 && canvas.hasPointerCapture?.(drag.id))
     canvas.releasePointerCapture(drag.id);
   drag = null;
@@ -508,6 +523,8 @@ function cancelPress() {
 function startPress(id, x = 0, y = 0) {
   if (drag || off || deferred) return;
   const s = nearest();
+  if (id !== -1) charge(x, y);
+  if (!paused) press = Math.max(press, 0.12);
   drag = {
     id,
     x,
@@ -523,6 +540,7 @@ function startPress(id, x = 0, y = 0) {
 function finishPress(id) {
   if (!drag || drag.id !== id) return;
   const held = performance.now() - drag.start;
+  clearCharge(!drag.moved);
   if (!drag.moved) {
     if (held < 260 || paused) wave();
     else {
@@ -544,6 +562,7 @@ canvas.addEventListener('pointermove', (e) => {
     y = e.clientY - drag.y;
   if (!drag.moved && Math.hypot(x, y) < (e.pointerType === 'touch' ? 12 : 6))
     return;
+  if (!drag.moved) clearCharge();
   drag.moved = true;
   const s = nearest();
   s.tx = clamp(drag.ax - (x / drag.d) * 3.8, -3.14, 3.14);
@@ -603,7 +622,13 @@ document.addEventListener('keydown', (e) => {
   }
 });
 media.addEventListener('change', () => {
-  if (media.matches) setPause(true);
+  if (off) return;
+  if (media.matches) {
+    deferred = true;
+    setPause(true);
+    trim();
+    waiting();
+  } else if (!lite()) setPause(false);
 });
 document.addEventListener('visibilitychange', checkVisibility);
 window.addEventListener('pagehide', () => {

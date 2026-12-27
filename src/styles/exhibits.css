@@ -1,0 +1,178 @@
+/* The native link owns navigation, focus and its caption in both layouts.
+   The space for the artwork is reserved even when images are still pending. */
+.exhibit {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 3/2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.exhibit .photo,
+.exhibit canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.exhibit canvas {
+  visibility: hidden;
+  pointer-events: none;
+}
+.exhibit[data-drawn] {
+  touch-action: pan-y pinch-zoom;
+}
+.exhibit[data-drawn] .photo {
+  visibility: hidden;
+}
+.exhibit[data-drawn] canvas {
+  visibility: visible;
+}
+.exhibit::before {
+  content: '';
+  position: absolute;
+  inset: 1% 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 51% 49% at center,
+    var(--accent-soft),
+    transparent
+  );
+}
+.exhibit[data-drawn]:active {
+  cursor: grabbing;
+}
+.entry[data-press] .entry-info :is(h2, h3) {
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .entry[data-press] .exhibit {
+    scale: 0.982;
+  }
+  .exhibit {
+    transition: scale 0.16s var(--ease-out);
+  }
+}
+@media print {
+  .exhibit[data-drawn] .photo {
+    visibility: visible;
+  }
+  .exhibit canvas {
+    display: none;
+  }
+}
+
+/* The still image, the interactive object and its loading fallback keep
+   the same footprint. No offscreen animation or extra image request. */
+.exhibit[data-exhibit] .photo {
+  margin: auto;
+  height: 76%;
+  width: 78%;
+}
+.exhibit[data-exhibit^='lab/']:not([data-drawn])::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 79% 13% 6%;
+  background: linear-gradient(
+    180deg,
+    #bbc7d0 0 4%,
+    #394f5a 10% 66%,
+    var(--accent) 67% 70%,
+    #20343e 74% 100%
+  );
+  border-radius: 50%;
+}
+.exhibit[data-exhibit^='lab/'] .photo {
+  border-radius: 5px;
+  border: 2px solid var(--line);
+  bottom: 9%;
+  height: 68%;
+  width: 75%;
+}
+.exhibit[data-exhibit^='journal/'] .photo {
+  border-radius: 2px;
+  outline: clamp(2px, 0.6vw, 10px) solid #efece0;
+  box-shadow: 0 14px 16px -7px #030a1338;
+}
+[data-world='resonance'] .exhibit[data-exhibit^='journal/'] .photo {
+  outline-color: #245499;
+}
+[data-world='eclipse'] .exhibit[data-exhibit^='journal/'] .photo {
+  outline-color: #edd5ac;
+}
+.exhibit[data-exhibit^='docs/']:not([data-drawn])::after {
+  content: '';
+  position: absolute;
+  inset: 7% 8%;
+  z-index: -1;
+  background: conic-gradient(
+    from 30deg,
+    var(--accent),
+    var(--secondary),
+    var(--surface),
+    var(--accent),
+    var(--fg),
+    var(--secondary),
+    var(--accent)
+  );
+}
+.exhibit[data-exhibit^='docs/'] .photo,
+.exhibit[data-exhibit^='docs/']:not([data-drawn])::after {
+  clip-path: polygon(
+    18% 4%,
+    81% 0,
+    100% 30%,
+    98% 75%,
+    75% 100%,
+    19% 97%,
+    0 68%,
+    1% 27%
+  );
+  border-radius: 0;
+}
+
+/* Connections between adjacent pieces run behind the objects. */
+.archive[data-layout='gallery'] .exhibit[data-drawn]::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-world='bloom']
+  .archive-journal[data-layout='gallery']
+  .exhibit[data-drawn]::after {
+  content: '';
+  inset: 9% calc(-1 * clamp(10px, 1.3vw, 24px)) auto;
+  height: 5%;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 33%, transparent);
+  border-radius: 0 0 50% 50%;
+}
+[data-world='bloom'] .featured.archive-journal .exhibit[data-drawn]::after {
+  margin-inline: calc(clamp(10px, 1.3vw, 24px) - clamp(9px, 1vw, 16px));
+}
+[data-world='resonance']
+  .archive-lab[data-layout='gallery']
+  .exhibit[data-drawn]::after {
+  content: '';
+  inset: 85% calc(-1 * clamp(14px, 1.26vw, 23px)) auto;
+  height: 4.6%;
+  border-block: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    117deg,
+    var(--line) 0 2px,
+    transparent 2px 6px
+  );
+}
+.search-results .exhibit {
+  float: left;
+  margin: 4px 24px 0 0;
+  width: 128px;
+}
+@media (max-width: 650px) {
+  .search-results .exhibit {
+    width: 64px;
+    margin: 4px 12px 0 0;
+  }
+}

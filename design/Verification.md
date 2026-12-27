@@ -8,7 +8,9 @@
 
 正式页面在访客点击启动后加载 [MuJoCo Live](https://live.mujoco.org/)。每个实验分 A、B 两组，各有三套主题的独立 MJCF，均从 `start` 关键帧开始。工作台需要网络、WebAssembly 和 WebGL 2。关闭时移除 iframe。已开始的实验切换主题时保留当前进度，重新开始时才更新模型外观。
 
-本地预览使用第二个回环端口提供官方工作台的原始文件，供它读取尚未发布的 XML。预览程序只在本机内存缓存这些文件。要直接检查生产地址，可用 `npm run preview:production`。部署后还应在公网抽测实际的跨域模型请求。
+内嵌和“新窗口打开”共用 `/live/viewer/`。页面用独立沙箱加载官方 Studio 的 JS、WASM、字体和材质。只接受本站目录中的模型地址，先取回 XML 并写入 Studio 的资源缓存，再加载模型和关键帧。渲染出第一帧才显示操作提示。窗口内取消浏览器的右键菜单和右键拖拽默认行为，保留传给 Studio 的鼠标事件。窗口外仍可使用浏览器菜单。关闭 JavaScript 后，可用实验页的链接直接前往官方站点。
+
+开发和本地预览使用第二个回环端口提供官方程序，方便读取尚未发布的 XML。预览程序只在本机内存缓存这些文件。部署后要在公网抽测新窗口、内嵌窗口、模型的跨域响应，以及右键平移。官方更新后如出现材质或字体缺失，对照官方启动脚本核对 `src/scripts/live-frame.mjs` 的资源清单。
 
 ## 内容与数据
 
@@ -17,6 +19,7 @@
 - 改动机械臂或逆运动学初始条件后执行 `node scripts/live-seeds.mjs`。改动采样或模型后执行 `node scripts/live-curves.mjs --write`，再核对文章引用的具体读数。实验页、手记和 `/samples/实验名.csv` 共用同一组舍入后的数据。CSV 的第一列为秒，其余两列附带条件与单位。
 - `public/examples/measure.py` 可以从下载的 XML 导出每一步的传感器读数。它与网页曲线的采样间隔和单位可能不同，详见 [采样说明](../public/examples/measure.txt)。
 - [封面提示词](covers/prompts.json) 和 [源文件名](covers/sources.json) 对应 67 张 AI 生成插图。仓库保留四种尺寸的 WebP。用 `node scripts/prepare-images.mjs 原图目录 design/covers/sources.json` 从原图重建。文档正文中的原始图像与视频独立维护。
+- 改动模型后再执行 `npm run build:exhibits`。固定版本的 MuJoCo 从各实验的 A 或 B 组起始关键帧采样，在 `public/art/exhibits/` 写入 30 份几何和位姿记录。封面只插值回放这些记录，实时实验由 MuJoCo Live 运行。手记封面用同一实验的两条测量序列绘制曲线，文档封面将对应图片贴到晶体上。
 - `npm run build:art` 重新生成 24 个首页静帧、18 个栏目静帧和 4 张分享图。需要支持 WebGL 2 的 Chromium 浏览器及中文无衬线字体。Windows 默认使用 Edge，其他平台默认使用 Chrome，环境变量 `BROWSER_CHANNEL` 可改选浏览器。
 
 ## 发布前检查
@@ -30,17 +33,22 @@ npm run build
 npm run check:site
 npm run check:ui
 npm run check:scenes
+npm run check:exhibits
+npm run check:mobile
 node scripts/prepare-art.mjs --check-bounds
 npm run measure
+npm run check:live-input
 npm run check:live
 ```
 
 `check:ui` 检查首屏、设置持久化、旧链接、键盘操作、搜索与资源故障恢复，以及 12 种窗口尺寸下的三套主题。`check:scenes` 抽取浏览器提交的帧，检查透明边缘、画面变化、长按、导出、暂停、回收和无 GPU 回退。取景检查还会对九个栏目场景各采样 360 次。
 
-`check:live` 需要联网，会逐一核对全部模型的请求地址、关键帧参数、工作台显示和关闭流程。加上 `-- --screenshots` 会在忽略提交的 `work/live-check` 目录保存截图。数值一致性由 `npm test` 使用固定版本的 MuJoCo 独立验证，官方工作台会自行更新。
+`check:exhibits` 遍历 67 个入口的三套主题及两种布局，验证封面绘制、延迟加载、筛选、暂停、拖动和导航。`check:mobile` 在 Chromium 手机模拟视口中采集最终合成画面，检查黑块、长按、横竖屏、沉浸模式和阅读背景，并对 201 个画廊视图检查绘制。每组都测试横拖预览、竖向滚动和轻点打开。发布前还应在实际手机上复核浏览器合成和触控表现。
+
+`check:live-input` 在暂停的单摆模型上对比相机移动前后的画面，验证右键平移、左键旋转、滚轮缩放和触控，检查浏览器菜单仅在工作台内部被阻止，并测试独立窗口、加载失败和重试。它和 `check:live` 都需要联网。`check:live` 会逐一核对全部模型的请求地址、关键帧参数、工作台显示和关闭流程。加上 `-- --screenshots` 会在忽略提交的 `work/live-check` 目录保存截图。数值一致性由 `npm test` 使用固定版本的 MuJoCo 独立验证，官方工作台会自行更新。
 
 ## 运行预算
 
-轻量模式使用静帧，访客可以主动播放。完整动画只在可见时绘制，自动调节分辨率和帧率。首页和栏目使用独立的渲染画布，只展示完成的帧。文档视频默认不预加载，搜索正文索引按需读取。
+轻量模式使用静帧，访客可以主动播放。完整动画只在可见时绘制，自动调节分辨率和帧率。首页和栏目只展示完成的帧。可见封面共用一个 WebGL 上下文，按画面分区渲染，离屏后回收纹理。支持工作线程时把运算移出主线程。触屏设备和窄视口使用稳定的二维画布展示通过检查的像素帧。启动工作台时释放封面渲染资源。文档视频默认不预加载，搜索正文索引按需读取。
 
-`npm run measure` 模拟双核、六倍 CPU 降速、120 ms 延迟和 1.5 Mibit/s 下载带宽，关闭浏览器缓存，分别检查桌面和手机视口。2026 年 12 月 27 日的本地检查中，轻量首页在两个视口的首载资源均约 150 KiB。这个数字不包含主动启动的 MuJoCo Live。模拟数据用于回归对比，访客体验仍取决于设备、网络和浏览器。
+`npm run measure` 模拟双核、六倍 CPU 降速、120 ms 延迟和 1.5 Mibit/s 下载带宽，关闭浏览器缓存，分别检查桌面和手机视口。2026 年 12 月 27 日的本地检查中，轻量首页在两个视口的首载资源均约 160 KiB。这个数字不包含主动启动的 MuJoCo Live。模拟数据用于回归对比，访客体验仍取决于设备、网络和浏览器。

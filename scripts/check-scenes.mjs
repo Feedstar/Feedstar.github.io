@@ -1,5 +1,6 @@
 // Optional browser checks for WebGL 2 in a real Chromium-based browser.
-// All pixel sampling is test-only. The delivered application never reads these buffers.
+// Sample the visible 2D surface independently of the renderer, including the
+// mobile RGBA path and the no-worker fallback.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -27,13 +28,9 @@ export async function checkScenes({
     const tmp = document.createElement('canvas');
     tmp.width = tmp.height = 32;
     const ctx = tmp.getContext('2d', { willReadFrequently: true });
-    const transfer =
-      ImageBitmapRenderingContext.prototype.transferFromImageBitmap;
-    ImageBitmapRenderingContext.prototype.transferFromImageBitmap = function (
-      bitmap,
-    ) {
-      const hero = this.canvas.matches('.art-canvas');
-      if (bitmap && (hero || this.canvas.closest('.vignette'))) {
+    function sample(bitmap) {
+      const hero = bitmap.matches('.art-canvas');
+      if (hero || bitmap.closest('.vignette')) {
         ctx.globalCompositeOperation = 'copy';
         ctx.drawImage(bitmap, 0, 0, 32, 32);
         const pixels = ctx.getImageData(0, 0, 32, 32).data;
@@ -67,8 +64,15 @@ export async function checkScenes({
         info.hashes.push(hash);
         info.count++;
       }
-      return transfer.call(this, bitmap);
-    };
+    }
+    for (const method of ['drawImage', 'putImageData']) {
+      const original = CanvasRenderingContext2D.prototype[method];
+      CanvasRenderingContext2D.prototype[method] = function (...args) {
+        const result = original.apply(this, args);
+        if (this !== ctx) sample(this.canvas);
+        return result;
+      };
+    }
     const send = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (data, ...rest) {
       if (data?.frame?.length === 10) {
@@ -207,7 +211,9 @@ export async function checkScenes({
     state: 'attached',
   });
   await page.waitForTimeout(5300);
-  assert.equal(page.workers().length, 0);
+  assert(
+    !page.workers().some((worker) => worker.url().includes('vignette-worker')),
+  );
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await next(4);
   console.log(
@@ -306,7 +312,9 @@ export async function checkScenes({
     if (url === '/') await visible('.gallery.no-gpu');
     await visible(url === '/' ? '.static-frame' : '.vignette img');
     if (url !== '/')
-      await page.waitForSelector('.stage-play[hidden]', { state: 'attached' });
+      await page.waitForSelector('.vignette[data-poster]', {
+        state: 'attached',
+      });
     assert(
       await page
         .locator(url === '/' ? '.static-frame' : '.vignette img')

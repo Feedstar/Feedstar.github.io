@@ -38,14 +38,14 @@ try {
     ],
     [
       'journal',
-      'stages/prisms-bloom',
+      'stages/pages-bloom',
       '02  /  Field Notes',
       '实验手记',
       count + ' 篇建模与调试笔记',
     ],
     [
       'docs',
-      'stages/pages-bloom',
+      'stages/prisms-bloom',
       '03  /  Documents',
       '工作文档',
       '机器人建模、训练与动作迁移',

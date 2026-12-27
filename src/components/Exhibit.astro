@@ -1,0 +1,141 @@
+---
+import Photo from './Photo.astro';
+import captions from '../data/captions.json';
+import { experimentCatalog } from '../lib/experiment-catalog';
+import traces from '../data/curves.json';
+import '../styles/exhibits.css';
+
+interface Props {
+  kind: 'lab' | 'journal' | 'docs';
+  id: string;
+  number?: string;
+  detail?: boolean;
+  small?: boolean;
+  sizes?: string;
+  eager?: boolean;
+  defer?: boolean;
+}
+const {
+  kind,
+  id,
+  number,
+  detail = false,
+  small = false,
+  sizes,
+  eager,
+  defer,
+} = Astro.props;
+const description = detail
+  ? captions[(kind + '-' + id) as keyof typeof captions]
+  : undefined;
+const experiment = experimentCatalog.find((item) => item.id === id);
+// The two ink traces on a printed journal sheet come from the same
+// measured A/B series as the note. Share one scale for both curves.
+function trace(id: string) {
+  if (kind !== 'journal') return undefined;
+  const pair = traces[id as keyof typeof traces]?.curves;
+  if (!pair) return undefined;
+  const values = pair.flat();
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  return pair
+    .map((series) =>
+      Array.from({ length: 53 }, (_, i) =>
+        Math.round(
+          (35 * (series[Math.round((i * (series.length - 1)) / 52)] - min)) /
+            span,
+        ).toString(36),
+      ).join(''),
+    )
+    .join('/');
+}
+---
+
+<span
+  class="exhibit"
+  data-exhibit={kind + '/' + id}
+  data-ordinal={number || experiment?.number || '01'}
+  data-trace={trace(id)}
+  data-print={kind === 'journal' ? experiment?.english : undefined}
+  role={description ? 'img' : undefined}
+  aria-label={description}
+  aria-hidden={detail ? undefined : 'true'}
+>
+  {small ? (
+    <span class="photo">
+      <img
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
+        alt=""
+        src={'/covers/' + kind + '/' + id + '-216.webp'}
+        width="216"
+        height="144"
+      />
+    </span>
+  ) : (
+    <Photo
+      {kind}
+      {id}
+      {sizes}
+      large={detail}
+      eager={eager}
+      defer={defer}
+      decorative={!detail}
+    />
+  )}
+  <canvas width="1" height="1" aria-hidden="true"></canvas>
+</span>
+<script>
+  // Keep the 3D gallery out of the initial request path on a lightweight
+  // device and while the reader is still at the top of the home page.
+  if ('IntersectionObserver' in window) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const near = new Set<HTMLElement>();
+    const changes = new MutationObserver(activate);
+    const viewport = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const region = entry.target.closest<HTMLElement>(
+            '[data-archive],[data-auto-art]',
+          )!;
+          if (entry.isIntersecting) near.add(region);
+          else near.delete(region);
+        }
+        activate();
+      },
+      { rootMargin: '160px 0px' },
+    );
+    function activate() {
+      const auto =
+        document.documentElement.dataset.lite !== 'true' && !reduced.matches;
+      if (
+        !Array.from(near).some((region) =>
+          region.hasAttribute('data-auto-art')
+            ? auto
+            : region.dataset.paused === 'false',
+        )
+      )
+        return;
+      changes.disconnect();
+      viewport.disconnect();
+      reduced.removeEventListener('change', activate);
+      window.removeEventListener('feedstar:change', activate);
+      near.clear();
+      void import('../scripts/entries.mjs').catch(() => {
+        /* The native links and images remain usable offline. */
+      });
+    }
+    for (const area of document.querySelectorAll(
+      '[data-archive],[data-auto-art]',
+    )) {
+      viewport.observe(area.querySelector('.archive-items') ?? area);
+      changes.observe(area, {
+        attributes: true,
+        attributeFilter: ['data-paused'],
+      });
+    }
+    reduced.addEventListener('change', activate);
+    window.addEventListener('feedstar:change', activate);
+  }
+</script>

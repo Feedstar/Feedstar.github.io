@@ -1,5 +1,5 @@
-// MuJoCo Live is the only simulator. Keep one cross-origin frame and no
-// prefetch, preconnect, background solver, or persistent WebGL context.
+// A single opaque-origin frame loads the official MuJoCo Live runtime only
+// after launch. The direct official links also work without JavaScript.
 interface Scene {
   world: string;
   variant: string;
@@ -15,6 +15,11 @@ export function setupLab() {
   const live = root.querySelector<HTMLElement>('#live-stage')!;
   const hosts = root.querySelectorAll<HTMLAnchorElement>('.open-live');
   const stage = live.querySelector<HTMLElement>('.viewer-window')!;
+  // Right clicks on the surrounding controls stay inside the workbench too.
+  live.addEventListener('contextmenu', (event) => event.preventDefault());
+  live.addEventListener('mousedown', (event) => {
+    if (event.button === 2) event.preventDefault();
+  });
   const label = live.querySelector<HTMLElement>('[role=status]')!;
   const enlarge = live.querySelector<HTMLButtonElement>('[data-enlarge]')!;
   const exit = live.querySelector<HTMLButtonElement>('[data-close]')!;
@@ -29,6 +34,12 @@ export function setupLab() {
   let current: Scene;
   let initiator: HTMLButtonElement;
   let side = 'center';
+  function viewer() {
+    const url = new URL('/live/viewer/', location.href);
+    url.searchParams.set('model', new URL(current.path, location.href).href);
+    url.searchParams.set('keyframe', 'start');
+    return url.href;
+  }
   function select() {
     current =
       scenes.find(
@@ -39,7 +50,7 @@ export function setupLab() {
     modes.forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.condition === variant)),
     );
-    hosts.forEach((a) => (a.href = current.href));
+    hosts.forEach((a) => (a.href = viewer()));
     xml.href = current.path;
     live.querySelector('[data-selected]')!.textContent =
       variant.toUpperCase() + ' / ' + current.name;
@@ -81,9 +92,9 @@ export function setupLab() {
     frame.referrerPolicy = 'no-referrer';
     frame.setAttribute(
       'sandbox',
-      'allow-scripts allow-same-origin allow-downloads allow-pointer-lock',
+      'allow-scripts allow-downloads allow-pointer-lock',
     );
-    frame.src = current.href;
+    frame.src = viewer();
     live.hidden = false;
     buttons.forEach((b) => b.setAttribute('aria-expanded', 'true'));
     stage.setAttribute('aria-busy', 'true');
@@ -97,15 +108,6 @@ export function setupLab() {
     };
     timer = window.setTimeout(report, 22000);
     frame.addEventListener('error', report);
-    frame.addEventListener('load', () => {
-      if (!frame.isConnected) return;
-      clearTimeout(timer);
-      stage.setAttribute('aria-busy', 'false');
-      // The parent cannot inspect a cross-origin simulation or its load status.
-      label.textContent = navigator.onLine
-        ? '官方工作台 · 如模型未显示，可下载 XML 后拖入。'
-        : '当前网络已断开，恢复连接后可点「重新开始」。';
-    });
     stage.replaceChildren(frame);
     pan('center');
     if (scroll) {
@@ -113,6 +115,22 @@ export function setupLab() {
       exit.focus({ preventScroll: true });
     }
   }
+  window.addEventListener('message', (event) => {
+    const frame = stage.querySelector('iframe');
+    if (
+      !frame ||
+      event.source !== frame.contentWindow ||
+      event.origin !== 'null'
+    )
+      return;
+    if (event.data?.live !== 'ready' && event.data?.live !== 'error') return;
+    clearTimeout(timer);
+    stage.setAttribute('aria-busy', 'false');
+    label.textContent =
+      event.data.live === 'ready'
+        ? '左键旋转，右键平移，滚轮缩放。可拖入 XML 更换模型。'
+        : '工作台加载中断，请检查网络和图形加速后重新开始。';
+  });
   function choose(next: string) {
     variant = next;
     const url = new URL(location.href);
@@ -173,7 +191,7 @@ export function setupLab() {
   window.addEventListener('pageshow', () => select());
   if (document.documentElement.dataset.lite === 'true') {
     help.textContent =
-      '官方工作台需要联网和 WebGL 2，首次启动会下载数 MB 的核心程序。';
+      '官方工作台需要联网和 WebGL 2，首次启动会下载约 25 MB 的核心程序及相关材质。';
   }
   if (!window.WebAssembly || !window.WebGL2RenderingContext) {
     help.textContent =

@@ -1,0 +1,73 @@
+---
+import playback from '../../scripts/live-frame.mjs?raw';
+const origin = import.meta.env.DEV
+  ? process.env.FEEDSTAR_LOCAL_LIVE
+  : 'https://live.mujoco.org';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MuJoCo Live · Feedstar</title>
+    <style is:inline>
+      html,
+      body,
+      canvas,
+      iframe {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        display: block;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      body {
+        color-scheme: dark;
+        color: #dfedfa;
+        background: #111920;
+        font:
+          500 15px/1.7 'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      canvas {
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-user-drag: none;
+        -webkit-touch-callout: none;
+      }
+      #progress {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: fit-content;
+        max-width: 80%;
+        height: fit-content;
+        text-align: center;
+        background: #111920ef;
+        border-radius: 6px;
+        padding: 12px 20px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body data-studio={origin}>
+    <canvas
+      id="canvas"
+      tabindex="0"
+      aria-label="MuJoCo Live 三维工作台"
+    ></canvas>
+    <p id="progress" role="status">
+      正在载入 MuJoCo Live…
+    </p>
+    <script is:inline set:html={playback} />
+  </body>
+</html>

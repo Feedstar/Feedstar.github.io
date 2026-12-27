@@ -1,6 +1,8 @@
 // A still frame is the zero-GPU default. A visible archive can replace it
 // with complete rendered frames, never a partially cleared WebGL surface.
+import { needsPixels, surface } from '../lib/frame-surface.mjs';
 import { initial } from '../lib/vignettes/frames.mjs';
+import { localChannel, supportsWorker } from '../lib/art-channel.mjs';
 const names = ['bloom', 'resonance', 'eclipse'];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const prefs = document.documentElement.dataset;
@@ -9,6 +11,8 @@ function setup(stage) {
     canvas = stage.querySelector('canvas');
   const play = stage.querySelector('.stage-play');
   const kind = stage.dataset.illustration;
+  const pixels = needsPixels();
+  let local = !supportsWorker();
   let visible = false,
     manual = false,
     hold = false,
@@ -26,22 +30,24 @@ function setup(stage) {
     trim,
     timeout,
     prev = 0,
+    deadline = 0,
     busy = false,
     failed = false,
     last = 0;
   let limit = 1,
-    cap = 32,
+    cap = 60,
     frames = 0,
     slow = 0,
     width = 0;
   const cheap = () => motion.matches || prefs.lite === 'true';
   let pause = cheap();
   function display() {
-    stage.dataset.paused = String(pause || failed);
-    const message = pause ? '播放页首动画' : '暂停页首动画';
+    stage.dataset.paused = String(pause);
+    stage.closest('.archive').dataset.paused = String(pause);
+    const message = pause ? '播放本页动画' : '暂停本页动画';
     play.title = message;
     play.setAttribute('aria-label', message);
-    play.hidden = failed;
+    stage.toggleAttribute('data-poster', failed);
   }
   function dispose() {
     cancelAnimationFrame(raf);
@@ -54,16 +60,24 @@ function setup(stage) {
   }
   function fail() {
     dispose();
+    if (!local) {
+      local = true;
+      reset();
+      return;
+    }
     failed = true;
     stage.classList.remove('drawing');
     display();
   }
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(devicePixelRatio || 1, pixels ? 1.5 : 1.75);
     width =
       16 *
       Math.round(
-        Math.max(352, Math.min(1104, stage.clientWidth * dpr) * limit) / 16,
+        Math.max(
+          352,
+          Math.min(pixels ? 672 : 1104, stage.clientWidth * dpr) * limit,
+        ) / 16,
       );
   }
   function observe() {
@@ -72,7 +86,7 @@ function setup(stage) {
     const suspended =
       !visible ||
       document.hidden ||
-      Boolean(document.querySelector('dialog[open]'));
+      Boolean(document.querySelector('dialog[open],.site-header.prefs-open'));
     stage.toggleAttribute('data-suspended', suspended);
     if (suspended || pause || failed) {
       cancelAnimationFrame(raf);
@@ -82,47 +96,40 @@ function setup(stage) {
     } else if (!raf) raf = requestAnimationFrame(render);
   }
   function spawn() {
-    if (!window.Worker || !window.OffscreenCanvas) return fail();
-    front ??=
-      canvas.getContext('bitmaprenderer', { alpha: true }) ||
-      canvas.getContext('2d', { alpha: true });
-    if (!front) return fail();
-    thread = new Worker(new URL('./vignette-worker.mjs', import.meta.url), {
-      type: 'module',
-    });
+    front ??= surface(canvas, pixels);
+    thread = local
+      ? localChannel(() => import('../lib/vignettes/player.mjs'))
+      : new Worker(new URL('./vignette-worker.mjs', import.meta.url), {
+          type: 'module',
+        });
     thread.onerror = (e) => {
       e.preventDefault();
       fail();
     };
     thread.onmessageerror = fail;
-    thread.onmessage = ({ data: bitmap }) => {
+    thread.onmessage = ({ data }) => {
       clearTimeout(timeout);
-      if (!bitmap) return fail();
+      if (!data) return fail();
       busy = false;
-      if (pause || stage.hasAttribute('data-suspended')) {
-        bitmap.close();
-        return;
-      }
+      const { image } = data;
+      if (!image) return;
       try {
-        if (canvas.width !== bitmap.width) {
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
-        }
-        if (front.transferFromImageBitmap)
-          front.transferFromImageBitmap(bitmap);
-        else {
-          front.globalCompositeOperation = 'copy';
-          front.drawImage(bitmap, 0, 0);
-          bitmap.close();
-        }
-        stage.classList.add('drawing');
-        if (prev > 0 && frames++ > 1 && performance.now() - last > 50) slow++;
+        if (pause || stage.hasAttribute('data-suspended')) return;
+        front(image);
+        if (!stage.classList.contains('drawing'))
+          stage.classList.add('drawing');
+        if (
+          prev > 0 &&
+          frames++ > 1 &&
+          performance.now() - last > (cap > 30 ? 24 : 46)
+        )
+          slow++;
         if (frames >= 32) {
           if (slow > 11) {
             if (limit > 0.69) {
               limit *= 0.78;
               resize();
-            } else if (cap > 22) cap = 22;
+            } else if (cap > 30) cap = 30;
             else if (!manual && slow > 25) {
               pause = true;
               display();
@@ -133,6 +140,8 @@ function setup(stage) {
         }
       } catch {
         fail();
+      } finally {
+        image.close?.();
       }
     };
   }
@@ -147,11 +156,12 @@ function setup(stage) {
       }
       if (!thread) return;
     }
-    const rate = hold ? Math.max(30, cap) : cap;
-    if (!busy && (!prev || now - prev >= 1000 / rate - 0.67)) {
+    const step = 1000 / cap;
+    if (!busy && (!prev || now + 0.8 >= deadline)) {
+      deadline = (prev && now - deadline < step ? deadline : now) + step;
       const dt = prev ? Math.min(0.085, (now - prev) * 0.001) : 0;
       prev = now;
-      const k = 1 - Math.exp(-dt * 6.5);
+      const k = 1 - Math.exp(-dt * (hold ? 23 : 11));
       x += (tx - x) * k;
       y += (ty - y) * k;
       boost += ((hold ? 1 : 0) - boost) * k;
@@ -161,6 +171,7 @@ function setup(stage) {
       timeout = setTimeout(fail, 12000);
       thread.postMessage({
         kind,
+        pixels,
         world,
         paper,
         width,
@@ -176,8 +187,8 @@ function setup(stage) {
     failed = false;
     manual = !pause && cheap();
     boost = x = y = tx = ty = 0;
-    limit = cheap() ? 0.69 : 1;
-    cap = cheap() ? 24 : 32;
+    limit = cheap() ? 0.69 : local ? 0.84 : 1;
+    cap = local || cheap() ? 30 : 60;
     frames = slow = 0;
     world = Math.max(0, names.indexOf(prefs.world));
     paper = Number(prefs.theme === 'paper');
@@ -209,12 +220,18 @@ function setup(stage) {
   };
   canvas.addEventListener('pointermove', pointer);
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.isPrimary && e.button === 0) {
+    if (!pause && !failed && e.isPrimary && e.button === 0) {
+      canvas.setPointerCapture(e.pointerId);
       pointer(e);
       hold = true;
     }
   });
-  for (const type of ['pointerleave', 'pointercancel', 'pointerup'])
+  for (const type of [
+    'pointerleave',
+    'pointercancel',
+    'pointerup',
+    'lostpointercapture',
+  ])
     canvas.addEventListener(type, () => {
       hold = false;
       tx = ty = 0;
@@ -241,10 +258,10 @@ function setup(stage) {
     attributes: true,
     attributeFilter: ['class'],
   });
-  for (const dialog of document.querySelectorAll('dialog'))
+  for (const dialog of document.querySelectorAll('dialog,.site-header'))
     new MutationObserver(observe).observe(dialog, {
       attributes: true,
-      attributeFilter: ['open'],
+      attributeFilter: ['open', 'class'],
     });
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);

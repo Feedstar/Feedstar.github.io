@@ -1,6 +1,6 @@
 ---
 import Vignette from './Vignette.astro';
-import Photo from './Photo.astro';
+import Exhibit from './Exhibit.astro';
 import { contentDirectory } from '../lib/content-directory';
 import { experimentCatalog } from '../lib/experiment-catalog';
 import ContentDates from './ContentDates.astro';
@@ -50,7 +50,6 @@ const entries = (await contentDirectory())
       id,
       number: entry?.number || String(i + 1).padStart(2, '0'),
       group: entry ? categories[entry.kind] : item.category,
-      english: entry?.english,
     };
   });
 const choices = Array.from(new Set(entries.map((e) => e.group)));
@@ -73,6 +72,7 @@ const Subhead = home ? 'h3' : 'h2';
   class:list={['archive', 'wrap', 'archive-' + kind, { featured: home }]}
   aria-labelledby={heading}
   data-archive={kind}
+  data-paused="true"
   data-layout={list ? 'list' : 'gallery'}
   id={
     home
@@ -120,6 +120,17 @@ const Subhead = home ? 'h3' : 'h2';
           </button>
         ))}
       </div>
+      <span class="archive-gesture">
+        <svg viewBox="0 0 30 16" width="30" height="16" aria-hidden="true">
+          <path d="m6 3-5 5 5 5M1 8h8m15-5 5 5-5 5m5-5h-8" />
+          <circle cx="15" cy="8" r="3.5" />
+        </svg>
+        {kind === 'lab'
+          ? '横拖封面看模型'
+          : kind === 'journal'
+            ? '横拖纸页，点按阅读'
+            : '横拖水晶，点按阅读'}
+      </span>
       <div class="display-choice" role="group" aria-label="浏览方式">
         <button
           data-layout-choice="gallery"
@@ -153,8 +164,9 @@ const Subhead = home ? 'h3' : 'h2';
         data-belongs={item.group}
         data-id={item.id}
       >
-        <Photo
-          kind={kind}
+        <Exhibit
+          {kind}
+          number={item.number}
           id={item.id}
           eager={!home && i === 0}
           defer={home || i > 0}

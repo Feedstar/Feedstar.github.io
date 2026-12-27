@@ -437,7 +437,18 @@ export async function createGallery(canvas, full = false) {
     gl.bindVertexArray(null);
     return { vao, n, m, count: i };
   }
-  const meshes = [mesh(540, 56), mesh(58, 30)];
+  // Preserve every petal and strand. Smaller surfaces need fewer subdivisions.
+  const meshes = [];
+  function geometry(scene) {
+    const compact = size <= 664;
+    return (meshes[scene + (compact ? 2 : 0)] ??= scene
+      ? compact
+        ? mesh(38, 18)
+        : mesh(58, 30)
+      : compact
+        ? mesh(336, 36)
+        : mesh(540, 56));
+  }
   let size = 0,
     targets = [],
     state = {};
@@ -571,7 +582,7 @@ export async function createGallery(canvas, full = false) {
     if (scene < 2) {
       use(bg);
       rect();
-      const geo = meshes[scene];
+      const geo = geometry(scene);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
       use(sheet);
@@ -597,7 +608,11 @@ export async function createGallery(canvas, full = false) {
     gl.drawArrays(
       gl.POINTS,
       0,
-      [39500, burst < 1 ? 39800 : 28000, 83000][scene],
+      [
+        size < 520 ? 31000 : 39500,
+        burst < 1 ? 39800 : 28000,
+        size <= 664 ? 56500 : 83000,
+      ][scene],
     );
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
