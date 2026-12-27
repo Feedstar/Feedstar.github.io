@@ -1,0 +1,272 @@
+.grasp-demo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: center;
+  row-gap: 24px;
+  padding: clamp(48px, 6vw, 116px) 0 40px;
+}
+.grasp-lead {
+  position: relative;
+  z-index: 1;
+}
+.grasp-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--accent);
+  font: 13px/1.5 var(--sans);
+  letter-spacing: 0.07em;
+}
+.grasp-kicker i {
+  height: 11px;
+  width: 1px;
+  transform: rotate(21deg);
+  background: var(--line);
+}
+.grasp-demo h2 {
+  font: var(--weight) clamp(35px, 4.5vw, 74px)/1.28 var(--display);
+  letter-spacing: -0.035em;
+  margin: clamp(18px, 2vw, 34px) 0 0.5em;
+}
+.grasp-demo h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.grasp-lead p {
+  color: var(--muted);
+  font-size: clamp(15px, 1.18vw, 19px);
+  max-width: 23em;
+  line-height: 2;
+  margin: 0;
+}
+.grasp-lead strong {
+  white-space: nowrap;
+  color: var(--fg);
+  font-weight: 500;
+}
+.grasp-demo button {
+  background: none;
+  padding: 0;
+  border: none;
+}
+.grasp-actions,
+.grasp-desk,
+.grasp-scrub,
+.mu-toggle,
+.grasp-readout,
+.grasp-tools {
+  display: flex;
+  align-items: center;
+}
+.grasp-actions {
+  flex-wrap: wrap;
+  gap: clamp(12px, 2vw, 34px);
+  margin-top: 32px;
+  font-size: 14px;
+}
+.grasp-actions a:hover,
+.grasp-tools :is(button, a):hover {
+  color: var(--accent);
+}
+.grasp-actions .play-toggle {
+  background: var(--accent);
+  color: var(--bg);
+  padding: 13px 23px;
+  border-radius: var(--control-radius);
+  font-weight: 600;
+}
+.play-toggle::before {
+  content: '▶';
+  font-size: 0.85em;
+  margin-right: 11px;
+}
+.play-toggle.is-playing::before {
+  content: 'Ⅱ';
+}
+.machine {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--frame);
+  background-color: #eeefe8;
+  background-image: radial-gradient(#7c817351 0.7px, transparent 0.9px);
+  background-size: 15px 15px;
+  color: #23251e;
+}
+.machine svg {
+  display: block;
+  width: 100%;
+  max-height: min(43vw, 570px);
+  pointer-events: none;
+}
+[data-world='bloom'] .machine {
+  background-color: #dcebe5;
+}
+[data-world='bloom'] .machine :is([fill='#ff501d'], [fill='#ff4d17']) {
+  fill: #058980;
+}
+[data-world='resonance'] .machine {
+  background-color: #e4e6f4;
+  background-image:
+    linear-gradient(#3b458611 1px, transparent 1px),
+    linear-gradient(90deg, #3b458611 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+[data-world='eclipse'] .machine {
+  background: radial-gradient(ellipse at center, #f5e9cb, #e6d4ba);
+  border-radius: 50% 50% 10px 10px/37% 37% 10px 10px;
+}
+.grasp-desk {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  gap: clamp(20px, 4vw, 72px);
+  padding: 24px 0;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+.mu-toggle {
+  padding: 4px;
+  background: var(--surface);
+  border-radius: var(--control-radius);
+}
+.mu-toggle button {
+  padding: 10px 17px;
+  border-radius: var(--control-radius);
+}
+.mu-toggle button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--fg);
+}
+.mu-toggle span {
+  opacity: 0.8;
+  font: 13px var(--mono);
+}
+.grasp-scrub {
+  gap: 16px;
+  flex: 1;
+}
+.grasp-scrub output {
+  font: 14px var(--mono);
+  width: 7ch;
+  white-space: nowrap;
+  text-align: right;
+}
+#time {
+  width: 46px;
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+  height: 38px;
+}
+.grasp-readout {
+  gap: 10px;
+  color: var(--muted);
+}
+.grasp-readout b {
+  font: 500 26px/1 var(--mono);
+  color: var(--accent);
+  text-align: right;
+  min-width: 5ch;
+}
+.grasp-tools {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 940px) {
+  .grasp-desk {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .grasp-scrub {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .grasp-actions {
+    margin-top: 20px;
+    gap: 16px;
+  }
+  .grasp-actions .play-toggle {
+    padding: 11px 15px;
+  }
+  .grasp-actions {
+    font-size: 13px;
+  }
+  .grasp-lead p {
+    padding-right: 20px;
+  }
+}
+@media (max-width: 740px) {
+  .grasp-demo {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 18px;
+  }
+  .grasp-demo h2 {
+    font-size: clamp(32px, 9vw, 58px);
+  }
+  .grasp-actions {
+    gap: 22px;
+  }
+  .grasp-lead p {
+    max-width: 36em;
+    padding: 0;
+  }
+  .machine svg {
+    max-height: 52svh;
+  }
+  .grasp-kicker {
+    font-size: 12px;
+  }
+  .grasp-desk {
+    padding: 12px 0;
+    font-size: 13px;
+  }
+  .mu-toggle button {
+    padding: 8px 12px;
+  }
+  .grasp-readout {
+    gap: 6px;
+  }
+  .grasp-readout b {
+    font-size: 18px;
+    min-width: 3ch;
+  }
+  .grasp-readout span {
+    display: none;
+  }
+  .grasp-tools {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .grasp-scrub {
+    gap: 10px;
+  }
+  .mu-toggle span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 410px) {
+  .mu-toggle button {
+    padding: 7px 9px;
+  }
+  .grasp-desk {
+    gap: 9px;
+  }
+  .grasp-tools {
+    font-size: 11px;
+  }
+  .grasp-actions {
+    gap: 14px;
+  }
+}
+@media (max-width: 346px) {
+  .mu-toggle span {
+    display: none;
+  }
+  .grasp-actions {
+    gap: 10px;
+  }
+}

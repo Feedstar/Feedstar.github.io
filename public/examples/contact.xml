@@ -1,12 +1,25 @@
 <mujoco model="Feedstar - sliding friction">
   <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <statistic center="-.5 0 .13" extent="1.59"/>
+  <visual>
+    <global azimuth="111" elevation="-24"/>
+    <headlight ambient=".52 .54 .61" diffuse=".66 .69 .72" specular=".29 .28 .26"/>
+    <rgba haze=".15 .17 .21 1"/>
+  </visual>
   <default><geom friction="0.25 0.005 0.0001" condim="3"/></default>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".12 .16 .24" rgb2=".035 .046 .065" width="128" height="128"/>
+    <texture type="2d" name="studio_ticks" builtin="checker" mark="edge" rgb1=".19 .22 .27" rgb2=".18 .21 .26" markrgb=".28 .31 .35" width="128" height="128"/>
+    <material name="studio_floor" texture="studio_ticks" texuniform="true" texrepeat="4 4" reflectance=".06"/>
+  </asset>
   <worldbody>
-    <geom name="floor" type="plane" size="4 4 .1" rgba=".25 .31 .25 1"/>
+    <light pos="1 -2 3" dir="-0.3 0.65 -1" diffuse=".68 .63 .51"/>
+    <light pos="-.7 1.2 1.9" dir=".4 -.6 -1" diffuse=".3 .46 .61" castshadow="false"/>
+    <geom name="floor" type="plane" size="4 4 .1" material="studio_floor"/>
     <body name="block" pos="-1 0 .15">
       <joint name="slide_x" type="slide" axis="1 0 0"/>
       <joint name="slide_z" type="slide" axis="0 0 1"/>
-      <geom name="cube" type="box" size=".15 .15 .15" mass="1" rgba=".65 .73 .56 1"/>
+      <geom name="cube" type="box" size=".15 .15 .15" mass="1" rgba=".93 .55 .21 1"/>
     </body>
   </worldbody>
   <keyframe><key name="initial" qpos="0 0.002" qvel="2 0"/></keyframe>

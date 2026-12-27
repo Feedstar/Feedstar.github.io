@@ -1,20 +1,24 @@
 ---
+import Signal from '../components/Signal.astro';
 import Layout from '../layouts/Layout.astro';
-import SectionIntro from '../components/SectionIntro.astro';
+import '../styles/discovery.css';
 ---
 
-<Layout page="404" title="暂时偏离轨道 · Feedstar" noindex>
-  <SectionIntro
-    number="404"
-    label="NOT FOUND"
-    first="Out of"
-    second="orbit."
-    title="这里还没有留下痕迹。"
-    description="也许地址有些偏差。回到起点，继续探索。"
-    detail="A PERSONAL OBSERVATORY"
-    href="/"
-    action="回到首页"
-    icon="↗"
-    id="not-found-title"
-  />
+<Layout page="404" title="找不到这一页 · Feedstar" noindex>
+  <section class="discovery-page wrap missing">
+    <Signal kind="missing" />
+    <p class="eyebrow">404 / PAGE NOT FOUND</p>
+    <h1>
+      这里<em>没有页面</em>
+    </h1>
+    <p class="discovery-intro">
+      地址可能已经变了。可以搜一搜作品名、实验编号或文章标题。
+    </p>
+    <a href="/search/" class="pill-link">
+      搜索全站 <span>↗</span>
+    </a>
+    <a href="/" class="pill-link">
+      回到首页 <span>↗</span>
+    </a>
+  </section>
 </Layout>

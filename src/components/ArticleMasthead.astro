@@ -1,5 +1,7 @@
 ---
 import '../styles/reading-room.css';
+import CoverEdge from './CoverEdge.astro';
+import Photo from './Photo.astro';
 import ContentDates from './ContentDates.astro';
 import { experimentCatalog, experimentHref } from '../lib/experiment-catalog';
 
@@ -19,7 +21,7 @@ const notes = kind === 'journal';
 const experiment = notes
   ? experimentCatalog.find((entry) => entry.id === id)
   : null;
-const artwork = notes ? '/journal-covers/' + id + '.webp' : cover;
+const artwork = notes ? '/covers/journal/' + id + '.webp' : cover;
 ---
 
 <header class:list={['reading-frontispiece', `reading-frontispiece-${kind}`]}>
@@ -67,31 +69,8 @@ const artwork = notes ? '/journal-covers/' + id + '.webp' : cover;
         rel="noopener"
         style={`view-transition-name:cover-${kind}-${id}`}
       >
-        {notes && (
-          <svg
-            class="reading-guides"
-            viewBox="0 0 400 320"
-            fill="none"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <circle cx="200" cy="160" r="134" stroke-dasharray="1 5" />
-            <circle cx="200" cy="160" r="110" stroke-opacity=".55" />
-            <path d="M200 10v300M50 160h300" stroke-dasharray="4 8" />
-            <path
-              pathLength="1"
-              class="reading-orbit"
-              d="M66 160a134 134 0 0 1 184-124.32M334 160a134 134 0 0 1-184 124.32"
-            />
-          </svg>
-        )}
-        <img
-          src={artwork}
-          alt=""
-          width={notes ? 1280 : 1600}
-          height={notes ? 1280 : 800}
-          fetchpriority="high"
-        />
+        <CoverEdge />
+        <Photo {kind} {id} large eager decorative={false} />
         <span class="reading-expand" aria-hidden="true">
           <svg
             width="16"

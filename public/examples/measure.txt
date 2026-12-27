@@ -1,0 +1,17 @@
+从模型导出时间序列
+
+1. 在实验页选择 A，下载「当前模型 XML」和「运行脚本」。切换到 B，再下载一次 XML。
+2. 将它们放进同一文件夹，在该文件夹打开终端。建议在独立的 Python 环境安装 MuJoCo。
+3. 下面以弹簧为例。其余实验只需把 spring-a.xml 和 spring-b.xml 换成下载的文件名。
+
+python -m pip install mujoco==3.15.0
+python measure.py spring-a.xml --out a.csv
+python measure.py spring-b.xml --out b.csv
+
+脚本从 XML 中的 start 关键帧开始。第一列是仿真时间，单位为秒，其余各列对应模型中同名的传感器。多维数据按 0、1、2 的顺序展开。平移单位为 m，转角单位为 rad。默认记录 3.2 秒内每个时间步的结果，已存在的输出文件不会被覆盖。
+
+想增加时长，用 --seconds 8。想减小文件体积，用 --every 10 每十步写一次。测碰撞峰值时建议保持每步采样。
+
+python measure.py spring-a.xml --seconds 8 --every 10 --out slow.csv
+
+所有对照均从关键帧的原始状态起算。网页里用鼠标拖过的物体或改过的控制值不会自动回写到下载文件中。不同版本间遇到微小数值差异，请先检查 MuJoCo 版本、时间步和采样时刻。

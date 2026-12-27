@@ -8,11 +8,11 @@ example: arm-sensors
 
 画面告诉我们机械臂在动，数据帮助我们说清它怎样动。位置、姿态和速度描述的是不同的量，把它们放在同一时刻对照，才能让可视化成为可靠的观察工具。
 
-[打开实验 06 · 位姿与传感器](/lab/?example=arm-sensors#experiment)。选择一个刚体，观察高亮坐标轴、世界位置与四元数；下方还有命名传感器表和肩部速度曲线。
+[打开实验 06 · 位姿与传感器](/lab/arm-sensors/)。比较同一目标下重力补偿开启和关闭时的姿态。在 Live 的 **Explorer** 中查看刚体和传感器，数值核对可用文末的 Python 示例。
 
 ## 先问：读的是谁，相对哪里
 
-本实验同时展示两类观察对象。右侧选择框读取所选 **body 坐标系** 的世界位姿；`tool_position` 传感器读取的是腕部下面名为 **tool_tip 的 site**。
+首先分清两个观察对象。`data.xpos` 记录 **body 坐标系** 的世界位置，`tool_position` 传感器读取的是腕部下面名为 **tool_tip** 的 site。
 
 本站模型把 `tool_tip` 放在腕部局部坐标 `(0, 0, 0.11)`。因此，选择腕部时，它的世界位置通常与工具点位置不同。这不是传感器误差，而是两个坐标原点之间本来就有偏移。
 
@@ -50,9 +50,9 @@ tool_xyz = read_sensor(model, data, "tool_position")
 
 ## 用一个可以核对的量开始
 
-1. 点击“侧向观察”，看肩部速度先偏离零，再随着姿态稳定回到零附近。
-2. 比较速度传感器曲线与 `qvel` 曲线。在这份无噪声模型中，同一时刻的两条曲线应重合，界面的差值应接近零。
-3. 在“上臂”“腕部”之间切换，位置与四元数对应的对象随之改变。
+1. 在 Live 启动 A 组，观察手臂转向侧面的动作。切换 B 组，观察稳定后腕部的高度。
+2. 在 Python 示例中比较 `shoulder_velocity` 与肩关节的 `qvel`。在这个无噪声模型中，同一时刻的两项读数应当一致。
+3. 用 `upper_arm` 和 `wrist` 分别查找刚体编号，比较同一时刻的位置与四元数。
 4. 对照腕部世界位置与 `tool_position` 的三个数，回看工具点的局部偏移。
 
 读取关节速度也应通过地址定位：
@@ -69,6 +69,6 @@ shoulder_velocity = data.qvel[dof]
 
 ## 对齐采样时刻
 
-本站在步进后调用 `mj_forward`，刷新当前状态下的坐标变换和传感器，再一起发送到画面。如果在不同更新阶段取值，即使变量名正确，也可能比较到不同时刻的数据。关于状态与计算流水线，可以继续阅读 [MuJoCo 的仿真说明](https://mujoco.readthedocs.io/en/stable/programming/simulation.html)。
+在 Python 中完成一步计算后，可以调用 `mj_forward` 刷新坐标变换和传感器。若在不同阶段取值，即使变量名正确，也可能比较到不同的时刻。关于计算顺序，可以继续阅读 [MuJoCo 仿真说明](https://mujoco.readthedocs.io/en/stable/programming/simulation.html)。
 
 下载[完整运行包](/examples/arm-lab.zip)，执行 `python arm.py --example sensors`。终端会输出工具点位置和肩部速度对照。接下来在[夹持实验](/journal/arm-contact/)中，我们会增加一种新的观察量：接触力。

@@ -25,12 +25,12 @@
 }
 .about-heading .about-quote {
   margin: 0;
-  font: 400 clamp(26px, 3vw, 42px)/1.5 var(--serif);
+  font: 400 clamp(26px, 3vw, 42px)/1.5 var(--sans);
 }
 .about-heading .about-quote em {
   display: block;
   color: var(--accent);
-  font: italic 500 clamp(68px, 9vw, 122px)/1.04 var(--roman);
+  font: 780 clamp(68px, 9vw, 122px)/1.04 var(--latin);
   letter-spacing: -0.05em;
 }
 .about-profile-copy {
@@ -57,6 +57,9 @@
   align-self: center;
   justify-self: end;
 }
+.profile-window {
+  position: relative;
+}
 .about-portrait-frame {
   position: relative;
   border-radius: var(--panel-radius);
@@ -76,7 +79,7 @@
 }
 .about-portrait figcaption > span:first-child {
   color: var(--fg);
-  font: italic 24px/1 var(--roman);
+  font: 600 24px/1 var(--latin);
 }
 .about-facts {
   display: flex;
@@ -94,7 +97,7 @@
 .about-facts dd {
   margin: 0;
   color: var(--fg);
-  font: 400 clamp(17px, 1.65vw, 22px)/1.6 var(--serif);
+  font: 400 clamp(17px, 1.65vw, 22px)/1.6 var(--sans);
 }
 .about-facts > div:first-child dd {
   color: var(--accent);
@@ -108,10 +111,9 @@
   border-top: 1px solid var(--line);
 }
 .about-topic h2 {
-  font: 400 clamp(22px, 2.2vw, 30px)/1.5 var(--serif);
+  font: 400 clamp(22px, 2.2vw, 30px)/1.5 var(--sans);
 }
-.about-focus-list a,
-.about-space-links a {
+.about-focus-list a {
   position: relative;
   display: grid;
   grid-template-columns: minmax(114px, 23%) 1fr;
@@ -119,21 +121,17 @@
   padding-block: 26px;
   border-bottom: 1px solid var(--line);
 }
-.about-focus-list a:first-child,
-.about-space-links a:first-child {
+.about-focus-list a:first-child {
   padding-top: 0;
 }
-.about-focus-list a:last-child,
-.about-space-links a:last-child {
+.about-focus-list a:last-child {
   border-bottom: 0;
   padding-bottom: 0;
 }
-.about-focus-list h3,
-.about-space-links > a > span {
+.about-focus-list h3 {
   font: 500 16px/1.9 var(--sans);
 }
-.about-focus-list p,
-.about-space-links p {
+.about-focus-list p {
   margin: 0;
   color: var(--muted);
   font: 15px/1.9 var(--sans);
@@ -159,28 +157,6 @@
 .about-focus-list a:is(:hover, :focus-visible) > span::after {
   transform-origin: left;
   transform: scaleX(1);
-}
-.about-space-links a {
-  grid-template-columns: minmax(114px, 23%) 1fr auto;
-  align-items: baseline;
-}
-.about-page i {
-  display: inline-block;
-  color: var(--accent);
-  font: 16px/1 var(--sans);
-  transition: transform 260ms var(--ease-out);
-}
-.about-page a:is(:hover, :focus-visible) i {
-  transform: translate(2px, -2px);
-}
-.about-page .about-colophon {
-  padding-bottom: 0;
-}
-.about-page .about-colophon p {
-  margin: 0;
-}
-.about-page .about-colophon a {
-  border-color: var(--accent);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .about-portrait-frame img {
@@ -235,27 +211,143 @@
   .about-facts dd {
     font-size: clamp(15px, 4vw, 18px);
   }
-  .about-focus-list a,
-  .about-space-links a {
+  .about-focus-list a {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px 12px;
   }
   .about-focus-list a > span {
     grid-column: 1;
   }
-  .about-focus-list p,
-  .about-space-links p {
+  .about-focus-list p {
     font-size: 14px;
   }
-  .about-space-links a {
-    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.about-page :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: var(--weight);
+}
+.about-portrait-frame {
+  border-radius: var(--frame);
+}
+[data-world='resonance'] .about-portrait-frame {
+  outline: 1px solid var(--line);
+  outline-offset: 8px;
+}
+[data-world='eclipse'] .about-portrait-frame {
+  border-radius: 50% 50% 6px 6px / 40% 40% 6px 6px;
+}
+[data-world='eclipse'] .about-heading em {
+  font-style: italic;
+}
+[data-world='resonance'] .about-heading em {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-style: normal;
+}
+.gait {
+  position: relative;
+  margin: 32px 0 0;
+  max-width: 329px;
+  background: radial-gradient(
+    ellipse at 51% 58%,
+    var(--accent-soft),
+    transparent 68%
+  );
+}
+.gait canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.gait button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  height: 38px;
+  width: 38px;
+  border-radius: var(--control-radius);
+}
+.gait button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.gait[data-paused='true'] path:first-child,
+.gait[data-paused='false'] path:last-child {
+  display: none;
+}
+[data-world='resonance'] .gait {
+  background:
+    linear-gradient(to bottom, var(--accent-soft) 1px, transparent 1px),
+    linear-gradient(to right, var(--accent-soft) 1px, transparent 1px);
+  background-size: 27px 27px;
+  border: 1px solid var(--line);
+}
+[data-world='eclipse'] .gait {
+  background:
+    radial-gradient(ellipse at 63% 36%, var(--text-glow), transparent 65%),
+    radial-gradient(circle, var(--secondary) 0.8px, transparent 1px) center/63px
+      83px;
+}
+[data-world='eclipse'] .about-heading {
+  text-align: center;
+}
+[data-world='eclipse'] .about-heading .about-quote em {
+  font-style: italic;
+  letter-spacing: -0.066em;
+}
+[data-world='eclipse'] .about-portrait {
+  justify-self: start;
+}
+[data-world='resonance'] .about-heading .about-quote em {
+  font:
+    italic 900 clamp(51px, 7vw, 108px)/1 'Arial Black',
+    var(--latin);
+  text-transform: uppercase;
+  letter-spacing: -0.074em;
+}
+[data-world='resonance'] .about-facts > div {
+  padding-left: 13px;
+  border-left: 2px solid var(--secondary);
+}
+[data-world='resonance'] .about-facts {
+  gap: 12px 5%;
+}
+[data-world='resonance'] .about-heading .eyebrow {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 3px 9px;
+  font-weight: 700;
+}
+@media (min-width: 901px) {
+  [data-world='eclipse'] .about-profile {
+    grid-template-areas: 'portrait title' 'portrait copy';
+    grid-template-columns: minmax(246px, 1fr) minmax(0, 1.6fr);
   }
-  .about-space-links p {
-    grid-column: 1;
+  [data-world='eclipse'] .about-profile-copy {
+    text-align: center;
   }
-  .about-space-links i {
-    grid-column: 2;
-    grid-row: 1 / 3;
-    align-self: center;
+  [data-world='eclipse'] .about-facts {
+    justify-content: center;
+  }
+}
+@media (max-width: 900px) {
+  .gait {
+    margin: 24px auto 0;
+    max-width: 290px;
+  }
+}
+@media (max-width: 700px) {
+  [data-world='resonance'] .about-heading .about-quote em {
+    font-size: clamp(29px, 8.4vw, 60px);
+  }
+  .gait {
+    max-width: 245px;
   }
 }

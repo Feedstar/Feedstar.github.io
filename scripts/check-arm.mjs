@@ -8,7 +8,7 @@ import {
   armDefaults,
   applyArmControls,
   resetArm,
-} from '../src/lib/arm-runtime.mjs';
+} from './physics/arm-runtime.mjs';
 
 const mj = await loadMujoco();
 const model = mj.MjModel.from_xml_string(

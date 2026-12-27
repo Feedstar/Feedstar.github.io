@@ -1,0 +1,261 @@
+.cover-edge {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--accent);
+  isolation: isolate;
+}
+.cover-edge > span,
+.cover-edge i,
+.cover-edge > span::before,
+.cover-edge > span::after {
+  position: absolute;
+  display: block;
+  inset: 0;
+}
+.cover-edge > span::before,
+.cover-edge > span::after {
+  content: '';
+  pointer-events: none;
+}
+.cover-edge .in-bloom::before,
+.cover-edge .in-bloom::after {
+  inset: -3.2%;
+  border: 1px solid currentColor;
+  border-radius: 13% 1.8% 13% 1.8%/19% 2.8% 19% 2.8%;
+  transform-origin: 50% 50%;
+  opacity: 0.24;
+  animation: edge-ripple 7s ease-in-out infinite alternate;
+}
+.cover-edge .in-bloom::after {
+  inset: -2.5% -2%;
+  color: var(--secondary);
+  opacity: 0.43;
+  animation-delay: -4.85s;
+  animation-direction: alternate-reverse;
+}
+.cover-edge .in-bloom i,
+.cover-edge .in-eclipse i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 13px currentColor;
+  left: 0;
+  top: 0;
+  offset-path: inset(-3% round 64px 12px 64px 12px);
+  offset-distance: 8%;
+  animation: edge-flight 16s linear infinite;
+}
+.cover-edge .in-bloom i:nth-child(2),
+.cover-edge .in-eclipse i:nth-child(2) {
+  animation-delay: -6s;
+  opacity: 0.63;
+  color: var(--secondary);
+  width: 5px;
+  height: 5px;
+}
+.cover-edge .in-bloom i:nth-child(3),
+.cover-edge .in-eclipse i:nth-child(3) {
+  animation-delay: -8s;
+  opacity: 0.44;
+  width: 3px;
+  height: 3px;
+}
+.cover-edge .in-bloom i:nth-child(4),
+.cover-edge .in-eclipse i:nth-child(4) {
+  animation-delay: -13s;
+  color: var(--secondary);
+  width: 5px;
+  height: 5px;
+}
+.cover-edge .in-resonance {
+  inset: -14px;
+  --bar: linear-gradient(currentColor 0 0);
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 9px)
+      left 34px top 3px/22% 4px,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 9px)
+      right 34px bottom 3px/22% 4px,
+    var(--bar) right 4px top 24px/1px 74%,
+    var(--bar) left 4px bottom 24px/1px 74%;
+  background-repeat: no-repeat;
+  color: var(--secondary);
+}
+.cover-edge .in-resonance::before,
+.cover-edge .in-resonance::after {
+  height: 27px;
+  width: 7px;
+  left: 1px;
+  top: 19%;
+  background: var(--accent);
+  animation: edge-calibrate 5s var(--ease-in-out) infinite alternate;
+}
+.cover-edge .in-resonance::after {
+  right: 1px;
+  left: auto;
+  animation-direction: alternate-reverse;
+}
+.cover-edge .in-resonance i {
+  height: 15px;
+  width: 15px;
+  background:
+    var(--bar) top left/100% 2px no-repeat,
+    var(--bar) top left/2px 100% no-repeat;
+}
+.cover-edge .in-resonance i:nth-child(even) {
+  left: auto;
+}
+.cover-edge .in-resonance i:nth-child(2) {
+  rotate: 90deg;
+}
+.cover-edge .in-resonance i:nth-child(n + 3) {
+  top: auto;
+  rotate: -90deg;
+}
+.cover-edge .in-resonance i:nth-child(4) {
+  rotate: 180deg;
+}
+.cover-edge .in-eclipse {
+  inset: -4% -3%;
+  border-radius: 50% 50% 2% 2% /69% 69% 2% 2%;
+  border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+}
+.cover-edge .in-eclipse::before {
+  inset: -4% 2% 12%;
+  border-radius: 50% 50% 0 0/69% 69% 2% 2%;
+  border-block-start: 1px dashed currentColor;
+  opacity: 0.45;
+  mask-image: linear-gradient(to bottom, black, transparent 66%);
+}
+.cover-edge .in-eclipse::after {
+  height: 28px;
+  width: 28px;
+  left: calc(50% - 14px);
+  top: -14px;
+  background: currentColor;
+  clip-path: polygon(
+    0 50%,
+    41% 44%,
+    50% 0,
+    59% 44%,
+    100% 50%,
+    59% 56%,
+    50% 100%,
+    41% 56%
+  );
+  animation: edge-spark 5s ease-in-out infinite;
+}
+.cover-edge .in-eclipse i {
+  offset-path: inset(0 round 50% 50% 2% 2% /69% 69% 2% 2%);
+  width: 6px;
+  height: 6px;
+  animation-duration: 23s;
+}
+@keyframes edge-flight {
+  to {
+    offset-distance: 108%;
+  }
+}
+@keyframes edge-ripple {
+  from {
+    transform: rotate(-1.2deg) scale(0.989);
+  }
+  to {
+    transform: rotate(1.3deg) scale(1.022);
+  }
+}
+@keyframes edge-calibrate {
+  0%,
+  11% {
+    top: 24%;
+  }
+  48% {
+    top: 50%;
+  }
+  91%,
+  100% {
+    top: 68%;
+  }
+}
+@keyframes edge-spark {
+  0%,
+  100% {
+    transform: scale(0.61);
+    opacity: 0.74;
+  }
+  50% {
+    transform: scale(1.13) rotate(90deg);
+    opacity: 1;
+  }
+}
+:is(.reading-cover, .bench-photo):hover .cover-edge .in-resonance::before {
+  background: var(--fg);
+}
+[data-world='resonance'] :is(.bench-photo, .reading-cover) .photo::after {
+  background:
+    linear-gradient(123deg, #295cff19, transparent 56%, #ff703909),
+    linear-gradient(
+        180deg,
+        transparent 37%,
+        #9aafff26 49%,
+        #c9ddff70 49.75%,
+        transparent 50%
+      )
+      center 0%/100% 246%;
+  animation: edge-expose 8s linear infinite;
+}
+@keyframes edge-expose {
+  0%,
+  24% {
+    background-position:
+      0 0,
+      0 0;
+  }
+  58%,
+  100% {
+    background-position:
+      0 0,
+      0 100%;
+  }
+}
+[data-theme='paper'] .cover-edge .in-bloom::before {
+  opacity: 0.35;
+}
+[data-world='eclipse'] .reading-cover {
+  box-shadow: none;
+  border-radius: 50% 50% 8px 8px/68% 68% 8px 8px;
+}
+[data-world='eclipse'] :is(.reading-cover, .bench-photo) .photo {
+  box-shadow: var(--shadow);
+}
+[data-world='eclipse'] .about-portrait .in-eclipse {
+  border-radius: 50% 50% 2% 2%/40% 40% 2% 2%;
+}
+[data-world='eclipse'] .about-portrait .in-eclipse i {
+  offset-path: inset(0 round 50% 50% 2% 2%/40% 40% 2% 2%);
+}
+@media (max-width: 740px) {
+  .cover-edge .in-resonance {
+    inset: -9px;
+  }
+  .cover-edge .in-resonance i {
+    height: 10px;
+    width: 10px;
+  }
+  .cover-edge .in-resonance::before,
+  .cover-edge .in-resonance::after {
+    width: 5px;
+    transform: scaleY(0.68);
+  }
+  .cover-edge .in-eclipse::after {
+    width: 18px;
+    height: 18px;
+    left: calc(50% - 9px);
+    top: -9px;
+  }
+  .about-portrait .cover-edge .in-resonance {
+    inset: -7px;
+  }
+}

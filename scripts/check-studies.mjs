@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import loadMujoco from '@mujoco/mujoco';
-import { createStudy } from '../src/lib/study-runtime.mjs';
-import { studySpecs } from '../src/lib/study-specs.mjs';
+import { createStudy } from './physics/study-runtime.mjs';
+import { studySpecs } from './physics/study-specs.mjs';
 const mj = await loadMujoco();
 const make = (kind) =>
   createStudy(
@@ -162,7 +162,8 @@ if (process.argv.includes('--python')) {
       browser = advance(s, 5);
     const native = JSON.parse(
       execFileSync(
-        'python3',
+        process.env.PYTHON ||
+          (process.platform === 'win32' ? 'python' : 'python3'),
         [
           'public/examples/studies/study.py',
           '--example',

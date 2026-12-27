@@ -6,100 +6,107 @@ import QuickSearch from '../components/QuickSearch.astro';
 import Seo from '../components/Seo.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Footer from '../components/Footer.astro';
-import BootHead from '../components/BootHead.astro';
-import SiteLoader from '../components/SiteLoader.astro';
+import Mark from '../components/Mark.astro';
+import Appearance from '../components/Appearance.astro';
 import { siteProfile } from '../lib/site-profile';
 import { siteNavigation } from '../lib/site-navigation';
 const {
-  title = 'Feedstar · 微光与秩序',
+  title = 'Feedstar · 机器人仿真与强化学习',
   description = siteProfile.description,
   page = 'home',
   article,
+  previewImage,
   noindex = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="ink">
+<html lang="zh-CN" data-theme="ink" data-world="bloom" data-quality="auto">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Opt into cross-document transitions before external stylesheets load. -->
-    <style is:inline>
-      @media (prefers-reduced-motion: no-preference) {
-        @view-transition {
-          navigation: auto;
-        }
-      }
-    </style>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#050c18" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <Seo {title} {description} {page} {article} {noindex} />
+    <meta name="theme-color" content="#080f13" />
+    <link rel="icon" type="image/svg+xml" href="/art/bloom.svg" />
+    <Seo {title} {description} {page} {article} {previewImage} {noindex} />
     <title>{title}</title>
     <script is:inline>
-      document.documentElement.classList.add('js');
-      try {
-        const theme = localStorage.getItem('feedstar-theme');
-        if (theme === 'paper') {
-          document.documentElement.dataset.theme = 'paper';
-          document
-            .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', '#f3f7fa');
+      // Apply the saved edition before the first stylesheet paints.
+      (function () {
+        const html = document.documentElement;
+        const prefs = html.dataset;
+        // Reserve navigation space even while the JS module is in flight.
+        html.classList.add('js', 'has-nav');
+        window.addEventListener(
+          'load',
+          function () {
+            if (!html.hasAttribute('data-nav-ready')) {
+              html.classList.remove('has-nav', 'js');
+              // A failed module still leaves working links and native images.
+              document
+                .querySelectorAll('img[data-pending]')
+                .forEach(function (img) {
+                  img.srcset = img.dataset.pending;
+                  img.src = img.dataset.photo;
+                  delete img.dataset.pending;
+                });
+            }
+          },
+          { once: true },
+        );
+        // A single interrupted module must not leave a row of inactive controls.
+        document.addEventListener(
+          'DOMContentLoaded',
+          function () {
+            document
+              .querySelectorAll('[data-waiting]')
+              .forEach(function (block) {
+                block.setAttribute('data-static', '');
+              });
+          },
+          { once: true },
+        );
+        if (
+          location.pathname === '/' &&
+          ['#grasp', '#bloom-07'].includes(location.hash)
+        )
+          location.replace('/journal/arm-contact/#grasp');
+        const route = location.hash.slice(1).replace(/^art-/, '');
+        const worlds = ['bloom', 'resonance', 'eclipse'];
+        try {
+          if (localStorage.getItem('feedstar-theme') === 'paper')
+            prefs.theme = 'paper';
+          const saved = localStorage.getItem('feedstar-world');
+          if (worlds.includes(saved)) prefs.world = saved;
+          const quality = localStorage.getItem('feedstar-quality');
+          if (['full', 'lite'].includes(quality)) prefs.quality = quality;
+        } catch {}
+        if (location.pathname === '/' && worlds.includes(route)) {
+          prefs.world = route;
         }
-      } catch {}
+        const modest =
+          navigator.hardwareConcurrency <= 4 ||
+          navigator.deviceMemory <= 4 ||
+          navigator.connection?.saveData ||
+          /(^|-)2g$/.test(navigator.connection?.effectiveType);
+        prefs.modest = modest ? '1' : '0';
+        prefs.lite = String(
+          prefs.quality === 'lite' || (prefs.quality === 'auto' && modest),
+        );
+        document.querySelector('link[rel=icon]').href =
+          '/art/' + prefs.world + '.svg';
+      })();
     </script>
-    <BootHead />
-    <noscript>
-      <style is:inline>
-        .site-loader,
-        .site-loading-hint {
-          display: none !important;
-        }
-        body > :is(header, main, footer, .skip-link, .paper-grain) {
-          visibility: visible !important;
-        }
-        [data-reveal] {
-          opacity: 1 !important;
-          transform: none !important;
-        }
-        html {
-          overflow: auto !important;
-        }
-      </style>
-    </noscript>
+    <slot name="head" />
   </head>
   <body data-page={page}>
-    <SiteLoader />
     <a class="skip-link" href="#main">
       跳到正文
     </a>
 
-    <div class="paper-grain" aria-hidden="true"></div>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Feedstar 首页">
-        <svg
-          viewBox="0 0 48 48"
-          class="brand-icon"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          aria-hidden="true"
-        >
-          <circle cx="24" cy="24" r="14" />
-          <ellipse
-            cx="24"
-            cy="24"
-            rx="23"
-            ry="7"
-            transform="rotate(-35 24 24)"
-          />
-          <path
-            d="M36 2Q36 10 44 10Q36 10 36 18Q36 10 28 10Q36 10 36 2"
-            fill="currentColor"
-            stroke="none"
-          />
-        </svg>
+        <Mark id="feedstar-mark" />
         <Wordmark />
       </a>
       <nav id="site-nav" aria-label="主导航">
@@ -119,7 +126,7 @@ const {
           class="nav-search"
           href="/search/"
           aria-current={page === 'search' ? 'page' : undefined}
-          aria-label="搜索"
+          aria-keyshortcuts="Control+k Meta+k"
           title="搜索 (Ctrl / ⌘ + K)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -127,21 +134,9 @@ const {
             <path d="m16 16 5 5" />
           </svg>
           <span>搜索</span>
-          <kbd aria-hidden="true">Ctrl K</kbd>
+          <kbd>Ctrl K</kbd>
         </a>
-        <button
-          class="theme-toggle"
-          aria-label="切换明暗主题"
-          title="切换明暗主题"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun">
-            <circle cx="12" cy="12" r="4.3" />
-            <path d="M12 1v2.2M12 20.8V23M1 12h2.2m17.6 0H23M4.22 4.22l1.56 1.56m12.44 12.44 1.56 1.56M4.22 19.78l1.56-1.56M18.22 5.78l1.56-1.56" />
-          </svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="crescent">
-            <path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2 9.2 9.2 0 1 0 20.8 14.4Z" />
-          </svg>
-        </button>
+        <Appearance />
         <button
           type="button"
           class="nav-menu"
@@ -162,62 +157,86 @@ const {
     </main>
     <Footer />
     <script>
-      import { startSiteLoader } from '../scripts/site-loader';
-      import { createPointer } from '../scripts/pointer';
-      import { createTitleMotion } from '../scripts/title-motion';
-      import { createChapters } from '../scripts/chapters';
       import { initNavigation } from '../scripts/navigation';
+      import { initAppearance } from '../scripts/appearance';
       initNavigation();
-      createPointer();
-      createTitleMotion();
-      createChapters();
-      const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
-      toggle?.addEventListener('click', () => {
-        const next =
-          document.documentElement.dataset.theme === 'paper' ? 'ink' : 'paper';
-        document.documentElement.dataset.theme = next;
-        document
-          .querySelector('meta[name="theme-color"]')
-          ?.setAttribute(
-            'content',
-            getComputedStyle(document.documentElement)
-              .getPropertyValue('--bg')
-              .trim(),
-          );
-        try {
-          localStorage.setItem('feedstar-theme', next);
-        } catch {}
-      });
-      document.querySelector('.back-top')?.addEventListener('click', () =>
-        window.scrollTo({
-          top: 0,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? 'instant'
-            : 'smooth',
-        }),
-      );
-      const header = document.querySelector('.site-header');
-      const updateHeader = () =>
-        header?.classList.toggle('is-scrolled', scrollY > 36);
-      window.addEventListener('scroll', updateHeader, { passive: true });
-      updateHeader();
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries)
-            if (e.isIntersecting) {
-              e.target.classList.add('is-visible');
-              io.unobserve(e.target);
-            }
-        },
-        { threshold: 0.03 },
-      );
-      document
-        .querySelectorAll('[data-reveal]')
-        .forEach((el) => io.observe(el));
+      initAppearance();
+      document.documentElement.dataset.navReady = '';
+      const header = document.querySelector('.site-header')!;
+      const update = () => header.classList.toggle('is-scrolled', scrollY > 36);
+      window.addEventListener('scroll', update, { passive: true });
+      update();
       document.addEventListener('visibilitychange', () => {
         document.documentElement.dataset.paused = String(document.hidden);
       });
-      startSiteLoader();
+      // Images keep a legible, illustrated frame even on an interrupted request.
+      function recover(image: HTMLImageElement) {
+        if (!image.matches('[data-photo]')) return;
+        if (!image.dataset.retried && image.srcset) {
+          image.dataset.retried = '1';
+          image.srcset = '';
+          image.src = image.dataset.photo!;
+          return;
+        }
+        image.closest('.photo')?.classList.add('no-photo');
+      }
+      document.addEventListener(
+        'error',
+        (e) => {
+          if (e.target instanceof HTMLImageElement) recover(e.target);
+        },
+        true,
+      );
+      // Let reading take priority over decorative cover animations.
+      if ('IntersectionObserver' in window) {
+        const motion = new IntersectionObserver((entries) => {
+          for (const entry of entries)
+            entry.target.toggleAttribute(
+              'data-suspended',
+              !entry.isIntersecting,
+            );
+        });
+        for (const target of document.querySelectorAll(
+          '.score,.reading-cover,.bench-photo,.about-portrait',
+        ))
+          motion.observe(target);
+      }
+      // Browser lazy loading can fetch a whole archive on slow connections.
+      // Schedule only the next row, after layout, including after switching views.
+      const reveal = (box: Element) => {
+        const img = box.querySelector<HTMLImageElement>('img[data-pending]');
+        if (!img) return;
+        img.srcset = img.dataset.pending!;
+        img.src = img.dataset.photo!.replace('-216.webp', '-576.webp');
+        delete img.dataset.pending;
+      };
+      const observer =
+        typeof IntersectionObserver === 'function'
+          ? new IntersectionObserver(
+              (entries, io) => {
+                for (const entry of entries)
+                  if (entry.isIntersecting) {
+                    io.unobserve(entry.target);
+                    reveal(entry.target);
+                  }
+              },
+              {
+                rootMargin:
+                  document.documentElement.dataset.lite === 'true'
+                    ? '110px 0px'
+                    : '300px 0px',
+              },
+            )
+          : null;
+      document
+        .querySelectorAll<HTMLImageElement>('[data-photo]')
+        .forEach((img) => {
+          if (img.dataset.pending) {
+            const box = img.closest('.photo')!;
+            if (observer) observer.observe(box);
+            else reveal(box);
+          } else if (img.complete && !img.naturalWidth) recover(img);
+        });
     </script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 ---
+import Signal from '../components/Signal.astro';
 import Layout from '../layouts/Layout.astro';
 import ContentDates from '../components/ContentDates.astro';
 import { contentDirectory, kindLabels } from '../lib/content-directory';
@@ -17,12 +18,13 @@ const entries = await contentDirectory();
     aria-labelledby="search-title"
     data-search
   >
+    <Signal kind="search" />
     <p class="eyebrow">05 / SEARCH</p>
     <h1 id="search-title">
       全站<em>搜索</em>
     </h1>
     <p class="discovery-intro">
-      在实验、手记和工作文档中查找关键词。多个关键词用空格分隔。
+      在作品、实验、手记和工作文档中查找关键词。多个关键词用空格分隔。
     </p>
     <form class="search-form" role="search" action="/search/" method="get">
       <div class="search-query">
@@ -51,7 +53,7 @@ const entries = await contentDirectory();
     </form>
     <div class="search-examples" hidden>
       <span>试试</span>
-      {['机械臂', '阻尼', '强化学习', 'Agent', 'URDF'].map((word) => (
+      {['潮生', '机械臂', '阻尼', '强化学习', 'Agent', 'URDF'].map((word) => (
         <button type="button" data-suggestion={word}>
           {word}
         </button>
@@ -88,19 +90,15 @@ const entries = await contentDirectory();
         >
           <a href={entry.url}>
             <img
-              class:list={[
-                'search-thumb',
-                { 'search-specimen': entry.kind !== 'docs' },
-              ]}
+              class="search-thumb"
               loading="lazy"
               width="128"
-              height="82"
+              height="85"
               alt=""
-              src={
-                entry.kind === 'docs'
-                  ? entry.cover
-                  : '/journal-covers/' + entry.id.split(':')[1] + '.webp'
-              }
+              src={entry.cover?.replace(
+                '.webp',
+                entry.kind === 'art' ? '-96.webp' : '-216.webp',
+              )}
             />
             <div class="search-result-meta">
               <span>

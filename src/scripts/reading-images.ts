@@ -1,5 +1,23 @@
 /** Keep real image links for script-free visits, modifier clicks and new tabs. */
 export function enableReadingImages() {
+  // A stale or incomplete deployment may have the source but lack its new
+  // previews. Retry once, preferring the small variant for high-DPI displays.
+  document
+    .querySelectorAll<HTMLImageElement>(
+      '.document-image-link img[src^="/figures/"]',
+    )
+    .forEach((img) => {
+      const recover = () => {
+        const link = img.closest<HTMLAnchorElement>('a');
+        if (!link) return;
+        const url =
+          img.currentSrc && img.currentSrc !== img.src ? img.src : link.href;
+        img.removeAttribute('srcset');
+        img.src = url;
+      };
+      if (img.complete && !img.naturalWidth) recover();
+      else img.addEventListener('error', recover, { once: true });
+    });
   const box = document.querySelector<HTMLDialogElement>('.reading-lightbox');
   if (!box?.showModal) return;
 

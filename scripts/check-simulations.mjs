@@ -5,7 +5,7 @@ import {
   simulationParams,
   applyPositionServo,
   readPositionServo,
-} from '../src/lib/control.mjs';
+} from './physics/control.mjs';
 const mj = await loadMujoco();
 function simulate(name, seconds, configure, update) {
   const model = mj.MjModel.from_xml_string(

@@ -1,27 +1,36 @@
-Feedstar / MuJoCo 基础示例
+Feedstar / MuJoCo Live / 基础实验 01–03
 
-将 run.py 与所需的 XML 模型放在同一目录。
-建议使用 Python 3.11+，安装与网页一致的 MuJoCo 版本：
+网页在点击启动后打开官方 MuJoCo Live 并选中 start 关键帧。
+A、B 两种条件各有一个独立的 XML。下载当前模型后，可以直接将文件
+拖到 https://live.mujoco.org/?model= 中，在 Keyframe 里选择 start，
+再按 Run。若已经启动过，按 Pause 可暂停，Step Fwd 可逐步前进。
+
+在本机用 Python 查看
+
+将 run.py 和 XML 放在同一目录。参考环境为 Python 3.11+ 和 MuJoCo 3.15.0。
+官方 Live 会独立更新，细微数值可能随求解器版本变化。
 
   python -m venv .venv
-  # Linux / macOS:
+  # Windows PowerShell
+  .venv\Scripts\Activate.ps1
+  # Linux / macOS
   source .venv/bin/activate
-  # Windows PowerShell:
-  # .venv\Scripts\Activate.ps1
-  pip install mujoco==3.15.0
+  python -m pip install mujoco==3.15.0
 
-运行：
-  python run.py pendulum.xml
-  python run.py actuator.xml --target 0.6 --gain 30 --kd 6
-  # 关闭重力补偿，对比纯 PD 的稳态误差：
-  python run.py actuator.xml --target 0.6 --gain 30 --kd 6 --no-gravity-comp
-  python run.py contact.xml --friction 0.25
+根据下载文件名选择命令。没有传入选项的参数沿用 XML 和 start 关键帧。
 
-模型与网页使用同一份 MJCF；调整后的参数需要通过命令行传入。
-实验二的 --gain 对应 Kp，--kd 对应 Kd（MJCF 中写作 kv）。
-默认补偿重力，固定目标速度为 0。PD 输出限幅为 ±40 N·m，重力补偿独立施加。
-本地窗口需要支持图形界面的环境。macOS 如需使用被动查看器，
-请使用安装 MuJoCo 时提供的 mjpython 启动，例如 mjpython run.py pendulum.xml。
+  python run.py pendulum-a.xml
+  python run.py pendulum-b.xml --damping 0.12
+  python run.py actuator-b.xml --target 0.6 --gain 30 --kd 6
+  python run.py actuator-b.xml --no-gravity-comp
+  python run.py contact-a.xml --friction 0.25
 
-网页版本使用 @mujoco/mujoco 的单线程 WASM 引擎，物理计算放在独立 Web Worker。
-这些示例不包含远程计算或训练。
+实验 02 的 --gain 对应 Kp，--kd 对应 Kd（MJCF 的 kv）。
+PD 输出限制为 ±40 N·m，重力补偿独立施加。
+
+如需无图形窗口核对一组结果，可加 --headless --duration 3.2。
+例如 python run.py contact-b.xml --headless --duration 3.2，
+输出的 qpos 第一项是水平滑行距离，单位为米。
+
+本地窗口需要图形界面。macOS 使用 MuJoCo 附带的 mjpython，例如
+mjpython run.py pendulum-a.xml。

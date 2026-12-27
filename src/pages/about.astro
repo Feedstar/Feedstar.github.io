@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CoverEdge from '../components/CoverEdge.astro';
 import ProfilePortrait from '../components/ProfilePortrait.astro';
 import { siteProfile } from '../lib/site-profile';
 import { experimentHref } from '../lib/experiment-catalog';
@@ -11,11 +12,7 @@ import '../styles/about.css';
   description="我是 Feedstar，有 2 年以上工作经验，目前从事机器人行业，主攻强化学习与物理仿真。这里记录我的实验、学习和工作中的思考。"
   page="about"
 >
-  <section
-    class="about-page wrap"
-    id="about-this-space"
-    aria-labelledby="about-title"
-  >
+  <section class="about-page wrap" id="profile" aria-labelledby="about-title">
     <div class="about-profile">
       <div class="about-heading">
         <p class="eyebrow" lang="en">
@@ -26,8 +23,11 @@ import '../styles/about.css';
         </h1>
       </div>
       <figure class="about-portrait">
-        <div class="about-portrait-frame">
-          <ProfilePortrait />
+        <div class="profile-window">
+          <CoverEdge />
+          <div class="about-portrait-frame">
+            <ProfilePortrait />
+          </div>
         </div>
         <figcaption>
           <span lang="en">Feedstar</span>
@@ -69,6 +69,26 @@ import '../styles/about.css';
           01 / CURRENT FOCUS
         </p>
         <h2 id="about-focus-title">现在关注什么</h2>
+        <figure class="gait only-js">
+          <canvas
+            width="400"
+            height="348"
+            role="img"
+            aria-label="双足机器人行走示意，脚踝的轨迹会在身后逐渐消失"
+          ></canvas>
+          <button title="暂停步态示意" aria-label="暂停步态示意" type="button">
+            <svg
+              viewBox="0 0 18 18"
+              width="13"
+              height="13"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M4 3h3v12H4zm7 0h3v12h-3z" />
+              <path d="M4 2 16 9 4 16Z" />
+            </svg>
+          </button>
+        </figure>
       </div>
       <div class="about-focus-list">
         <a href="/docs/reinforcement-learning-new-robot/">
@@ -117,47 +137,9 @@ import '../styles/about.css';
         </p>
       </div>
     </section>
-
-    <section class="about-topic" aria-labelledby="about-space-title">
-      <div>
-        <p class="eyebrow" lang="en">
-          03 / THIS SPACE
-        </p>
-        <h2 id="about-space-title">在这里动手试试</h2>
-      </div>
-      <div class="about-space-links">
-        <a href="/lab/">
-          <span>实验室</span>
-          <p>运行模型，观察参数与运动的关系。</p>
-          <i aria-hidden="true">↗</i>
-        </a>
-        <a href="/journal/#archive-index">
-          <span>手记</span>
-          <p>对照实验，梳理现象、原理和代码。</p>
-          <i aria-hidden="true">↗</i>
-        </a>
-        <a href="/docs/#archive-index">
-          <span>文档</span>
-          <p>查阅工作中的配置、研究和使用记录。</p>
-          <i aria-hidden="true">↗</i>
-        </a>
-      </div>
-    </section>
-
-    <div class="about-topic about-colophon">
-      <p class="eyebrow">COLOPHON / 关于这个网站</p>
-      <p>
-        首页月面纹理来自{' '}
-        <a
-          href="https://svs.gsfc.nasa.gov/4720/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          NASA's Scientific Visualization Studio
-        </a>
-        ，基于 LRO / LROC 数据。网站由 Feedstar 持续维护，部分封面使用 AI
-        辅助生成。
-      </p>
-    </div>
   </section>
 </Layout>
+<script>
+  import { showGait } from '../scripts/gait.mjs';
+  showGait(document.querySelector('.gait canvas')!);
+</script>

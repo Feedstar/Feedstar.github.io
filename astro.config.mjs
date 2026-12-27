@@ -1,11 +1,20 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import mdx from '@astrojs/mdx';
+import { liveDevelopment } from './scripts/loopback-live.mjs';
 import codeBlockTransformer from './src/lib/code-block-transformer.mjs';
 export default defineConfig({
   site: 'https://feedstar.github.io',
-  integrations: [react(), mdx()],
+  integrations: [liveDevelopment()],
   output: 'static',
   devToolbar: { enabled: false },
-  markdown: { shikiConfig: { transformers: [codeBlockTransformer()] } },
+  vite: { worker: { format: 'es' } },
+  markdown: {
+    shikiConfig: {
+      themes: {
+        light: 'github-light-high-contrast',
+        dark: 'github-dark-high-contrast',
+      },
+      defaultColor: 'dark',
+      transformers: [codeBlockTransformer()],
+    },
+  },
 });

@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Feedstar · 微光与秩序",
+  "name": "Feedstar · 机器人仿真与强化学习",
   "short_name": "Feedstar",
-  "description": "仿真实验、配套手记与机器人工作记录",
+  "description": "MuJoCo Live 对照实验、调试手记与工作文档",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#050c18",
-  "theme_color": "#050c18",
+  "background_color": "#080f13",
+  "theme_color": "#080f13",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

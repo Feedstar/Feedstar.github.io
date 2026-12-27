@@ -5,15 +5,30 @@ export function normalize(value) {
     .replace(/[\s_\-/]+/g, ' ')
     .trim();
 }
+// Each index is immutable. Fold large articles once per result set.
+const searchable = new WeakMap();
+function fields(entry) {
+  let data = searchable.get(entry);
+  if (!data) {
+    data = {
+      title: normalize(entry.title),
+      tags: normalize([entry.category, ...entry.tags].join(' ')),
+      summary: normalize(entry.description),
+      text: normalize(entry.text),
+    };
+    searchable.set(entry, data);
+  }
+  return data;
+}
 export function searchEntries(entries, query, kind = 'all') {
   const terms = normalize(query).split(/\s+/).filter(Boolean).slice(0, 16);
-  return entries
-    .filter((entry) => kind === 'all' || entry.kind === kind)
+  const matching = entries.filter(
+    (entry) => kind === 'all' || entry.kind === kind,
+  );
+  if (!terms.length) return matching;
+  return matching
     .map((entry, index) => {
-      const title = normalize(entry.title);
-      const tags = normalize([entry.category, ...entry.tags].join(' '));
-      const summary = normalize(entry.description);
-      const text = normalize(entry.text);
+      const { title, tags, summary, text } = fields(entry);
       let score = 0;
       for (const term of terms) {
         const weight =

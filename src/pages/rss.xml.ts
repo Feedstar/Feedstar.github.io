@@ -5,7 +5,7 @@ import { siteProfile } from '../lib/site-profile';
 export const GET: APIRoute = async ({ site }) => {
   const absolute = (path: string) => new URL(path, site).href;
   const entries = (await contentDirectory()).filter(
-    (entry) => entry.kind !== 'lab',
+    (entry) => entry.kind === 'docs' || entry.kind === 'journal',
   );
   const items = entries
     .map((entry) => {

@@ -5,7 +5,7 @@ description: "从 BVH 重定向、动作裁剪到训练与 sim2sim，记录 Mini
 category: "动作模仿"
 tags: ["BeyondMimic", "GMR", "sim2sim"]
 order: 4
-cover: /document-covers/mini-pi-plus-beyondmimic.webp
+cover: /covers/docs/mini-pi-plus-beyondmimic.webp
 ---
 
 > 关于mimic的探索，通过3D重映射，我们可以将人体运动捕捉数据映射到自己的机器人上，同时对这些数据进行转化成为利于模仿学习的格式。以下是我们试跑的高擎机器人的demo。
@@ -42,7 +42,7 @@ python scripts/bvh_to_robot.py \
 ```
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mini-pi-plus-beyondmimic/media-01.webp" width="1440" height="810" aria-label="BVH 动作重定向"><source src="/document-assets/mini-pi-plus-beyondmimic/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-01.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mini-pi-plus-beyondmimic/media-01.webp" width="1440" height="810" aria-label="BVH 动作重定向"><source src="/document-assets/mini-pi-plus-beyondmimic/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-01.mp4">下载视频</a></video>
 <figcaption>BVH 动作重定向<span>100 秒 · 13.0 MB</span></figcaption>
 </figure>
 
@@ -91,7 +91,7 @@ python scripts/replay_npz.py \
 ```
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mini-pi-plus-beyondmimic/media-02.webp" width="1440" height="810" aria-label="转换后的动作回放"><source src="/document-assets/mini-pi-plus-beyondmimic/media-02.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-02.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mini-pi-plus-beyondmimic/media-02.webp" width="1440" height="810" aria-label="转换后的动作回放"><source src="/document-assets/mini-pi-plus-beyondmimic/media-02.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-02.mp4">下载视频</a></video>
 <figcaption>转换后的动作回放<span>54 秒 · 4.8 MB</span></figcaption>
 </figure>
 
@@ -119,7 +119,7 @@ python scripts/rsl_rl/play.py \
 链接Isaac Lab进行数千轮次的训练后得到的效果。
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mini-pi-plus-beyondmimic/media-03.webp" width="1440" height="810" aria-label="训练结果回放"><source src="/document-assets/mini-pi-plus-beyondmimic/media-03.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-03.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mini-pi-plus-beyondmimic/media-03.webp" width="1440" height="810" aria-label="训练结果回放"><source src="/document-assets/mini-pi-plus-beyondmimic/media-03.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-03.mp4">下载视频</a></video>
 <figcaption>训练结果回放<span>52 秒 · 1.8 MB</span></figcaption>
 </figure>
 
@@ -138,6 +138,6 @@ python scripts/sim2sim.py \
 ```
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mini-pi-plus-beyondmimic/media-04.webp" width="1440" height="810" aria-label="MuJoCo 中的 sim2sim 验证"><source src="/document-assets/mini-pi-plus-beyondmimic/media-04.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-04.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mini-pi-plus-beyondmimic/media-04.webp" width="1440" height="810" aria-label="MuJoCo 中的 sim2sim 验证"><source src="/document-assets/mini-pi-plus-beyondmimic/media-04.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mini-pi-plus-beyondmimic/media-04.mp4">下载视频</a></video>
 <figcaption>MuJoCo 中的 sim2sim 验证<span>51 秒 · 5.8 MB</span></figcaption>
 </figure>

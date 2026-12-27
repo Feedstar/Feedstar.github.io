@@ -5,7 +5,7 @@ description: "从资产建设、任务编排到机器人能力与 RSI，梳理 A
 category: "研究综述"
 tags: ["Agent", "仿真", "RSI", "具身智能", "MuJoCo", "Isaac"]
 order: 7
-cover: /document-covers/agent-twin.webp
+cover: /covers/docs/agent-simulation-rsi.webp
 ---
 
 **综合研究报告 · 资产建设 / 任务编排 / 机器人能力 / RSI**  
@@ -109,7 +109,7 @@ SceneSmith 将场景建设拆为**布局、家具、墙面、天花板和小型�
 *图 3｜SceneSmith 作者生成场景。原图来源：[SceneSmith 官方项目](https://scenesmith.github.io/)。图片展示场景构造结果，实验指标以论文为准。*
 
 <figure class="document-video" id="video-scenesmith-build">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/scenesmith-scenes.webp" width="1920" height="1080" aria-label="SceneSmith：从提示逐步建设餐厅">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/scenesmith-scenes.webp" width="1920" height="1080" aria-label="SceneSmith：从提示逐步建设餐厅">
 <source src="https://scenesmith.github.io/static/videos/scene_buildup/158.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://scenesmith.github.io/static/videos/scene_buildup/158.mp4">打开视频</a>
 </video>
@@ -143,7 +143,7 @@ Artisan 通过多角色协作和仿真反馈修复可动对象，并使用示范
 这一结果表明，**资产生产应与操作约束、示范方法和训练流程共同设计。** 仅扩大资产数量，无法直接推导可用训练经验的增长。
 
 <figure class="document-video" id="video-artisan-collision">
-<video controls playsinline preload="none" poster="https://physicalvision.github.io/artisan/assets/clips/collision.webp" width="1920" height="1080" aria-label="Artisan：关节运动与碰撞验证">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/artisan-collision-poster.svg" width="1920" height="1080" aria-label="Artisan：关节运动与碰撞验证">
 <source src="https://physicalvision.github.io/artisan/assets/clips/collision.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://physicalvision.github.io/artisan/assets/clips/collision.mp4">打开视频</a>
 </video>
@@ -175,7 +175,7 @@ NVIDIA 的公开工作流将 Blender 场景检查、语义标签、传感器、�
 这是跨系统归纳的实验契约。成功判据应在试验前固定，并与用于搜索的奖励分开管理。
 
 <figure class="document-video" id="video-task-experiment-loop">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/task-experiment-loop-poster.webp" width="1920" height="1080" aria-label="任务如何进入仿真实验闭环">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/task-experiment-loop-poster.webp" width="1920" height="1080" aria-label="任务如何进入仿真实验闭环">
 <source src="/document-assets/agent-simulation-rsi/task-experiment-loop.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="/document-assets/agent-simulation-rsi/task-experiment-loop.mp4">打开视频</a>
 </video>
@@ -229,7 +229,7 @@ GenSim、RoboGen 和 GenSim2 探索了语言模型生成任务、场景与学习
 Code as Policies 将语言任务转换为调用感知与控制 API 的程序；VoxPoser 将语言与视觉信息组合为空间价值地图，再由规划器生成运动。两者说明，**可调用接口与空间反馈是语言推理接入机器人的关键桥梁。** [R84 · Code as Policies](https://code-as-policies.github.io/) · [R82 · VoxPoser](https://voxposer.github.io/)
 
 <figure class="document-video" id="video-voxposer-drawer">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/voxposer-drawer-poster.svg" width="1920" height="1080" aria-label="VoxPoser：扰动下的闭环操作">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/voxposer-drawer-poster.svg" width="1920" height="1080" aria-label="VoxPoser：扰动下的闭环操作">
 <source src="https://voxposer.github.io/media/videos/close-top-drawer-dist.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://voxposer.github.io/media/videos/close-top-drawer-dist.mp4">打开视频</a>
 </video>
@@ -257,7 +257,7 @@ Physical Intelligence 的 π*0.6 / RECAP 则把人类示范、纠正和自主经
 来源：[R54 · ASAP](https://arxiv.org/abs/2502.01143) · [R55 · BeyondMimic](https://arxiv.org/abs/2508.08241) · [R56 · SONIC](https://arxiv.org/abs/2511.07820)。运动能力成果与高层语言任务自主性应分别评价。
 
 <figure class="document-video" id="video-asap-kick">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/asap-kick-poster.svg" width="1920" height="1080" aria-label="ASAP：动力学对齐后的全身运动">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/asap-kick-poster.svg" width="1920" height="1080" aria-label="ASAP：动力学对齐后的全身运动">
 <source src="https://agile.human2humanoid.com/static/videos/ASAP-Website-Kick-AfterASAP-1080P.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://agile.human2humanoid.com/static/videos/ASAP-Website-Kick-AfterASAP-1080P.mp4">打开视频</a>
 </video>
@@ -312,7 +312,7 @@ Physical Intelligence 的 π*0.6 / RECAP 则把人类示范、纠正和自主经
 来源：[R58 · DreamGen](https://arxiv.org/abs/2505.12705) · [R59 · Cosmos Policy](https://arxiv.org/abs/2601.16163) · [R60 · DreamZero](https://arxiv.org/abs/2602.15922) · [R61 · DreamerV3](https://danijar.com/project/dreamerv3/) · [R62 · Dreamer 4](https://arxiv.org/abs/2509.24527) · [R38 · D-World](https://arxiv.org/abs/2610.17114)
 
 <figure class="document-video" id="video-dreamer4-imagination">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/dreamer4-imagination-poster.svg" width="1920" height="1080" aria-label="Dreamer 4：在世界模型中练习">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/dreamer4-imagination-poster.svg" width="1920" height="1080" aria-label="Dreamer 4：在世界模型中练习">
 <source src="https://danijar.com/asset/dreamer4/imag/treechop1.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://danijar.com/asset/dreamer4/imag/treechop1.mp4">打开视频</a>
 </video>
@@ -357,7 +357,7 @@ RPG 将环境重建、仿真练习、技能修订和真实部署连接起来。�
 在 22 个操作任务的留出初始状态上，作者报告第 1 轮练习后至第 15 轮后的成功率由 **28.6% 提升至 95.0%**。真实机器人另外测试三任务、各十次，报告 30/30；任务预算内允许自主重试。[R37](https://rpg-robot.github.io/)
 
 <figure class="document-video" id="video-rpg-drawer">
-<video controls playsinline preload="none" poster="https://rpg-robot.github.io/static/videos/real/rpg_drawer.jpg" width="1920" height="1080" aria-label="RPG：仿真练习后转到真实机器人">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/rpg-drawer-poster.svg" width="1920" height="1080" aria-label="RPG：仿真练习后转到真实机器人">
 <source src="https://rpg-robot.github.io/static/videos/real/rpg_drawer.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="https://rpg-robot.github.io/static/videos/real/rpg_drawer.mp4">打开视频</a>
 </video>
@@ -446,7 +446,7 @@ ENPIRE 的恢复预算、Physical RSI 的同场景复测与 RPG 的留出初态�
 改进器比较还应区分两种设置：**共同数据**用于隔离更新机制的贡献；**自主采集**用于评价数据选择与学习的整体贡献。两种设置均应记录模型调用、训练算力、交互次数和真实试验成本。[R01](https://arxiv.org/abs/2610.38266)
 
 <figure class="document-video" id="video-rsi-improver-evaluation">
-<video controls playsinline preload="none" poster="/document-assets/agent-simulation-rsi/rsi-improver-evaluation-poster.webp" width="1920" height="1080" aria-label="怎样证明改进器变强">
+<video controls playsinline preload="none" data-poster="/document-assets/agent-simulation-rsi/rsi-improver-evaluation-poster.webp" width="1920" height="1080" aria-label="怎样证明改进器变强">
 <source src="/document-assets/agent-simulation-rsi/rsi-improver-evaluation.mp4" type="video/mp4" />
 你的浏览器暂不支持视频播放。<a href="/document-assets/agent-simulation-rsi/rsi-improver-evaluation.mp4">打开视频</a>
 </video>

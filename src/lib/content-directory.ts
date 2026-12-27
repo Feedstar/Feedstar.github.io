@@ -1,10 +1,11 @@
+import works from '../data/works.json';
 import { getCollection } from 'astro:content';
 import { compareDocumentDates } from './document-order';
 import { experimentCatalog, experimentHref } from './experiment-catalog';
 
 export interface DirectoryEntry {
   id: string;
-  kind: 'journal' | 'docs' | 'lab';
+  kind: 'journal' | 'docs' | 'lab' | 'art';
   title: string;
   description: string;
   url: string;
@@ -19,6 +20,7 @@ export const kindLabels = {
   journal: '实验手记',
   docs: '工作文档',
   lab: '仿真实验',
+  art: '互动主题',
 };
 
 function plainText(markdown: string) {
@@ -63,6 +65,7 @@ export async function contentDirectory(): Promise<DirectoryEntry[]> {
         description: entry.data.description,
         category: entry.data.category,
         tags: ['MuJoCo', entry.data.example],
+        cover: `/covers/journal/${entry.id}.webp`,
         text: plainText(entry.body || ''),
       })),
     ...experimentCatalog.map((entry) => ({
@@ -73,7 +76,19 @@ export async function contentDirectory(): Promise<DirectoryEntry[]> {
       description: entry.description,
       category: entry.subject,
       tags: ['MuJoCo', entry.english, entry.id],
+      cover: `/covers/lab/${entry.id}.webp`,
       text: entry.connection,
+    })),
+    ...works.map((w) => ({
+      id: 'art:' + w.id,
+      kind: 'art' as const,
+      url: '/#art-' + w.id,
+      title: w.name,
+      description: w.note,
+      category: '互动主题',
+      tags: ['主题', w.en, w.axis],
+      text: w.alt,
+      cover: '/art/' + w.id + '.webp',
     })),
   ];
 }

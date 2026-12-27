@@ -1,0 +1,7 @@
+---
+import { readingFigures } from '../lib/reading-figures.mjs';
+// Only receives the local collection's rendered Markdown.
+const content = readingFigures(await Astro.slots.render('default'));
+---
+
+<div class="prose" set:html={content} />

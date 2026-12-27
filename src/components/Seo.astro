@@ -5,6 +5,7 @@ interface Props {
   description: string;
   page: string;
   noindex?: boolean;
+  previewImage?: string;
   article?: {
     title: string;
     category: string;
@@ -15,15 +16,24 @@ interface Props {
     updatedDate?: string;
   };
 }
-const { title, description, page, article, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  page,
+  article,
+  previewImage,
+  noindex = false,
+} = Astro.props;
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const canonical = absolute(Astro.url.pathname);
-const cover = article
-  ? absolute(article.image)
-  : absolute('/social/observatory.png');
+const image = article?.image || previewImage;
+const share = ['lab', 'journal', 'docs'].includes(page) ? page : 'feedstar';
+const cover = absolute(image || '/social/' + share + '.png');
 const imageAlt = article
-  ? `${article.title} · Feedstar`
-  : 'Feedstar 个人观测站 · 机器人、强化学习与物理仿真';
+  ? article.title + ' · Feedstar'
+  : image || share !== 'feedstar'
+    ? title
+    : 'Feedstar · 潮生，环绕金色花蕊的半透明花瓣';
 const person = {
   '@type': 'Person',
   '@id': absolute('/about/#person'),
@@ -38,7 +48,7 @@ const website = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
   url: absolute('/'),
-  name: 'Feedstar · 微光与秩序',
+  name: 'Feedstar · 机器人仿真与强化学习',
   description: siteProfile.description,
   inLanguage: 'zh-CN',
   author: { '@id': person['@id'] },
@@ -87,11 +97,17 @@ const structured = JSON.stringify({
 <meta property="og:description" content={description} />
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:url" content={canonical} />
-<meta property="og:site_name" content="Feedstar · 微光与秩序" />
+<meta property="og:site_name" content="Feedstar · 机器人仿真与强化学习" />
 <meta property="og:locale" content="zh_CN" />
 <meta property="og:image" content={cover} />
-<meta property="og:image:width" content={article?.width || 1200} />
-<meta property="og:image:height" content={article?.height || 630} />
+<meta
+  property="og:image:width"
+  content={article?.width || (previewImage ? 1536 : 1200)}
+/>
+<meta
+  property="og:image:height"
+  content={article?.height || (previewImage ? 1024 : 630)}
+/>
 <meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
@@ -115,4 +131,3 @@ const structured = JSON.stringify({
 />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />

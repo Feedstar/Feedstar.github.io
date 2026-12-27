@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-340 -158 680 316" fill="none" stroke-width=".95"><defs><linearGradient id="ink" x1="0" x2="1" y1="0" y2=".62"><stop stop-color="#bb6056"/><stop offset=".52" stop-color="#ffd798"/><stop offset="1" stop-color="#ea8041"/></linearGradient><clipPath id="back"><path fill-rule="evenodd" clip-rule="evenodd" d="M-341-160h682v320h-682z M0-99a99 99 0 1 0 .01 0Z"/></clipPath><ellipse id="orbit" rx="307" ry="52"/></defs><g stroke="url(#ink)"><g transform="rotate(-14)"><g clip-path="url(#back)"><use xlink:href="#orbit" transform="scale(1 1.1)" opacity="0.8"/>
+<use xlink:href="#orbit" transform="scale(0.9840000000000001 1.089)" opacity="0.8"/>
+<use xlink:href="#orbit" transform="scale(0.968 1.078)" opacity="0.8"/>
+<use xlink:href="#orbit" transform="scale(0.9520000000000001 1.0659999999999998)" opacity="0.7"/>
+<use xlink:href="#orbit" transform="scale(0.9359999999999999 1.055)" opacity="0.7"/>
+<use xlink:href="#orbit" transform="scale(0.9209999999999999 1.044)" opacity="0.7"/>
+<use xlink:href="#orbit" transform="scale(0.905 1.033)" opacity="0.7"/>
+<use xlink:href="#orbit" transform="scale(0.889 1.022)" opacity="0.6"/>
+<use xlink:href="#orbit" transform="scale(0.873 1.01)" opacity="0.6"/>
+<use xlink:href="#orbit" transform="scale(0.857 0.9990000000000001)" opacity="0.6"/>
+<use xlink:href="#orbit" transform="scale(0.841 0.988)" opacity="0.6"/>
+<use xlink:href="#orbit" transform="scale(0.825 0.977)" opacity="0.5"/>
+<use xlink:href="#orbit" transform="scale(0.809 0.966)" opacity="0.5"/>
+<use xlink:href="#orbit" transform="scale(0.7929999999999999 0.9540000000000001)" opacity="0.5"/>
+<use xlink:href="#orbit" transform="scale(0.777 0.943)" opacity="0.5"/>
+<use xlink:href="#orbit" transform="scale(0.762 0.932)" opacity="0.4"/>
+<use xlink:href="#orbit" transform="scale(0.746 0.9209999999999999)" opacity="0.4"/>
+<use xlink:href="#orbit" transform="scale(0.73 0.91)" opacity="0.4"/>
+<use xlink:href="#orbit" transform="scale(0.7140000000000001 0.898)" opacity="0.4"/>
+<use xlink:href="#orbit" transform="scale(0.698 0.887)" opacity="0.3"/></g><circle r="99" stroke-width="1.8"/><circle r="107" stroke-dasharray="2 6"/><circle r="125" opacity=".5"/><circle r="135" stroke-dasharray=".9 5" opacity=".75"/><path d="M-307 0a307 57 0 0 0 614 0" opacity="0.7"/>
+<path d="M-302 0a302 56.4 0 0 0 604 0" opacity="0.7"/>
+<path d="M-297 0a297 55.8 0 0 0 594 0" opacity="0.7"/>
+<path d="M-292 0a292 55.2 0 0 0 584 0" opacity="0.6"/>
+<path d="M-287 0a287 54.6 0 0 0 574 0" opacity="0.6"/>
+<path d="M-282 0a282 54 0 0 0 564 0" opacity="0.6"/>
+<path d="M-277 0a277 53.4 0 0 0 554 0" opacity="0.6"/>
+<path d="M-272 0a272 52.8 0 0 0 544 0" opacity="0.5"/>
+<path d="M-267 0a267 52.2 0 0 0 534 0" opacity="0.5"/>
+<path d="M-262 0a262 51.6 0 0 0 524 0" opacity="0.5"/>
+<path d="M-257 0a257 51 0 0 0 514 0" opacity="0.5"/>
+<path d="M-252 0a252 50.4 0 0 0 504 0" opacity="0.4"/>
+<path d="M-247 0a247 49.8 0 0 0 494 0" opacity="0.4"/>
+<path d="M-242 0a242 49.2 0 0 0 484 0" opacity="0.4"/>
+<path d="M-237 0a237 48.6 0 0 0 474 0" opacity="0.4"/>
+<path d="M-232 0a232 48 0 0 0 464 0" opacity="0.3"/>
+<path d="M-227 0a227 47.4 0 0 0 454 0" opacity="0.3"/>
+<path d="M-222 0a222 46.8 0 0 0 444 0" opacity="0.3"/><circle cx="228" cy="-65" r="6"/></g></g></svg>

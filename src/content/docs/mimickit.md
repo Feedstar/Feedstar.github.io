@@ -5,7 +5,7 @@ description: "整理运动模仿框架的试跑记录、配置入口、数据资
 category: "动作模仿"
 tags: ["MimicKit", "AMP", "模仿学习"]
 order: 6
-cover: /document-covers/mimickit.webp
+cover: /covers/docs/mimickit.webp
 ---
 
 > [https://github.com/xbpeng/MimicKit](https://github.com/xbpeng/MimicKit)
@@ -21,17 +21,17 @@ cover: /document-covers/mimickit.webp
 - 支持多种运动数据 \(motion data\) 和环境，可以把动作片段 \(motion clips\) 用作参考目标，让 agent 模仿物理角色去复制这些动作。
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mimickit/media-01.webp" width="500" height="280" aria-label="G1 动作模仿展示"><source src="/document-assets/mimickit/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-01.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mimickit/media-01.webp" width="500" height="280" aria-label="G1 动作模仿展示"><source src="/document-assets/mimickit/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-01.mp4">下载视频</a></video>
 <figcaption>G1 动作模仿展示<span>10 秒 · 0.3 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mimickit/media-02.webp" width="500" height="280" aria-label="Go2 动作模仿展示"><source src="/document-assets/mimickit/media-02.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-02.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mimickit/media-02.webp" width="500" height="280" aria-label="Go2 动作模仿展示"><source src="/document-assets/mimickit/media-02.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-02.mp4">下载视频</a></video>
 <figcaption>Go2 动作模仿展示<span>5 秒 · 0.1 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mimickit/media-03.webp" width="500" height="280" aria-label="Humanoid 动作模仿展示"><source src="/document-assets/mimickit/media-03.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-03.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mimickit/media-03.webp" width="500" height="280" aria-label="Humanoid 动作模仿展示"><source src="/document-assets/mimickit/media-03.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-03.mp4">下载视频</a></video>
 <figcaption>Humanoid 动作模仿展示<span>15 秒 · 0.4 MB</span></figcaption>
 </figure>
 
@@ -116,7 +116,7 @@ python mimickit/run.py \
 ```
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mimickit/media-04.webp" width="1440" height="810" aria-label="AMP 训练结果与参考动作对照"><source src="/document-assets/mimickit/media-04.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-04.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mimickit/media-04.webp" width="1440" height="810" aria-label="AMP 训练结果与参考动作对照"><source src="/document-assets/mimickit/media-04.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-04.mp4">下载视频</a></video>
 <figcaption>AMP 训练结果与参考动作对照<span>9 秒 · 1.1 MB</span></figcaption>
 </figure>
 
@@ -139,7 +139,7 @@ python mimickit/run.py \
 ```
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/mimickit/media-05.webp" width="1440" height="810" aria-label="模型测试回放"><source src="/document-assets/mimickit/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-05.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/mimickit/media-05.webp" width="1440" height="810" aria-label="模型测试回放"><source src="/document-assets/mimickit/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/mimickit/media-05.mp4">下载视频</a></video>
 <figcaption>模型测试回放<span>4 秒 · 0.7 MB</span></figcaption>
 </figure>
 

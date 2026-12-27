@@ -1,0 +1,70 @@
+---
+import captions from '../data/captions.json';
+import '../styles/photo.css';
+interface Props {
+  kind: 'lab' | 'journal' | 'docs';
+  id: string;
+  large?: boolean;
+  eager?: boolean;
+  defer?: boolean;
+  decorative?: boolean;
+  sizes?: string;
+}
+const {
+  kind,
+  id,
+  large = false,
+  eager = false,
+  defer = false,
+  decorative = true,
+  sizes = large
+    ? '(max-width: 760px) 89vw, (max-width: 1550px) 44vw, 720px'
+    : '(max-width: 640px) 90vw, (max-width: 980px) 44vw, (max-width: 1550px) 29vw, 460px',
+} = Astro.props;
+const path = '/covers/' + kind + '/' + id;
+const text = captions[(kind + '-' + id) as keyof typeof captions] || '';
+const set = [216, 576, 960, ...(large ? [1536] : [])]
+  .map((w) => path + (w < 1536 ? '-' + w : '') + '.webp ' + w + 'w')
+  .join(', ');
+---
+
+<span class="photo">
+  <span class="photo-fallback" aria-hidden="true">
+    <svg
+      viewBox="-25 -25 50 50"
+      stroke="currentColor"
+      fill="none"
+      stroke-width="1.55"
+    >
+      <use class="in-bloom" href="#feedstar-mark-bloom" />
+      <use class="in-resonance" href="#feedstar-mark-resonance" />
+      <use class="in-eclipse" href="#feedstar-mark-eclipse" />
+    </svg>
+  </span>
+  <img
+    src={defer ? undefined : path + '-576.webp'}
+    srcset={defer ? undefined : set}
+    data-pending={defer ? set : undefined}
+    sizes={sizes}
+    data-photo={path + '-216.webp'}
+    width="1536"
+    height="1024"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'low'}
+    decoding="async"
+    alt={decorative ? '' : text}
+  />
+  {defer && (
+    <noscript>
+      <img
+        src={path + '-576.webp'}
+        srcset={set}
+        sizes={sizes}
+        width="1536"
+        height="1024"
+        loading="lazy"
+        alt={decorative ? '' : text}
+      />
+    </noscript>
+  )}
+</span>

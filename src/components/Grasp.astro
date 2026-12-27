@@ -1,0 +1,80 @@
+---
+import arm from '../art/arm.svg?raw';
+import '../styles/grasp.css';
+---
+
+<section
+  class="grasp-demo"
+  id="grasp"
+  data-waiting
+  aria-labelledby="grasp-title"
+>
+  <div class="grasp-lead">
+    <div class="grasp-kicker">
+      实验 07 <i></i> 夹持与接触力 <i></i> MuJoCo 回放
+    </div>
+    <h2 id="grasp-title">
+      夹紧了，
+      <br />
+      为什么还会滑<em>？</em>
+    </h2>
+    <p>
+      同一个方块，我让机械臂抓了两次。两次闭合时，夹指法向力之和都是{' '}
+      <strong>9.96 N</strong>。只改摩擦系数，最终高度就差了{' '}
+      <strong>475 mm</strong>。
+    </p>
+    <div class="grasp-actions">
+      <button class="play-toggle only-js" title="放慢关键动作，加快等待">
+        <span>回放抓取</span>
+      </button>
+      <a data-grasp-live href="/lab/arm-contact/#experiment">
+        实时实验 ↗
+      </a>
+    </div>
+  </div>
+  <figure class="machine">
+    <Fragment set:html={arm} />
+    <figcaption class="sr-only">
+      抬升后方块中心高度，有摩擦 590 毫米，无摩擦 115 毫米。
+    </figcaption>
+  </figure>
+  <div class="grasp-desk only-js" role="group" aria-label="两组实验数据回放">
+    <div class="mu-toggle" role="group" aria-label="摩擦系数">
+      <button data-mu="0" aria-label="有摩擦 μ 0.8" aria-pressed="true">
+        有摩擦 <span>μ 0.8</span>
+      </button>
+      <button data-mu="1" aria-label="无摩擦 μ 0" aria-pressed="false">
+        无摩擦 <span>μ 0</span>
+      </button>
+    </div>
+    <div class="grasp-scrub">
+      <label for="time" id="moment">
+        抬升后
+      </label>
+      <input
+        id="time"
+        type="range"
+        min="0"
+        max="10000"
+        step="20"
+        value="10000"
+        aria-label="仿真时间，毫秒"
+      />
+      <output for="time" aria-live="off">
+        10.00 s
+      </output>
+    </div>
+    <div class="grasp-readout">
+      <span>方块中心高度</span>
+      <b id="height">590</b> mm
+    </div>
+    <div class="sr-only" role="status" id="feedback"></div>
+  </div>
+  <div class="grasp-tools only-js">
+    <a href="#article-start">读正文 ↓</a>
+    <button id="download">下载采样数据 CSV ↓</button>
+  </div>
+</section>
+<script>
+  import '../scripts/grasp.mjs';
+</script>

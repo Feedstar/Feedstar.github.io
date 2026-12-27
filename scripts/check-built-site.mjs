@@ -1,5 +1,7 @@
 import fs from 'node:fs';
-import path from 'node:path';
+import traces from '../src/data/curves.json' with { type: 'json' };
+import { paths, makeLiveModel } from '../src/lib/live-models.mjs';
+import { readingFigures } from '../src/lib/reading-figures.mjs';
 import assert from 'node:assert/strict';
 import { searchEntries } from '../src/lib/search.mjs';
 const root = new URL('../dist/', import.meta.url);
@@ -11,7 +13,9 @@ const documents = fs
 const notes = fs
   .readdirSync(new URL('../src/content/journal/', import.meta.url))
   .filter((name) => name.endsWith('.md'));
-const articles = index.filter((entry) => entry.kind !== 'lab');
+const articles = index.filter((entry) =>
+  ['docs', 'journal'].includes(entry.kind),
+);
 assert.equal(
   index.filter((entry) => entry.kind === 'docs').length,
   documents.length,
@@ -21,7 +25,8 @@ assert.equal(
   notes.length,
 );
 assert.equal(new Set(index.map((item) => item.id)).size, index.length);
-assert.ok(index.filter((item) => item.kind === 'lab').length >= 11);
+assert.equal(index.filter((item) => item.kind === 'lab').length, notes.length);
+assert.equal(paths.length, notes.length * 6);
 assert.ok(
   searchEntries(index, 'SolidWorks').some(
     (entry) => entry.url === '/docs/gazebo-custom-robot/',
@@ -40,6 +45,30 @@ const articleLinks = (html, kind) =>
 const byKind = (kind) => index.filter((entry) => entry.kind === kind);
 const orderedDocs = byKind('docs');
 const documentURLs = orderedDocs.map((entry) => entry.url);
+for (const url of documentURLs) {
+  const slug = url.split('/')[2];
+  const html = main('docs/' + slug + '/index.html');
+  const markdown = fs.readFileSync(
+    new URL('../src/content/docs/' + slug + '.md', import.meta.url),
+    'utf8',
+  );
+  readingFigures(markdown, ({ params: { file }, props: { src, size } }) => {
+    const preview = 'figures/' + file + '.webp';
+    assert(
+      html.includes('/' + preview + ' ' + size + 'w'),
+      url + ' missing inline preview ' + preview,
+    );
+    assert(
+      html.includes('href="' + src + '"'),
+      url + ' missing original link ' + src,
+    );
+    assert(
+      fs.statSync(new URL(preview, root)).size <
+        fs.statSync(new URL(src.slice(1), root)).size,
+      preview + ' is not smaller than the original',
+    );
+  });
+}
 const journalURLs = byKind('journal').map((entry) => entry.url);
 const published = orderedDocs.map(
   (entry) => entry.publishedDate || '9999-12-31',
@@ -47,9 +76,11 @@ const published = orderedDocs.map(
 assert.deepEqual(published, [...published].sort(), 'Document chronology');
 assert.deepEqual(articleLinks(main('index.html'), 'docs'), documentURLs);
 assert.deepEqual(
-  articleLinks(main('index.html').split('id="notes"')[1], 'journal'),
-  journalURLs.slice(-4),
+  articleLinks(main('index.html').split('id="writing"')[1], 'journal'),
+  journalURLs.slice(-4).reverse(),
 );
+for (const kind of ['lab', 'docs', 'journal'])
+  assert.match(main(kind + '/index.html'), /class="vignette"/);
 for (const [kind, urls] of [
   ['docs', documentURLs],
   ['journal', journalURLs],
@@ -57,7 +88,7 @@ for (const [kind, urls] of [
   const archive = main(kind + '/index.html');
   assert.deepEqual(articleLinks(archive, kind), urls, kind + ' order');
   for (const mode of ['gallery', 'list'])
-    assert.ok(archive.includes(`data-mode="${mode}"`));
+    assert.ok(archive.includes(`data-layout-choice="${mode}"`));
 }
 const experiments = byKind('lab');
 assert.deepEqual(
@@ -66,6 +97,31 @@ assert.deepEqual(
 );
 for (const [n, url] of journalURLs.entries()) {
   const note = main(url.slice(1) + 'index.html');
+  const id = experiments[n].id.slice(4);
+  const csv = 'samples/' + id + '.csv';
+  const { curves, start, ms, digits } = traces[id];
+  const [head, ...data] = read(csv).trim().split(/\r?\n/);
+  assert(head.startsWith('time_s,"A · ') && head.includes('","B · '), id);
+  assert.equal(data.length, curves[0].length, id);
+  for (const [i, row] of data.entries()) {
+    assert.deepEqual(
+      row.split(',').map(Number),
+      [
+        (start + ms * i) / 1000,
+        ...curves.map((line) => line[i] / 10 ** digits),
+      ],
+      id,
+    );
+  }
+  for (const page of [note, main(experiments[n].url.slice(1) + 'index.html')]) {
+    assert.ok(page.includes('href="/' + csv + '"'), url);
+    assert.equal((page.match(/class="measurement"/g) || []).length, 1, url);
+    assert.equal(
+      (page.match(/<polyline class="series-/g) || []).length,
+      2,
+      url,
+    );
+  }
   assert.ok(
     note.includes(`href="${experiments[n].url}"`),
     'Missing experiment link in ' + url,
@@ -95,7 +151,10 @@ assert.equal(
 );
 assert.ok(!rss.includes('lastBuildDate'));
 const sitemap = read('sitemap.xml');
-assert.equal((sitemap.match(/<url>/g) || []).length, articles.length + 6);
+assert.equal(
+  (sitemap.match(/<url>/g) || []).length,
+  articles.length + experiments.length + 6,
+);
 assert.ok(!/404|\/search|\?example/.test(sitemap));
 for (const [slug, date] of Object.entries(dates)) {
   const html = read(`docs/${slug}/index.html`);
@@ -124,15 +183,111 @@ assert.equal(
   (sitemap.match(/<lastmod>/g) || []).length,
   articles.filter((entry) => entry.updatedDate).length,
 );
-const files = fs
+const assets = fs
   .readdirSync(root, { recursive: true })
-  .filter((file) => file.endsWith('.html'));
+  .map((f) => f.replaceAll('\\', '/'));
+assert(
+  !assets.some((f) => /\.(?:wasm|tsx|jsx)$|(?:^|\/)\w+\.worker\./.test(f)),
+  'No simulation binary or old viewer worker in the site',
+);
+for (const f of assets.filter(
+  (f) => f.startsWith('_astro/') && f.endsWith('.js'),
+)) {
+  assert(
+    fs.statSync(new URL(f, root)).size <= 40 * 1024,
+    'JavaScript chunk exceeded 40 KiB ' + f,
+  );
+}
+const models = assets.filter(
+  (f) => f.startsWith('live/') && f.endsWith('.xml'),
+);
+assert.equal(models.length, paths.length);
+for (const {
+  params: { world, variant },
+  props: { id, alt },
+} of paths) {
+  const file = 'live/' + world + '/' + variant + '.xml';
+  assert.equal(read(file), makeLiveModel(id, world, alt), file);
+}
+for (const item of experiments) {
+  const file = item.url.slice(1) + 'index.html';
+  const html = read(file);
+  const scenes = JSON.parse(
+    html
+      .match(/data-scenes="([^"]+)"/)[1]
+      .replaceAll('&quot;', '"')
+      .replaceAll('&amp;', '&'),
+  );
+  assert.equal(new Set(scenes.map((scene) => scene.path)).size, 6, item.id);
+  for (const scene of scenes) {
+    const viewer = new URL(scene.href);
+    assert.equal(viewer.origin + viewer.pathname, 'https://live.mujoco.org/');
+    assert.equal(viewer.searchParams.get('keyframe'), 'start');
+    assert.equal(
+      scene.path,
+      '/live/' +
+        scene.world +
+        '/' +
+        item.id.slice(4) +
+        '-' +
+        scene.variant +
+        '.xml',
+    );
+    assert(models.includes(scene.path.slice(1)));
+    assert.equal(
+      viewer.searchParams.get('model'),
+      'https://feedstar.github.io' + scene.path,
+    );
+  }
+  assert(main(file).includes('data-launch'));
+  assert(main(file).includes('href="/journal/' + item.id.slice(4) + '/'));
+  assert(
+    html.includes(
+      'property="og:image" content="https://feedstar.github.io/covers/lab/' +
+        item.id.slice(4) +
+        '.webp"',
+    ),
+  );
+}
+const files = assets.filter((file) => file.endsWith('.html'));
 for (const file of files) {
   const html = read(file.replaceAll('\\', '/'));
   if (html.includes('http-equiv="refresh"')) {
     assert.ok(html.includes('name="robots" content="noindex"'));
     continue;
   }
+  assert.doesNotMatch(
+    html,
+    /<iframe\b|<link[^>]*rel="(?:preload|prefetch|preconnect)"[^>]*live\.mujoco|<(?:script|img)\b[^>]*src="https?:\/\//i,
+    file,
+  );
+  assert(
+    html.includes('data-world-choice="bloom"') &&
+      html.includes('data-world-choice="resonance"') &&
+      html.includes('data-world-choice="eclipse"'),
+    file,
+  );
+  for (const m of html.matchAll(/<video\b[^>]+>/g)) {
+    assert.match(m[0], /preload="none"/, file);
+    assert.match(m[0], /data-poster="\/document-assets\//, file);
+  }
+  for (const m of html.matchAll(/(?:srcset|data-pending)="([^"]+)"/g)) {
+    for (const choice of m[1].split(',')) {
+      const src = choice.trim().split(/\s+/)[0];
+      if (src.startsWith('/'))
+        assert(
+          fs.existsSync(new URL(src.slice(1), root)),
+          file + ' missing ' + src,
+        );
+    }
+  }
+  const social = new URL(
+    html.match(/property="og:image" content="([^"]+)"/)[1],
+  );
+  assert(
+    fs.existsSync(new URL(social.pathname.slice(1), root)),
+    file + ' social image',
+  );
   assert.equal((html.match(/<h1\b/g) || []).length, 1, file);
   for (const property of ['og:image', 'og:url', 'og:site_name', 'og:locale'])
     assert.ok(html.includes(`property="${property}"`), `${file}: ${property}`);
@@ -146,7 +301,9 @@ for (const file of files) {
   ];
   assert.equal(data.length, 1, file);
   assert.ok(JSON.parse(data[0][1])['@graph'].length >= 3);
-  for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^\"]*"/g)) {
+  for (const match of html.matchAll(
+    /(?:href|src|data-poster|data-photo)="(\/[^"#?]*)[^\"]*"/g,
+  )) {
     const resource = match[1];
     if (resource.startsWith('//')) continue;
     const disk = new URL(
@@ -157,7 +314,12 @@ for (const file of files) {
   }
 }
 assert.ok(read('about/index.html').includes('"@type":"ProfilePage"'));
-assert.ok(read('index.html').includes('hero-identity'));
+assert.ok(read('index.html').includes('id="gallery"'));
+assert.doesNotMatch(
+  main('index.html'),
+  /data-world-choice|data-signal|go-grasp|work-pick/,
+);
+assert.doesNotMatch(main('about/index.html'), /关于这个网站/);
 assert.ok(read('search/index.html').includes('noindex, follow'));
 const manifest = JSON.parse(read('site.webmanifest'));
 for (const icon of [
@@ -172,5 +334,5 @@ for (const icon of [
   );
 }
 console.log(
-  `PASS: ${files.length} HTML pages; author-supplied dates only; ${index.length} searchable entries; ${articles.length} RSS items; ${articles.length + 6} sitemap routes; metadata, local links and icon sizes.`,
+  `PASS: ${files.length} HTML pages; author-supplied dates only; ${index.length} searchable entries; ${articles.length} RSS items; ${articles.length + experiments.length + 6} sitemap routes; ${models.length} official Live links; metadata, local links and icon sizes.`,
 );

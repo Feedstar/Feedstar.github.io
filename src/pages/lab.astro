@@ -1,51 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import SectionIntro from '../components/SectionIntro.astro';
-import LabWorkspace from '../components/LabWorkspace';
+import Archive from '../components/Archive.astro';
 import { experimentCatalog } from '../lib/experiment-catalog';
-import '../styles/lab.css';
-import '../styles/arm-lab.css';
-import '../styles/lab-course.css';
+const ids = experimentCatalog.map((item) => item.id);
 ---
 
 <Layout
   title="实验室 · Feedstar"
-  description="在浏览器里运行 MuJoCo 仿真，调整模型参数，对照运动轨迹与传感器读数。每项实验都有配套手记与可下载的模型。"
+  description={`用 MuJoCo Live 运行 ${ids.length} 个实验，比较两组物理条件，下载独立模型，阅读配套手记。`}
   page="lab"
 >
-  <SectionIntro
-    compact
-    number="01"
-    label="LABORATORY"
-    first="Motion"
-    second="lab."
-    title="仿真实验室"
-    description="调一次阻尼，看摆幅怎样衰减。再把同样的问题带到机械臂上，看看关节、接触力和传感器之间的关系。"
-    detail={`${experimentCatalog.length} EXPERIMENTS`}
-    href="#catalog"
-    action="选择实验"
-    id="lab-title"
-  />
-  <div class="wrap lab-stage">
-    <LabWorkspace client:visible />
-    <noscript>
-      <style is:inline>
-        .lab-stage .lab-course {
-          display: none;
-        }
-      </style>
-      <p>
-        交互实验需要启用 JavaScript。你可以阅读下列手记，也可以下载
-        <a href="/examples/pendulum.xml">单摆模型</a>与
-        <a href="/examples/run.py">Python 运行程序</a>。
-      </p>
-      <ol>
-        {experimentCatalog.map((entry) => (
-          <li>
-            <a href={`/journal/${entry.id}/`}>{entry.title}</a>
-          </li>
-        ))}
-      </ol>
-    </noscript>
-  </div>
+  <Fragment slot="head">
+    <script is:inline define:vars={{ ids }}>
+      const old = new URLSearchParams(location.search).get('example');
+      if (ids.includes(old) || location.hash === '#experiment') {
+        const id = ids.includes(old) ? old : ids[0];
+        location.replace(
+          '/lab/' +
+            id +
+            '/' +
+            (location.hash === '#experiment' ? '#experiment' : ''),
+        );
+      }
+    </script>
+  </Fragment>
+  <Archive kind="lab" />
 </Layout>

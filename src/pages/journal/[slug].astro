@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Measurement from '../../components/Measurement.astro';
+import Grasp from '../../components/Grasp.astro';
 import ReadingToc from '../../components/ReadingToc.astro';
 import ArticleMasthead from '../../components/ArticleMasthead.astro';
 import { getCollection, render } from 'astro:content';
@@ -18,9 +20,9 @@ const { Content, headings } = await render(post);
   article={{
     title: post.data.title,
     category: post.data.category,
-    image: '/journal-covers/' + post.id + '.webp',
-    width: 1280,
-    height: 1280,
+    image: '/covers/journal/' + post.id + '.webp',
+    width: 1536,
+    height: 1024,
   }}
 >
   <ArticleMasthead
@@ -31,24 +33,18 @@ const { Content, headings } = await render(post);
     number={post.data.number.slice(-2)}
     category={post.data.category}
   />
+  {post.id === 'arm-contact' && (
+    <div class="wrap">
+      <Grasp />
+    </div>
+  )}
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <div class="reading-layout">
     <ReadingToc headings={headings} />
     <article class="article-shell">
-      <header class="article-header" id="article-start">
-        <a class="eyebrow" href="/journal/">
-          ← MUJOCO NOTES / 实验手记
-        </a>
-        <p class="eyebrow">
-          {post.data.number.slice(-2)} / {post.data.category} / FEEDSTAR
-        </p>
-        <a
-          class="text-link"
-          href={`/lab/?example=${post.data.example}#experiment`}
-        >
-          打开对应实验 <span>↗</span>
-        </a>
-      </header>
+      <div id="article-start">
+        <Measurement id={post.id} />
+      </div>
       <div class="prose">
         <Content />
       </div>
@@ -56,11 +52,8 @@ const { Content, headings } = await render(post);
         <a class="text-link" href="/journal/">
           返回手记 <span>←</span>
         </a>
-        <a
-          class="text-link"
-          href={`/lab/?example=${post.data.example}#experiment`}
-        >
-          让它发生一次 <span>↗</span>
+        <a class="text-link" href={`/lab/${post.data.example}/`}>
+          打开 MuJoCo Live 实验 <span>↗</span>
         </a>
       </div>
     </article>

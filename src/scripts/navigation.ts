@@ -47,7 +47,6 @@ export function initNavigation() {
       (event.ctrlKey || event.metaKey) &&
       event.key.toLowerCase() === 'k' &&
       !event.altKey &&
-      document.documentElement.dataset.boot === 'done' &&
       !document.querySelector('dialog[open]:not(.quick-search)')
     ) {
       event.preventDefault();
@@ -89,7 +88,22 @@ export function initNavigation() {
       const tag = document.createElement('small');
       tag.textContent = labels[match.kind];
       link.href = match.url;
+      if (match.cover && /^\/(covers|art)\//.test(match.cover)) {
+        const thumb = new Image(43, 32);
+        thumb.src = match.cover.replace(
+          '.webp',
+          match.kind === 'art'
+            ? document.documentElement.dataset.theme === 'paper'
+              ? '-paper-96.webp'
+              : '-96.webp'
+            : '-216.webp',
+        );
+        thumb.alt = '';
+        thumb.onerror = () => thumb.remove();
+        link.append(thumb);
+      }
       link.append(tag, match.title);
+      link.addEventListener('click', () => dialog.close());
       list.append(link);
     }
     list.scrollTop = 0;
@@ -117,7 +131,7 @@ export function initNavigation() {
             typeof item.title === 'string' &&
             Array.isArray(item.tags) &&
             typeof item.url === 'string' &&
-            /^\/(docs|journal|lab)\//.test(item.url),
+            /^\/(?:(?:docs|journal|lab)\/|#art-)/.test(item.url),
         )
       )
         throw Error('Invalid index');

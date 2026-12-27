@@ -70,7 +70,7 @@
   height: auto;
   margin-inline: auto;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: calc(var(--panel-radius) * 0.5);
 }
 .document-image-link:focus-visible {
   outline: 2px solid var(--accent);
@@ -86,7 +86,7 @@
   max-height: 75dvh;
   background: var(--scene-bg);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: calc(var(--panel-radius) * 0.5);
 }
 .document-video figcaption {
   display: flex;
@@ -111,4 +111,9 @@
     max-width: 100%;
     text-align: left;
   }
+}
+
+.document-video .media-error {
+  font-size: 14px;
+  color: var(--accent);
 }

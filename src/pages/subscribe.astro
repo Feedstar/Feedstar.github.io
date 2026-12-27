@@ -1,4 +1,5 @@
 ---
+import Signal from '../components/Signal.astro';
 import Layout from '../layouts/Layout.astro';
 import '../styles/discovery.css';
 const feedURL = new URL('/rss.xml', Astro.site).href;
@@ -10,6 +11,7 @@ const feedURL = new URL('/rss.xml', Astro.site).href;
   description="通过 RSS 订阅 Feedstar 的实验手记和工作文档，在自己的阅读器里继续探索。"
 >
   <section class="discovery-page wrap" aria-labelledby="subscribe-title">
+    <Signal kind="subscribe" />
     <p class="eyebrow">FEEDSTAR / SUBSCRIBE</p>
     <h1 id="subscribe-title">
       订阅<em>更新</em>

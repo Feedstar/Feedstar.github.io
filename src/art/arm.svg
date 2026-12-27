@@ -1,0 +1,160 @@
+<svg id="robot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 660" role="img" aria-labelledby="r-title r-desc" fill="none" stroke-linejoin="round" stroke-linecap="round">
+ <title id="r-title">四轴机械臂夹持方块</title><desc id="r-desc">根据 MuJoCo 采样的关节角与方块中心绘制。红色方块是观测对象，虚线表示它的运动轨迹。外壳是结构示意。</desc>
+ <defs>
+ <linearGradient id="plate" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#f8f8f4"/><stop offset=".92" stop-color="#dedfd9"/><stop offset="1" stop-color="#c1c5c2"/></linearGradient>
+ <linearGradient id="body"><stop stop-color="#969c99"/><stop offset=".05" stop-color="#d4d7d4"/><stop offset=".23" stop-color="#fffffc"/><stop offset=".48" stop-color="#f6f7f2"/><stop offset=".66" stop-color="#c9cdc8"/><stop offset=".84" stop-color="#a1a6a4"/><stop offset="1" stop-color="#d1d4ce"/></linearGradient>
+ <linearGradient id="dark"><stop stop-color="#181b1b"/><stop offset=".23" stop-color="#474c4b"/><stop offset=".52" stop-color="#2c302f"/><stop offset=".79" stop-color="#171a19"/><stop offset="1" stop-color="#343838"/></linearGradient>
+ <linearGradient id="gear" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#fbfbf9"/><stop offset=".4" stop-color="#e9eae5"/><stop offset="1" stop-color="#b2b7b5"/></linearGradient>
+ <linearGradient id="boltG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#7e8383"/></linearGradient>
+ <pattern id="etch" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 3L3 0M2 4L4 2" stroke="#151719" stroke-width=".72" opacity=".6"/></pattern>
+ <pattern id="dot" width="15.6" height="15.6" patternUnits="userSpaceOnUse"><circle cx=".9" cy=".9" r=".8" fill="#858780" opacity=".45"/></pattern>
+ <radialGradient id="mist"><stop offset="0" stop-color="white"/><stop offset=".72" stop-color="white"/><stop offset="1"/></radialGradient>
+ <mask id="soft"><ellipse cx="390" cy="515" rx="389" ry="175" fill="url(#mist)"/></mask>
+ <radialGradient id="smoke"><stop stop-color="#1f211c" stop-opacity=".36"/><stop offset="1" stop-color="#4b493d" stop-opacity="0"/></radialGradient>
+ <g id="bolt" stroke="#191d1e" stroke-width="1.15">
+  <circle r="5.1" fill="#252928"/><circle cx="-.5" cy="-.45" r="4.7" fill="url(#boltG)"/><path d="M-2.7 0l1.3-2.25h2.8L2.7 0 1.4 2.25h-2.8Z" fill="#272b2b" stroke="none"/>
+ </g>
+ <g id="joint" stroke="#202322" stroke-width="1.8">
+   <ellipse cx="34" cy="-24" rx="51" ry="52" fill="#222625"/>
+   <path d="M-29-43L7-68A51 52 0 0 1 66 17L31 42Z" fill="url(#gear)"/>
+   <path d="M-26-44L-9-56A51 52 0 0 1 49 29L30 43Z" fill="url(#etch)"/>
+   <path d="M-28-44L-18-51A51 52 0 0 1 42 34L28 44Z" fill="#373b3b"/>
+   <g transform="matrix(.91 -.06 -.06 .96 0 0)">
+    <circle r="54" fill="#252929"/><circle r="50.8" stroke="#777b78" stroke-width="1"/>
+    <circle r="48" fill="url(#plate)"/><circle r="45" stroke="#939794" stroke-width=".85"/>
+    <circle r="34" fill="#606666"/><circle r="32.2" fill="#272b2a"/>
+    <circle r="29" fill="#191c1c" stroke="#616562" stroke-dasharray=".8 3.1" stroke-width="4"/>
+    <circle r="24" fill="url(#dark)"/><circle r="20" fill="url(#plate)" stroke="#606461"/>
+    <circle r="15" fill="url(#gear)" stroke-width="1.2"/>
+    <circle r="9" fill="#272a29" stroke-width="1"/>
+    <path d="M-4 0h8M0-4v8" stroke="#f1f1e8" stroke-width="1.5"/>
+    <path d="M-18-36a40 40 0 0 1 36 0" stroke="#ff4e1b" stroke-width="7" stroke-linecap="butt"/>
+    <use href="#bolt" transform="rotate(0) translate(40 0) scale(0.8)"/><use href="#bolt" transform="rotate(60) translate(40 0) scale(0.8)"/><use href="#bolt" transform="rotate(120) translate(40 0) scale(0.8)"/><use href="#bolt" transform="rotate(180) translate(40 0) scale(0.8)"/><use href="#bolt" transform="rotate(240) translate(40 0) scale(0.8)"/><use href="#bolt" transform="rotate(300) translate(40 0) scale(0.8)"/>
+   </g>
+ </g>
+ <g id="base" stroke="#202422" stroke-width="1.75">
+  <ellipse rx="110" ry="35" cy="1" fill="#1f2221"/>
+  <path d="M-110 0v-26H110V0a110 35 0 0 1-220 0Z" fill="url(#dark)"/>
+  <path d="M-110-6a110 35 0 0 0 220 0M-110-9a110 35 0 0 0 220 0" stroke="#747976" stroke-width="1"/>
+  <ellipse rx="110" ry="35" cy="-26" fill="url(#plate)"/>
+  <ellipse rx="105" ry="32" cy="-26" stroke-width="1"/>
+  <g transform="translate(0 -26) scale(1 .32)"><use href="#bolt" transform="rotate(0) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(30) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(60) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(90) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(120) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(150) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(180) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(210) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(240) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(270) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(300) translate(94 0) scale(1.32)"/><use href="#bolt" transform="rotate(330) translate(94 0) scale(1.32)"/></g>
+  <path d="M-74-27v-15H74v15a74 24 0 0 1-148 0Z" fill="url(#body)"/>
+  <ellipse rx="74" ry="24" cy="-42" fill="#dfe1da"/>
+  <path d="M-67-42v-20H67v20a67 21 0 0 1-134 0Z" fill="url(#dark)"/>
+  <path d="M-65-49a65 21 0 0 0 130 0" stroke="#848986" stroke-width="5" stroke-dasharray=".5 3.3" stroke-linecap="butt"/>
+  <path d="M-66-59v-15H66v15a66 21 0 0 1-132 0Z" fill="#ff531e"/>
+  <path d="M-65-68L-63-151L-46-175L20-189L60-170L64-68a65 22 0 0 1-129 0Z" fill="url(#body)"/>
+  <path d="M-60-81a61 18 0 0 0 121 0M41-160l2 104M-51-149l-1 94" stroke-width="1"/>
+  <path d="M36-140l2 82 23-11-2-96Z" fill="url(#etch)" stroke="none"/>
+  <path d="M-40-111l46 6v25l-46-6z" fill="#303333" stroke="none"/>
+  <path d="M-35-104l12 1.5m-12 3l34 4m-34 1l25 3" stroke="#eee" stroke-width="1.6"/>
+  <path d="M12-98l14-2m-14 7l14-2m-14 7l14-2" stroke-width="3"/>
+ </g>
+ <g id="desk" stroke="#1d2121" stroke-width="1.65">
+  <path d="M-118 16L46 39L118-8V5L46 53L-118 29Z" fill="#232727"/>
+  <path d="M-128-7L53 20L128-33V-9L53 45L-128 18Z" fill="url(#plate)"/>
+  <path d="M53 45V20L128-33V-9Z" fill="#929997"/>
+  <path d="M-128-7L-53-59L128-33L53 20Z" fill="#ebede8"/>
+  <path d="M-113-9L-51-54L114-31L51 14Z" fill="url(#etch)" stroke-width=".9"/>
+  <path d="M-75-16L-30-46L75-30L30 0Z" fill="#e8e9e3" stroke-width="1"/>
+  <path d="M-60-31l120 17M-23-7l46-32" stroke-width=".8" stroke-dasharray="8 3 2 3"/>
+  <path d="M-128 9L53 36L128-19" stroke-width=".85"/>
+  <path d="M-114 3l28 4" stroke="#202322" stroke-width="6"/>
+  <path d="M-61 11l77 11" stroke-width="5" stroke-dasharray=".6 5" stroke-linecap="butt"/>
+  <g transform="translate(-93 -11) scale(1 .4)"><use href="#bolt"/></g>
+  <g transform="translate(49 8) scale(1 .4)"><use href="#bolt"/></g>
+  <g transform="translate(93 -30) scale(1 .4)"><use href="#bolt"/></g>
+ </g>
+ <g id="cube" stroke="#b82f06" stroke-width="1.4">
+  <path d="M-33-20L12-14L12 32L-33 26Z" fill="#ff501d"/>
+  <path d="M12-14L33-29V17L12 32Z" fill="#d43709"/>
+  <path d="M-33-20L-12-35L33-29L12-14Z" fill="#ff8550"/>
+  <path d="M-31-19L11-13V30" stroke="#ffac86" stroke-width="1.3"/>
+  <path d="M-23 4l21 3M-12-5v21" stroke="#fff" stroke-width="1.5"/>
+ </g>
+ </defs>
+ <g aria-hidden="true">
+ <rect x="18" y="19" width="746" height="610" fill="url(#dot)" opacity=".6"/>
+ <g stroke="#9a9c94" stroke-width=".75" opacity=".68" mask="url(#soft)"><path d="M-100 217l1110 161 M-180 338l-558 380"/><path d="M-100 239l1110 161 M-103 338l-558 380"/><path d="M-100 261l1110 161 M-26 338l-558 380"/><path d="M-100 283l1110 161 M51 338l-558 380"/><path d="M-100 305l1110 161 M128 338l-558 380"/><path d="M-100 327l1110 161 M205 338l-558 380"/><path d="M-100 349l1110 161 M282 338l-558 380"/><path d="M-100 371l1110 161 M359 338l-558 380"/><path d="M-100 393l1110 161 M436 338l-558 380"/><path d="M-100 415l1110 161 M513 338l-558 380"/><path d="M-100 437l1110 161 M590 338l-558 380"/><path d="M-100 459l1110 161 M667 338l-558 380"/><path d="M-100 481l1110 161 M744 338l-558 380"/><path d="M-100 503l1110 161 M821 338l-558 380"/><path d="M-100 525l1110 161 M898 338l-558 380"/><path d="M-100 547l1110 161 M975 338l-558 380"/><path d="M-100 569l1110 161 M1052 338l-558 380"/><path d="M-100 591l1110 161 M1129 338l-558 380"/><path d="M-100 613l1110 161 M1206 338l-558 380"/><path d="M-100 635l1110 161 M1283 338l-558 380"/><path d="M-100 657l1110 161 M1360 338l-558 380"/><path d="M-100 679l1110 161 M1437 338l-558 380"/><path d="M-100 701l1110 161 M1514 338l-558 380"/><path d="M-100 723l1110 161 M1591 338l-558 380"/><path d="M-100 745l1110 161 M1668 338l-558 380"/><path d="M-100 767l1110 161 M1745 338l-558 380"/><path d="M-100 789l1110 161 M1822 338l-558 380"/></g>
+ <g stroke="#727971" stroke-width="1.2">
+ <path d="M18 35h15m-7.5-7.5v15M742 35h15m-7.5-7.5v15M18 626h15m-7.5-7.5v15M742 626h15m-7.5-7.5v15"/>
+ </g>
+ <g transform="translate(166 389)" stroke="#939790" stroke-width=".95">
+
+ <path d="M-142-216A259 259 0 0 1 252-60" stroke-dasharray="5 5"/>
+ <g transform="rotate(47)"><path d="M0 0v13" transform="rotate(-80) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-77.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-75) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-72.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-70) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-67.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-65) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-62.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-60) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-57.5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-55) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-52.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-50) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-47.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-45) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-42.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-40) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-37.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-35) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-32.5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-30) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-27.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-25) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-22.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-20) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-17.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-15) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-12.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-10) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-7.5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(-5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(-2.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(0) translate(0 -260)"/><path d="M0 0v6" transform="rotate(2.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(7.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(10) translate(0 -260)"/><path d="M0 0v6" transform="rotate(12.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(15) translate(0 -260)"/><path d="M0 0v6" transform="rotate(17.5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(20) translate(0 -260)"/><path d="M0 0v6" transform="rotate(22.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(25) translate(0 -260)"/><path d="M0 0v6" transform="rotate(27.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(30) translate(0 -260)"/><path d="M0 0v13" transform="rotate(32.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(35) translate(0 -260)"/><path d="M0 0v6" transform="rotate(37.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(40) translate(0 -260)"/><path d="M0 0v6" transform="rotate(42.5) translate(0 -260)"/><path d="M0 0v13" transform="rotate(45) translate(0 -260)"/><path d="M0 0v6" transform="rotate(47.5) translate(0 -260)"/><path d="M0 0v6" transform="rotate(50) translate(0 -260)"/></g>
+ <path d="M-145 0H553M0-352V213" stroke-dasharray="12 4 2 4"/>
+ </g>
+ <ellipse cx="202" cy="561" rx="177" ry="55" fill="url(#smoke)"/>
+ <ellipse cx="553" cy="593" rx="176" ry="50" fill="url(#smoke)"/>
+ <path d="M166 551L542 608M166 551L368 413" stroke="#7e837a" stroke-width=".85" stroke-dasharray="8 4 2 4"/>
+ <use href="#desk" x="542" y="571"/>
+ <use href="#base" x="166" y="551"/>
+ <path id="trail" d="M541.4 529.4L543.9 515.7L552.5 485.8L559.4 449.6L562.4 411.9L561.6 375.8L558.0 343.2L552.6 314.8L546.4 290.8L540.0 270.9L534.0 254.9L528.7 242.0L524.0 231.9L520.2 224.1L517.0 218.2L514.6 213.7L512.6 210.4L511.1 207.9L510.0 206.2L509.1 205.0L508.5 204.2L508.0 203.6L507.7 203.2L507.4 203.1L507.2 202.9L507.1 202.9L507.0 202.9L507.0 202.9L506.9 202.9L506.8 202.9L506.8 203.0L506.8 203.0L506.8 203.0L506.8 203.0L506.8 203.0L506.7 203.0L506.7 203.1" stroke="#e44216" stroke-width="2.2" stroke-dasharray="3 6"/>
+ <g stroke="#1b1d1d" stroke-width="14" fill="none">
+ <g id="tube"><path id="hose" d="M149.00 403.11 C6.00 345.11 175.88 108.04 277.88 126.04 M291.88 143.04 C312.88 47.04 504.11 -11.23 521.11 98.77"/></g>
+
+ <use href="#hose" stroke="#4b4e4e" stroke-width="12" stroke-dasharray="1.5 3.5" stroke-linecap="butt"/>
+ <use href="#hose" stroke="white" stroke-opacity=".29" stroke-width="1.5" transform="translate(-2 -3)"/>
+ </g>
+ <g id="beam1" transform="translate(155.00 396.11)rotate(-61.529)scale(0.938 1)" stroke="#202422" stroke-width="1.65">
+ <path d="M5 15L-1 -43L24 -57H271L282 -39V10Z" fill="#222626"/>
+ <path d="M-5 28V-35L26 -52H230L273 -40V34Z" fill="url(#body)"/>
+ <path d="M-4 -34L18 -49H233L259 -35Z" fill="url(#etch)"/>
+ <path d="M18 -40l32 3L218 -35L263 -40L266 35L218 37L45 38L17 42Z" fill="url(#plate)"/>
+ <path d="M38 30L224 29M51 -33L220 -30" stroke="#989e99" stroke-width=".95"/>
+ <path d="M58 -36v72m6 -72v72M213 -35v72" stroke-width=".95"/>
+ <path d="M72 -36v72" stroke="#fa4c16" stroke-linecap="butt" stroke-width="8"/>
+ <rect x="91" y="-19" width="103" height="39" rx="14" fill="url(#gear)"/>
+ <rect x="96" y="-14" width="93" height="29" rx="10" fill="url(#dark)" stroke-width="1"/>
+ <path d="M108-3h70M108 4h70" stroke="#6e7470" stroke-width="2"/>
+ <path d="M126-14v27m10-27v27m32-27v27m10-27v27" stroke="#b8bcb9" stroke-width="4"/>
+ <path d="M99 27h81" stroke="#51534e" stroke-width="4" stroke-dasharray=".4 5"/>
+ <use href="#bolt" transform="translate(48 11) scale(.71)"/><use href="#bolt" transform="translate(225 10) scale(.7)"/>
+ </g><g id="beam2" transform="translate(279.88 169.04)rotate(-15.397)scale(0.922 1)" stroke="#202422" stroke-width="1.65">
+ <path d="M5 15L-1 -43L24 -57H245L256 -39V10Z" fill="#222626"/>
+ <path d="M-5 21V-28L26 -45H204L247 -33V27Z" fill="url(#body)"/>
+ <path d="M-4 -27L18 -42H207L233 -28Z" fill="url(#etch)"/>
+ <path d="M18 -33l32 3L192 -28L237 -33L240 28L192 30L45 31L17 35Z" fill="url(#plate)"/>
+ <path d="M38 23L198 22M51 -26L194 -23" stroke="#989e99" stroke-width=".95"/>
+ <path d="M58 -29v58m6 -58v58M187 -28v58" stroke-width=".95"/>
+ <path d="M72 -29v58" stroke="#fa4c16" stroke-linecap="butt" stroke-width="8"/>
+ <text x="90" y="6" font-family="Arial,sans-serif" font-weight="bold" font-size="19" letter-spacing="-.95" stroke="none" fill="#242724">Feedstar</text>
+ <path d="M166-6h9m-9 4h7m-7 4h4" stroke="#f74816" stroke-width="2.8"/>
+ <use href="#bolt" transform="translate(48 11) scale(.71)"/><use href="#bolt" transform="translate(199 10) scale(.7)"/>
+ </g>
+ <use id="j1" href="#joint" transform="translate(147 403) scale(1.08)"/>
+ <use id="j2" transform="translate(269.88 178.04)scale(.88)" href="#joint"/>
+
+ <g id="claw" transform="translate(501.11 108.77)rotate(0.26)" stroke="#1e2120" stroke-width="1.65">
+  <path d="M-27 1v59l47 5 14-11V6" fill="url(#body)"/>
+  <path d="M-11 30v22m5-22v22m5-22v22m5-22v22" stroke-width="2.4"/>
+  <path d="M-61 69v-27L13 2L64 13V47L-9 82Z" fill="url(#plate)"/>
+  <path d="M-61 43L-9 51L64 13L13 4Z" fill="#e3e6df"/>
+  <path d="M-9 51v31L64 47V13Z" fill="url(#gear)"/>
+  <path d="M-61 63L-9 73L64 37" stroke-width="1"/>
+  <path d="M-2 60l60-31" stroke-width="6"/>
+  <use href="#bolt" transform="translate(-50 55) scale(.76)"/><use href="#bolt" transform="translate(-19 60) scale(.76)"/>
+  <path d="M-42 58l12 2" stroke="#ff4d17" stroke-width="4"/>
+  <use href="#joint" transform="translate(-10 6) scale(.64)"/>
+ </g>
+ <g id="farPad" transform="translate(520.27 170.64)rotate(0.26)" stroke="#191c1c" stroke-width="1.8">
+  <path d="M-14-29l24 4 6-5v49l-14 12-16-3Z" fill="#2b302f"/>
+ </g>
+ <use id="sample" transform="translate(506.58 203.90)" href="#cube"/>
+ <g id="pad" transform="translate(481.24 189.19)rotate(0.26)" stroke="#191c1c" stroke-width="1.8">
+  <path d="M-12-28l23 3v53l-23-3Z" fill="url(#dark)"/>
+  <path d="M11-25l12-8v52l-12 9Z" fill="#151817"/>
+  <path d="M-12-28l9-8 26 3-12 8Z" fill="#666c6a"/>
+  <path d="M-8-3l15 2m-15 4l15 2m-15 4l15 2m-15 4l15 2" stroke="#858886" stroke-width="1"/>
+  <use href="#bolt" transform="translate(-2 -16) scale(.64)"/>
+ </g>
+ <g id="measure" font-family="Consolas,monospace" font-size="17" fill="#343833">
+ <path d="M692 135V548m-8 0h16" stroke="#656960" stroke-width="1"/>
+ <path stroke="#93958b" d="M692 548h10"/><path stroke="#93958b" d="M692 531h4"/><path stroke="#93958b" d="M692 514h4"/><path stroke="#93958b" d="M692 497h4"/><path stroke="#93958b" d="M692 480h10"/><path stroke="#93958b" d="M692 463h4"/><path stroke="#93958b" d="M692 446h4"/><path stroke="#93958b" d="M692 429h4"/><path stroke="#93958b" d="M692 412h10"/><path stroke="#93958b" d="M692 395h4"/><path stroke="#93958b" d="M692 378h4"/><path stroke="#93958b" d="M692 361h4"/><path stroke="#93958b" d="M692 344h10"/><path stroke="#93958b" d="M692 327h4"/><path stroke="#93958b" d="M692 310h4"/><path stroke="#93958b" d="M692 293h4"/><path stroke="#93958b" d="M692 276h10"/><path stroke="#93958b" d="M692 259h4"/><path stroke="#93958b" d="M692 242h4"/><path stroke="#93958b" d="M692 225h4"/><path stroke="#93958b" d="M692 208h10"/><path stroke="#93958b" d="M692 191h4"/><path stroke="#93958b" d="M692 174h4"/><path stroke="#93958b" d="M692 157h4"/>
+ <path id="heightLine" d="M540.58 203.90H683" stroke="#d84114" stroke-width="1.3" stroke-dasharray="4 4"/>
+ <g id="pointer" transform="translate(0 203.90)"><path d="M684 0l11-6v12Z" fill="#ef4816"/><text x="710" y="6" fill="#b8330d" font-size="19" font-weight="bold" id="zval">590</text></g>
+ <text x="685" y="115">Z / mm</text>
+ </g>
+ </g></svg>

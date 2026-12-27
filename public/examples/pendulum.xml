@@ -1,7 +1,20 @@
 <mujoco model="Feedstar - damped pendulum">
   <option timestep="0.002" integrator="RK4" gravity="0 0 -9.81"/>
+  <statistic center="0 0 .87" extent="1.95"/>
+  <visual>
+    <global azimuth="113" elevation="-17"/>
+    <headlight ambient=".52 .54 .61" diffuse=".66 .69 .72" specular=".29 .28 .26"/>
+    <rgba haze=".15 .17 .21 1"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".12 .16 .24" rgb2=".035 .046 .065" width="128" height="128"/>
+    <texture type="2d" name="studio_ticks" builtin="checker" mark="edge" rgb1=".19 .22 .27" rgb2=".18 .21 .26" markrgb=".28 .31 .35" width="128" height="128"/>
+    <material name="studio_floor" texture="studio_ticks" texuniform="true" texrepeat="4 4" reflectance=".06"/>
+  </asset>
   <worldbody>
-    <geom name="floor" type="plane" size="3 3 .1" rgba=".25 .31 .25 1"/>
+    <light pos="1 -2 3" dir="-0.3 0.65 -1" diffuse=".68 .63 .51"/>
+    <light pos="-.7 1.2 1.9" dir=".4 -.6 -1" diffuse=".3 .46 .61" castshadow="false"/>
+    <geom name="floor" type="plane" size="3 3 .1" material="studio_floor"/>
     <geom name="stand" type="cylinder" pos="0 0 1.7" size=".035 .12" quat=".7071 .7071 0 0" rgba=".7 .72 .63 1" contype="0" conaffinity="0"/>
     <geom name="stand_base" type="cylinder" pos="0 .18 .035" size=".18 .035" rgba=".3 .38 .29 1" contype="0" conaffinity="0"/>
     <geom name="stand_post" type="capsule" fromto="0 .18 .07 0 .18 1.7" size=".018" rgba=".5 .56 .46 1" contype="0" conaffinity="0"/>
@@ -9,7 +22,7 @@
     <body name="pendulum" pos="0 0 1.7">
       <joint name="hinge" type="hinge" axis="0 1 0" damping="0.12"/>
       <geom name="rod" type="capsule" fromto="0 0 0 0 0 -1" size=".018" mass=".1" rgba=".68 .72 .61 1"/>
-      <geom name="bob" type="sphere" pos="0 0 -1" size=".095" mass="1" rgba=".72 .78 .61 1"/>
+      <geom name="bob" type="sphere" pos="0 0 -1" size=".095" mass="1" rgba=".92 .64 .27 1"/>
     </body>
   </worldbody>
   <keyframe><key name="initial" qpos="0.85"/></keyframe>

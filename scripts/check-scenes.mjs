@@ -1,0 +1,318 @@
+// Optional browser checks for WebGL 2 in a real Chromium-based browser.
+// All pixel sampling is test-only. The delivered application never reads these buffers.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
+import traces from '../src/data/curves.json' with { type: 'json' };
+
+export async function checkScenes({
+  page,
+  visit,
+  click,
+  visible,
+  setTheme,
+  worldNames,
+  lessons,
+}) {
+  page.setDefaultTimeout(25000);
+  await page.addInitScript(() => {
+    localStorage.setItem('feedstar-quality', 'full');
+    const info = (window.frameReport = {
+      count: 0,
+      hashes: [],
+      invalid: [],
+      maxPressure: 0,
+      bursts: 0,
+    });
+    const tmp = document.createElement('canvas');
+    tmp.width = tmp.height = 32;
+    const ctx = tmp.getContext('2d', { willReadFrequently: true });
+    const transfer =
+      ImageBitmapRenderingContext.prototype.transferFromImageBitmap;
+    ImageBitmapRenderingContext.prototype.transferFromImageBitmap = function (
+      bitmap,
+    ) {
+      const hero = this.canvas.matches('.art-canvas');
+      if (bitmap && (hero || this.canvas.closest('.vignette'))) {
+        ctx.globalCompositeOperation = 'copy';
+        ctx.drawImage(bitmap, 0, 0, 32, 32);
+        const pixels = ctx.getImageData(0, 0, 32, 32).data;
+        let opaque = 0,
+          bright = 0,
+          hash = 0;
+        for (let n = 0; n < pixels.length; n += 4) {
+          if (pixels[n + 3] > 200) opaque++;
+          if (
+            pixels[n] + pixels[n + 1] + pixels[n + 2] > 90 &&
+            pixels[n + 3] > 84
+          )
+            bright++;
+          hash = Math.imul(
+            hash ^
+              pixels[n] ^
+              (pixels[n + 1] << 8) ^
+              (pixels[n + 2] << 16) ^
+              (pixels[n + 3] << 24),
+            16777619,
+          );
+        }
+        const corners = [0, 31, 992, 1023].map((i) => pixels[i * 4 + 3]);
+        if (
+          opaque < 20 ||
+          opaque > 960 ||
+          bright < 9 ||
+          (hero && corners.some((a) => a > 8))
+        )
+          info.invalid.push({ index: info.count, opaque, bright, corners });
+        info.hashes.push(hash);
+        info.count++;
+      }
+      return transfer.call(this, bitmap);
+    };
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (data, ...rest) {
+      if (data?.frame?.length === 10) {
+        info.maxPressure = Math.max(info.maxPressure, data.frame[6]);
+        if (data.frame[7] < 0.24) info.bursts++;
+      }
+      return send.call(this, data, ...rest);
+    };
+  });
+  const count = () => page.evaluate(() => window.frameReport.count);
+  const next = async (n) => {
+    const at = await count();
+    await page.waitForFunction(
+      (target) => window.frameReport.count >= target,
+      at + n,
+    );
+    const { hashes, invalid } = await page.evaluate(() => window.frameReport);
+    assert.deepEqual(invalid, []);
+    if (n > 2) assert(new Set(hashes.slice(at)).size > 1, 'animation froze');
+  };
+  const switchTo = async (world, bg) => {
+    await click('.appearance-trigger');
+    await click('[data-ink=' + bg + ']');
+    await click('[data-world-choice=' + world + ']');
+    const attrs = await page
+      .locator('html')
+      .evaluate((el) => [el.dataset.world, el.dataset.theme]);
+    assert.deepEqual(attrs, [world, bg]);
+  };
+  const touch = async (selector) => {
+    const box = await page.locator(selector).boundingBox();
+    await page.mouse.move(box.x + box.width * 0.49, box.y + box.height * 0.49);
+    await page.mouse.down();
+  };
+  await visit('/');
+  await visible('.gallery.is-live');
+  for (const world of worldNames) {
+    for (const bg of ['ink', 'paper']) {
+      await switchTo(world, bg);
+      await next(4);
+      const color = await page
+        .locator('.gallery')
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.equal(parseInt(color.split('(')[1], 10) > 200, bg === 'paper');
+      await page.evaluate(() => {
+        window.frameReport.maxPressure = window.frameReport.bursts = 0;
+      });
+      await touch('.art-canvas');
+      await page.waitForFunction(() => window.frameReport.maxPressure > 0.96);
+      await page.mouse.up();
+      await page.waitForFunction(() => window.frameReport.bursts > 0);
+      await next(5);
+      await click('.enter-art');
+      await page.setViewportSize({ width: 1160, height: 760 });
+      await next(4);
+      await touch('.art-canvas');
+      await page.mouse.move(643, 314, { steps: 4 });
+      await page.mouse.up();
+      await next(4);
+      if (bg === 'paper') {
+        const pending = page.waitForEvent('download');
+        await click('.art-save');
+        const download = await pending;
+        assert.equal(
+          download.suggestedFilename(),
+          'feedstar-' + world + '.png',
+        );
+        const shot = sharp(await readFile(await download.path()));
+        const meta = await shot.metadata();
+        assert(
+          meta.width >= 336 && meta.height === meta.width && meta.hasAlpha,
+        );
+        const { channels } = await shot.stats();
+        assert.equal(channels[3].min, 0);
+        assert.equal(channels[3].max, 255);
+        assert(channels[0].max > 120);
+        await download.delete();
+      }
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await next(2);
+    }
+  }
+  await page.evaluate((names) => {
+    for (let i = 0; i < 21; i++)
+      window.dispatchEvent(
+        new CustomEvent('feedstar:choose', { detail: names[i % 3] }),
+      );
+  }, worldNames);
+  await next(7);
+  const homeFrames = await count();
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
+  await page.waitForSelector('.gallery[data-suspended]', { state: 'attached' });
+  await page.waitForTimeout(260);
+  const offscreen = await count();
+  await page.waitForTimeout(250);
+  assert.equal(await count(), offscreen);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await next(4);
+  console.log(
+    'PASS:',
+    homeFrames,
+    'valid hero frames, both backgrounds, holds, releases, immersion, resizing and transparent exports.',
+  );
+  let frames = 0;
+  for (const section of ['lab', 'journal', 'docs']) {
+    await visit('/' + section + '/');
+    for (const world of worldNames) {
+      for (const bg of ['ink', 'paper']) {
+        await switchTo(world, bg);
+        await visible('.vignette.drawing');
+        await next(4);
+        await touch('.vignette canvas');
+        await next(5);
+        await page.mouse.up();
+        await click('.stage-play');
+        assert.equal(
+          await page.locator('.vignette').getAttribute('data-paused'),
+          'true',
+        );
+        const stop = await count();
+        await page.waitForTimeout(90);
+        assert.equal(await count(), stop);
+        await click('.stage-play');
+        await next(3);
+      }
+    }
+    frames += await count();
+  }
+  await page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
+  await page.waitForSelector('.vignette[data-suspended]', {
+    state: 'attached',
+  });
+  await page.waitForTimeout(5300);
+  assert.equal(page.workers().length, 0);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await next(4);
+  console.log(
+    'PASS:',
+    frames,
+    'valid archive frames in all 18 combinations, pause, resume and disposal.',
+  );
+
+  await visit('/about/');
+  const gait = page.locator('.gait canvas');
+  await gait.scrollIntoViewIfNeeded();
+  const frame = () => gait.evaluate((c) => c.toDataURL());
+  for (const world of worldNames) {
+    await setTheme(world);
+    await gait.scrollIntoViewIfNeeded();
+    const initial = await frame();
+    await page.waitForTimeout(200);
+    assert(initial !== (await frame()), world + ' walking');
+    await click('.gait button');
+    const frozen = await frame();
+    await page.waitForTimeout(140);
+    assert(frozen === (await frame()), world + ' gait paused');
+    await click('.gait button');
+  }
+  for (const id of Object.keys(lessons)) {
+    const { curves, digits, unit } = traces[id];
+    for (const group of ['lab', 'journal']) {
+      await visit('/' + group + '/' + id + '/');
+      const slider = page.locator('.measurement input');
+      const values = await slider.evaluate((el) => {
+        const probe = (index) => {
+          el.value = String(index);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          const text = el.getAttribute('aria-valuetext');
+          return [
+            Number(el.value),
+            ...Array.from(
+              document.querySelectorAll('.measurement-legend b'),
+              (b) => b.textContent,
+            ),
+            text,
+          ];
+        };
+        return [0, Math.round(+el.max * 0.37), +el.max].map(probe);
+      });
+      for (const [i, a, b, text] of values) {
+        assert.deepEqual(
+          [a, b],
+          curves.map((line) => (line[i] / 10 ** digits).toFixed(digits)),
+          id,
+        );
+        assert(
+          text.includes('A ' + a + ' ' + unit) &&
+            text.includes('B ' + b + ' ' + unit),
+        );
+      }
+      if (group === 'journal') {
+        await slider.scrollIntoViewIfNeeded();
+        await click('.measurement button');
+        await page.waitForFunction(
+          () =>
+            document.querySelector('.measurement button.playing') &&
+            +document.querySelector('.measurement input').value > 0,
+        );
+        await slider.press('Home');
+        assert.equal(await slider.inputValue(), '0');
+        assert.equal(
+          await page.locator('.measurement button.playing').count(),
+          0,
+        );
+      }
+    }
+  }
+  console.log(
+    'PASS: walking diagram, all paired readings, scrubbing and playback controls.',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const url of ['/', '/docs/', '/journal/', '/lab/']) {
+    await visit(url);
+    await visible(
+      url === '/' ? '.gallery.waiting' : '.vignette[data-paused=true]',
+    );
+    assert.equal(page.workers().length, 0);
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Worker', { value: undefined });
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...attrs) {
+      if (type.startsWith('webgl')) return null;
+      return get.call(this, type, ...attrs);
+    };
+  });
+  for (const url of ['/', '/docs/', '/journal/', '/lab/']) {
+    await visit(url);
+    if (url === '/') await visible('.gallery.no-gpu');
+    await visible(url === '/' ? '.static-frame' : '.vignette img');
+    if (url !== '/')
+      await page.waitForSelector('.stage-play[hidden]', { state: 'attached' });
+    assert(
+      await page
+        .locator(url === '/' ? '.static-frame' : '.vignette img')
+        .first()
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
+    );
+  }
+  console.log('PASS: reduced motion and missing GPU fallbacks.');
+}

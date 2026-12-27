@@ -2,8 +2,12 @@
 <mujoco model="Feedstar teaching arm">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" integrator="implicitfast" cone="elliptic"/>
-  <statistic center="0.25 0 0.45" extent="1.1"/>
-  <visual><global azimuth="135" elevation="-20"/></visual>
+  <statistic center="0.23 0 0.58" extent="1.56"/>
+  <visual>
+    <global azimuth="125" elevation="-19"/>
+    <headlight ambient=".52 .54 .61" diffuse=".66 .69 .72" specular=".29 .28 .26"/>
+    <rgba haze=".15 .17 .21 1"/>
+  </visual>
   <default>
     <joint damping="0.3" armature="0.025"/>
     <geom friction="0.8 0.01 0.001" solref="0.008 1" solimp="0.95 0.99 0.001"/>
@@ -17,14 +21,18 @@
     </default>
   </default>
   <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".12 .16 .24" rgb2=".035 .046 .065" width="128" height="128"/>
+    <texture type="2d" name="studio_ticks" builtin="checker" mark="edge" rgb1=".19 .22 .27" rgb2=".18 .21 .26" markrgb=".28 .31 .35" width="128" height="128"/>
+    <material name="studio_floor" texture="studio_ticks" texuniform="true" texrepeat="7 7" reflectance=".06"/>
     <material name="ivory" rgba="0.82 0.84 0.82 1"/>
     <material name="graphite" rgba="0.13 0.17 0.19 1"/>
     <material name="mint" rgba="0.4 0.68 0.63 1"/>
     <material name="brass" rgba="0.8 0.6 0.3 1"/>
   </asset>
   <worldbody>
-    <light pos="1 -2 4" dir="-0.2 0.2 -1"/>
-    <geom name="floor" type="plane" size="4 4 0.05" rgba="0.12 0.15 0.17 1"/>
+    <light pos="1 -2 3" dir="-0.3 0.65 -1" diffuse=".68 .63 .51"/>
+    <light pos="-.7 1.2 1.9" dir=".4 -.6 -1" diffuse=".3 .46 .61" castshadow="false"/>
+    <geom name="floor" type="plane" size="4 4 0.05" material="studio_floor"/>
     <geom name="base_plate" type="cylinder" size="0.145 0.028" pos="0 0 0.028" material="graphite"/>
     <geom name="workbench" type="box" size="0.14 0.13 0.04" pos="0.58176 0 0.04" material="graphite"/>
     <body name="turntable" pos="0 0 0.06" gravcomp="1">

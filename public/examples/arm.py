@@ -2,14 +2,15 @@
 
 Install: python -m pip install mujoco
 Run:     python arm.py --example contact
+Headless: python arm.py --example contact --headless --duration 10
 Keys:    Space pause, R reset, 1 home, 2 side, 3 align, G open/close.
 """
 import argparse
+import json
 import math
 from pathlib import Path
 import time
 import mujoco
-import mujoco.viewer
 
 POSES = {
     'home': [0, 0.48, 0.7, math.pi - 1.18],
@@ -22,7 +23,11 @@ parser.add_argument('--kp', type=float, default=120)
 parser.add_argument('--kd', type=float, default=14)
 parser.add_argument('--friction', type=float, default=0.8)
 parser.add_argument('--no-gravity-comp', action='store_true')
+parser.add_argument('--headless', action='store_true', help='print one JSON sample without opening a window')
+parser.add_argument('--duration', type=float, default=10, help='seconds in headless mode')
 args = parser.parse_args()
+if not math.isfinite(args.duration) or args.duration <= 0:
+    parser.error('Duration must be positive and finite.')
 if not 20 <= args.kp <= 240 or not 0 <= args.kd <= 30 or not 0 <= args.friction <= 1.2:
     parser.error('Use Kp 20..240, Kd 0..30, and friction 0..1.2.')
 
@@ -63,7 +68,38 @@ def on_key(key):
         settings.update(manual=True, grip=1 - settings['grip'])
 
 
+def step():
+    if not settings['manual']:
+        t = round(data.time, 8)
+        if args.example == 'contact':
+            # Same timeline as the homepage recording. Live begins at second six.
+            settings['pose'] = 'grasp' if t < 6 else 'home'
+            settings['grip'] = int(4 <= t < 10)
+        elif args.example in ('control', 'sensors'):
+            target = 'grasp' if args.example == 'control' else 'inspect'
+            settings['pose'] = 'home' if int(t / 4) % 2 else target
+    data.ctrl[:4] = POSES[settings['pose']]
+    data.ctrl[4:6] = 0.065 * settings['grip']
+    mujoco.mj_step(model, data)
+    mujoco.mj_forward(model, data)
+
+
 reset()
+if args.headless:
+    for _ in range(round(args.duration / model.opt.timestep)):
+        step()
+    print(json.dumps({
+        'time': data.time,
+        'qpos': data.qpos.tolist(),
+        'tool_xyz': read_sensor('tool_position').tolist(),
+        'shoulder_velocity': float(read_sensor('shoulder_velocity')[0]),
+        'normal_force_N': float(read_sensor('left_pressure')[0] + read_sensor('right_pressure')[0]),
+        'cube_z_mm': float(data.body('sample').xpos[2] * 1000),
+    }))
+    raise SystemExit
+
+import mujoco.viewer
+
 next_report = 0.0
 with mujoco.viewer.launch_passive(model, data, key_callback=on_key) as viewer:
     viewer.cam.lookat[:] = [0.25, 0, 0.45]
@@ -76,24 +112,15 @@ with mujoco.viewer.launch_passive(model, data, key_callback=on_key) as viewer:
             reset()
             next_report = 0.0
         if not settings['paused']:
-            if not settings['manual']:
-                if args.example == 'contact':
-                    # Align, close, lift, release: no weld or artificial attachment.
-                    settings['pose'] = 'grasp' if 1 <= data.time < 6 else 'home'
-                    settings['grip'] = 1 if 4 <= data.time < 10 else 0
-                elif args.example in ['control', 'sensors']:
-                    settings['pose'] = 'inspect' if int(data.time / 4) % 2 else 'home'
-            data.ctrl[:4] = POSES[settings['pose']]
-            data.ctrl[4:6] = 0.065 * settings['grip']
-            mujoco.mj_step(model, data)
-            # Refresh body transforms and sensors at the resulting state.
-            mujoco.mj_forward(model, data)
+            step()
             if data.time >= next_report:
                 if args.example == 'sensors':
                     print('tool xyz:', read_sensor('tool_position'),
                           'shoulder sensor / qvel:', read_sensor('shoulder_velocity')[0], data.qvel[1])
                 elif args.example == 'contact':
-                    print('normal forces (N):', read_sensor('left_pressure')[0], read_sensor('right_pressure')[0])
+                    print('t (s):', round(data.time, 3), 'normal forces (N):',
+                          read_sensor('left_pressure')[0], read_sensor('right_pressure')[0],
+                          'cube z (mm):', data.body('sample').xpos[2] * 1000)
                 else:
                     print('qpos (rad):', data.qpos[:4], 'targets:', data.ctrl[:4])
                 next_report += 0.25

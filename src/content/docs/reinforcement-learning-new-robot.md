@@ -5,7 +5,7 @@ description: "以 Openloong 为例，记录模型资源、初始姿态、奖励�
 category: "强化学习"
 tags: ["Openloong", "Humanoid Gym", "配置记录"]
 order: 3
-cover: /document-covers/reinforcement-learning-new-robot.webp
+cover: /covers/docs/reinforcement-learning-new-robot.webp
 ---
 
 现有的软件包允许添加新的机器人模型进行强化学习训练，本文做一个完整的流程演示，以上海人形机器人公司的开源模型**Openloong**为例（基于Humanoid Gym框架）。
@@ -244,14 +244,14 @@ class rewards:
 这里我们运用到一个步态可视化工具，详细教程查看链接。配置好docker后修改代码中的文件路径，foot\_name等内容即可使用。
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/reinforcement-learning-new-robot/media-18.webp" width="1440" height="792" aria-label="调整前的步态"><source src="/document-assets/reinforcement-learning-new-robot/media-18.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/reinforcement-learning-new-robot/media-18.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/reinforcement-learning-new-robot/media-18.webp" width="1440" height="792" aria-label="调整前的步态"><source src="/document-assets/reinforcement-learning-new-robot/media-18.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/reinforcement-learning-new-robot/media-18.mp4">下载视频</a></video>
 <figcaption>调整前的步态<span>20 秒 · 0.5 MB</span></figcaption>
 </figure>
 
 可以看到，直接使用原来的代码出现了关节旋转方向不符合预期的情况。观察发现这里使用正弦波来实现步态中的抬落脚动作，因此修改sin前的正负号即可实现关节旋转方向的改变。
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/reinforcement-learning-new-robot/media-19.webp" width="1440" height="792" aria-label="调整后的步态"><source src="/document-assets/reinforcement-learning-new-robot/media-19.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/reinforcement-learning-new-robot/media-19.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/reinforcement-learning-new-robot/media-19.webp" width="1440" height="792" aria-label="调整后的步态"><source src="/document-assets/reinforcement-learning-new-robot/media-19.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/reinforcement-learning-new-robot/media-19.mp4">下载视频</a></video>
 <figcaption>调整后的步态<span>14 秒 · 0.4 MB</span></figcaption>
 </figure>
 

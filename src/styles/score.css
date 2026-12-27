@@ -1,0 +1,83 @@
+.score {
+  position: relative;
+  pointer-events: none;
+  color: var(--accent);
+}
+.score svg {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.score:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--linework) center/contain no-repeat;
+  opacity: 0.43;
+  mask: radial-gradient(ellipse 35% 70%, transparent 28%, black);
+}
+.score {
+  --linework: url('/art/bloom-score.svg');
+}
+[data-world='resonance'] .score {
+  --linework: url('/art/resonance-score.svg');
+}
+[data-world='eclipse'] .score {
+  --linework: url('/art/eclipse-score.svg');
+}
+[data-theme='paper'] .score:before {
+  opacity: 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lite='false'] .score:before {
+    animation: signal-bg 7s ease-in-out alternate infinite;
+  }
+  [data-lite='false'] .score-wheel {
+    animation: signal-rotate 26s linear infinite;
+  }
+  [data-world='resonance'][data-lite='false'] .score-wheel {
+    animation-timing-function: steps(72);
+  }
+  [data-lite='false'] .score-scan {
+    animation: signal-rotate 4s linear infinite;
+  }
+  [data-lite='false'] .signal-waves path {
+    animation: signal-pulse 1.86s ease-out infinite;
+  }
+  [data-lite='false'] .score .bip {
+    animation: signal-pulse 4s ease-out infinite;
+  }
+  [data-lite='false'] .lost-probe {
+    animation: signal-tilt 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes signal-bg {
+  to {
+    transform: scale(0.949) rotate(6deg);
+    opacity: 0.8;
+  }
+}
+@keyframes signal-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes signal-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.16;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+@keyframes signal-tilt {
+  from {
+    transform: translateX(-7px) rotate(-26deg);
+  }
+  to {
+    transform: translateX(6px) rotate(19deg);
+  }
+}

@@ -1,0 +1,102 @@
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 3/2;
+  background: var(--art-bg);
+  border-radius: var(--frame);
+}
+.photo::before,
+.photo::after {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.photo::before {
+  box-shadow: inset 0 0 0 1px #ffffff1a;
+}
+.photo::after {
+  background: linear-gradient(132deg, #a0ffed14, transparent 61%, #9742991c);
+}
+.photo-fallback {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  place-items: center;
+}
+.photo-fallback svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  position: absolute;
+  color: var(--accent);
+  opacity: 0.36;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+  color: transparent;
+}
+.photo.no-photo img,
+.photo img[data-pending] {
+  display: none;
+}
+[data-world='resonance'] .photo::after {
+  background: linear-gradient(123deg, #295cff2b, transparent 56%, #ff703909);
+}
+[data-world='resonance'] .photo::before {
+  inset: 9px;
+  box-shadow: none;
+  --dash: linear-gradient(#fff9 0 0);
+  background:
+    var(--dash) left top,
+    var(--dash) left top,
+    var(--dash) right bottom,
+    var(--dash) right bottom;
+  background-repeat: no-repeat;
+  background-size:
+    12px 1px,
+    1px 12px,
+    1px 12px,
+    12px 1px;
+  border-radius: 0;
+}
+[data-world='eclipse'] .photo::after {
+  background:
+    radial-gradient(
+      ellipse at 45% 38%,
+      transparent 20%,
+      #6c270417 67%,
+      #1f050f42
+    ),
+    linear-gradient(155deg, #ffd96d13, transparent);
+}
+[data-world='eclipse'] .photo::before {
+  inset: 8px;
+  border: 1px solid #ffe3bd40;
+  box-shadow: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover .photo img {
+    transform: scale(1.052);
+  }
+  [data-world='resonance'] a:hover .photo img {
+    transform: scale(1.065) translateX(1.25%);
+  }
+  [data-world='eclipse'] a:hover .photo img {
+    transform: scale(1.07) rotate(-1.1deg);
+  }
+}
+@media (max-width: 740px) {
+  [data-world='eclipse'] .photo {
+    border-radius: 90px 90px 6px 6px;
+  }
+}

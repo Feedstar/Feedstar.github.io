@@ -1,0 +1,261 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Measurement from '../../components/Measurement.astro';
+import CoverEdge from '../../components/CoverEdge.astro';
+import Photo from '../../components/Photo.astro';
+import {
+  experimentCatalog,
+  experimentHref,
+} from '../../lib/experiment-catalog';
+import { liveModel } from '../../lib/live';
+import '../../styles/bench.css';
+export function getStaticPaths() {
+  return experimentCatalog.map((entry, index) => ({
+    params: { id: entry.id },
+    props: { entry, index },
+  }));
+}
+const { entry, index } = Astro.props;
+const previous = experimentCatalog[index - 1],
+  next = experimentCatalog[index + 1];
+const { id, number, title, english, description } = entry;
+const local =
+  import.meta.env.DEV && ['127.0.0.1', 'localhost'].includes(Astro.url.hostname)
+    ? process.env.FEEDSTAR_LOCAL_LIVE
+    : undefined;
+const { scenes, bundle, action, tip, names } = liveModel(
+  id,
+  local ? Astro.url : Astro.site!,
+  local,
+);
+const primary = scenes[0];
+---
+
+<Layout
+  title={title + ' · 实验 ' + number + ' · Feedstar'}
+  page="lab"
+  previewImage={'/covers/lab/' + id + '.webp'}
+  description={description + ' ' + action}
+>
+  <article
+    class="wrap bench"
+    data-lab={id}
+    data-waiting
+    data-scenes={JSON.stringify(scenes)}
+  >
+    <div class="bench-top">
+      <a href="/lab/">← 全部实验</a>
+      <span>
+        <b>{number}</b> / {experimentCatalog.length}
+      </span>
+    </div>
+    <section class="bench-detail" id="experiment" aria-labelledby="bench-title">
+      <div class="bench-lead">
+        <p class="bench-number" lang="en">
+          <i></i>
+          {english}
+        </p>
+        <h1 id="bench-title">{title}</h1>
+        <p class="bench-description">{action}</p>
+        <div class="conditions only-js" role="group" aria-label="实验对照条件">
+          {names.map((name, i) => (
+            <button
+              type="button"
+              data-condition={i ? 'b' : 'a'}
+              aria-pressed={i ? 'false' : 'true'}
+            >
+              <b>{i ? 'B' : 'A'}</b>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div class="bench-links only-js">
+          <button
+            type="button"
+            data-launch
+            class="only-js launch"
+            aria-controls="live-stage"
+            aria-expanded="false"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M3 1.74A1 1 0 0 1 4.5.87l10.25 6.26a1 1 0 0 1 0 1.74L4.5 15.13A1 1 0 0 1 3 14.26Z" />
+            </svg>
+            <span>启动 MuJoCo Live</span>
+          </button>
+          <a
+            href={primary.href}
+            class="open-live"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            新窗口打开 ↗
+          </a>
+        </div>
+        <p class="launch-info only-js">
+          点击后加载官方工作台，需要联网和 WebGL 2。
+        </p>
+        <div class="bench-direct">
+          <p>在 MuJoCo Live 中直接打开</p>
+          {names.map((name, i) => (
+            <a
+              class="guide-link"
+              href={scenes[i].href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {i === 0 ? 'A' : 'B'} · {name} ↗
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="bench-photo">
+        <CoverEdge />
+        <Photo kind="lab" {id} large eager decorative={false} />
+        <button
+          type="button"
+          data-launch
+          class="only-js launch-photo"
+          aria-label="在本页启动 MuJoCo Live"
+          aria-controls="live-stage"
+          aria-expanded="false"
+        >
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M6 3 21 12 6 21Z" />
+          </svg>
+        </button>
+      </div>
+    </section>
+    <section
+      id="live-stage"
+      class="viewer-panel"
+      hidden
+      aria-labelledby="live-title"
+    >
+      <div class="viewer-caption">
+        <h2 id="live-title">
+          MuJoCo Live <span data-selected>{names[0]}</span>
+        </h2>
+        <div class="viewer-actions">
+          <button type="button" data-alternate>
+            切换对照
+          </button>
+          <button type="button" data-restart>
+            重新开始
+          </button>
+          <button type="button" data-enlarge>
+            全屏
+          </button>
+          <button type="button" data-close>
+            关闭
+          </button>
+        </div>
+      </div>
+      <div class="viewer-window"></div>
+      <div
+        class="mobile-view"
+        role="group"
+        aria-label="查看 Live 控制面板"
+        hidden
+      >
+        <button data-side="left">仿真设置</button>
+        <button data-side="center">模型</button>
+        <button data-side="right">模型结构</button>
+      </div>
+      <div class="viewer-foot">
+        <span role="status">正在连接 MuJoCo Live…</span>
+        <a
+          href={primary.href}
+          class="open-live"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          新窗口打开 ↗
+        </a>
+      </div>
+    </section>
+    <section class="bench-notes" aria-labelledby="guide-title">
+      <div>
+        <p class="bench-code">01 / OBSERVE</p>
+        <h2 id="guide-title">观察要点</h2>
+        <p>{tip}</p>
+        <a class="guide-link" href={'/journal/' + id + '/'}>
+          阅读实验手记 ↗
+        </a>
+      </div>
+      <div>
+        <p class="bench-code">02 / CONTROLS</p>
+        <h2>控制实验</h2>
+        <p>
+          在左侧用 <b>Pause</b> 暂停，<b>Step Fwd</b> 逐步前进。选择{' '}
+          <b>Keyframe → start</b> 回到起点，按 <b>Run</b>{' '}
+          继续。切换条件会从头运行另一组。
+        </p>
+        <a
+          class="guide-link"
+          href="https://mujoco.readthedocs.io/en/stable/studio/web_viewers.html"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Live 官方说明 ↗
+        </a>
+      </div>
+      <div>
+        <p class="bench-code">03 / DOWNLOAD</p>
+        <h2>模型与代码</h2>
+        <p>
+          如在线加载失败，可以把 XML 拖入 Live，再选 <b>start</b>。Python
+          {bundle.endsWith('measure.py')
+            ? '脚本可从同一关键帧生成传感器读数表。'
+            : '示例包含基础模型的控制逻辑。'}
+        </p>
+        <div class="file-links">
+          <a class="guide-link" data-xml href={primary.path} download>
+            当前模型 XML ↓
+          </a>
+          <a class="guide-link" href={bundle} download>
+            {bundle.endsWith('.zip') ? 'Python 示例 ZIP ↓' : '运行脚本 ↓'}
+          </a>
+          {bundle.endsWith('measure.py') && (
+            <a class="guide-link" href="/examples/measure.txt">
+              采样说明 ↗
+            </a>
+          )}
+          {entry.kind === 'basic' && (
+            <a class="guide-link" href="/examples/instructions.txt">
+              运行说明 ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+    <Measurement {id} />
+    <nav class="lab-course-next" aria-label="继续实验">
+      <a href={previous ? experimentHref(previous.id) : '/lab/'}>
+        <small>{previous ? '← 上一项' : '↑ 实验目录'}</small>
+        <span>
+          {previous ? previous.number + ' / ' + previous.title : '全部实验'}
+        </span>
+      </a>
+      <a href={next ? experimentHref(next.id) : '/lab/'}>
+        <small>{next ? '下一项 →' : '↑ 实验目录'}</small>
+        <span>{next ? next.number + ' / ' + next.title : '全部实验'}</span>
+      </a>
+    </nav>
+  </article>
+</Layout>
+<script>
+  import { setupLab } from '../../scripts/bench';
+  setupLab();
+</script>

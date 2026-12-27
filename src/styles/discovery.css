@@ -4,7 +4,7 @@
   max-width: 1050px;
 }
 .discovery-page h1 {
-  font: 400 clamp(32px, 5vw, 58px)/1.55 var(--serif);
+  font: 400 clamp(32px, 5vw, 58px)/1.55 var(--sans);
   margin: 20px 0;
   letter-spacing: -0.04em;
 }
@@ -115,7 +115,7 @@
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  font: 400 clamp(18px, 2.6vw, 25px)/1.6 var(--serif);
+  font: 400 clamp(18px, 2.6vw, 25px)/1.6 var(--sans);
   margin: 13px 0 9px;
 }
 .search-results h2 span {
@@ -146,7 +146,7 @@
   background: var(--surface);
 }
 .subscription-card h2 {
-  font: 400 24px/1.5 var(--serif);
+  font: 400 24px/1.5 var(--sans);
   margin-top: 0;
 }
 .subscription-card p {
@@ -188,6 +188,7 @@
   }
 }
 
+.js .search-examples,
 .search-examples:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
@@ -196,6 +197,10 @@
   font-size: 13px;
   color: var(--muted);
   margin-top: 12px;
+}
+.js .search-examples[hidden] {
+  display: flex !important;
+  visibility: hidden;
 }
 .search-examples button {
   padding: 6px 0;
@@ -259,6 +264,7 @@
   .search-result-meta {
     gap: 2px;
   }
+  .js .search-examples,
   .search-examples:not([hidden]) {
     gap: 3px 12px;
     font-size: 12px;
@@ -269,5 +275,78 @@
   .subscription-card .pill-link {
     gap: 8px;
     padding: 12px;
+  }
+}
+
+.discovery-page {
+  position: relative;
+}
+.discovery-page h1,
+.discovery-page h1 em,
+.discovery-page h2 {
+  font-family: var(--display);
+  font-weight: var(--weight);
+}
+.discovery-page :is(input, select, button) {
+  border-radius: var(--control-radius);
+}
+.discovery-page .score {
+  position: absolute;
+  right: 0;
+  top: calc(var(--header-height) + 10px);
+  height: 215px;
+  width: 38%;
+}
+.discovery-page h1 {
+  font-size: clamp(38px, 5vw, 76px);
+}
+.discovery-page .discovery-intro {
+  max-width: min(55%, 38em);
+}
+.discovery-page .search-thumb {
+  border-radius: calc(var(--panel-radius) * 0.6);
+  object-fit: cover;
+}
+[data-world='eclipse'] .discovery-page .search-thumb {
+  border-radius: 45%;
+  aspect-ratio: 1;
+}
+[data-world='resonance'] .discovery-page .search-thumb {
+  border-radius: 0;
+}
+.subscription-card {
+  border-radius: var(--panel-radius);
+  background: linear-gradient(110deg, var(--accent-soft), transparent 70%);
+  padding: clamp(22px, 3vw, 52px);
+}
+.discovery-page.missing {
+  min-height: 70svh;
+}
+.missing a {
+  margin: 14px 13px 0 0;
+}
+@media (max-width: 880px) {
+  .discovery-page .score {
+    height: 150px;
+  }
+  .discovery-page .discovery-intro {
+    max-width: none;
+  }
+}
+@media (max-width: 640px) {
+  .discovery-page .score {
+    height: 88px;
+    width: 27%;
+    top: calc(var(--header-height) + 26px);
+  }
+  .discovery-page.missing .score {
+    display: block;
+    position: relative;
+    width: 50%;
+    inset: auto;
+    margin-bottom: 20px;
+  }
+  .discovery-page:not(.missing) h1 {
+    font-size: clamp(29px, 8.4vw, 38px);
   }
 }

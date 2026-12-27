@@ -5,7 +5,7 @@ description: "记录视频人体运动重建的环境配置、数据准备、推
 category: "动作模仿"
 tags: ["GVHMR", "SMPL", "GMR"]
 order: 5
-cover: /document-covers/gvhmr-motion-reconstruction.webp
+cover: /covers/docs/gvhmr-motion-reconstruction.webp
 ---
 
 ## 项目简介
@@ -19,7 +19,7 @@ cover: /document-covers/gvhmr-motion-reconstruction.webp
 GVHMR（Generalizable Video\-based Human Motion Reconstruction）是一个从视频中估计人体三维姿态和运动序列的深度学习模型。它通过 ViTPose \+ Transformer 编码视频特征，并使用 SMPL/SMPLX 参数解码人体运动。本项目用于从单目视频中生成时序化的 3D 人体姿态文件（`.pt`），可进一步用于仿真驱动（如 IsaacGym / GMR）。
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-01.webp" width="720" height="158" aria-label="GVHMR 项目效果展示"><source src="/document-assets/gvhmr-motion-reconstruction/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-01.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-01.webp" width="720" height="158" aria-label="GVHMR 项目效果展示"><source src="/document-assets/gvhmr-motion-reconstruction/media-01.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-01.mp4">下载视频</a></video>
 <figcaption>GVHMR 项目效果展示<span>16 秒 · 1.1 MB</span></figcaption>
 </figure>
 
@@ -218,22 +218,22 @@ python tools/demo/demo.py --video=inputs/TaiChi.mp4 -s
 同样得到：
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-05.webp" width="1440" height="810" aria-label="太极动作 · 输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-05.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-05.webp" width="1440" height="810" aria-label="太极动作 · 输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-05.mp4">下载视频</a></video>
 <figcaption>太极动作 · 输入视频<span>40 秒 · 0.9 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-06.webp" width="1440" height="810" aria-label="摄像机视角重建"><source src="/document-assets/gvhmr-motion-reconstruction/media-06.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-06.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-06.webp" width="1440" height="810" aria-label="摄像机视角重建"><source src="/document-assets/gvhmr-motion-reconstruction/media-06.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-06.mp4">下载视频</a></video>
 <figcaption>摄像机视角重建<span>40 秒 · 1.2 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-07.webp" width="1440" height="810" aria-label="世界视角重建"><source src="/document-assets/gvhmr-motion-reconstruction/media-07.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-07.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-07.webp" width="1440" height="810" aria-label="世界视角重建"><source src="/document-assets/gvhmr-motion-reconstruction/media-07.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-07.mp4">下载视频</a></video>
 <figcaption>世界视角重建<span>40 秒 · 0.8 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-08.webp" width="1440" height="404" aria-label="输入与重建结果对照"><source src="/document-assets/gvhmr-motion-reconstruction/media-08.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-08.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-08.webp" width="1440" height="404" aria-label="输入与重建结果对照"><source src="/document-assets/gvhmr-motion-reconstruction/media-08.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-08.mp4">下载视频</a></video>
 <figcaption>输入与重建结果对照<span>40 秒 · 0.7 MB</span></figcaption>
 </figure>
 
@@ -420,22 +420,22 @@ python scripts/gvhmr_to_robot.py \
 
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-09.webp" width="812" height="720" aria-label="输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-09.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-09.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-09.webp" width="812" height="720" aria-label="输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-09.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-09.mp4">下载视频</a></video>
 <figcaption>输入视频<span>10 秒 · 1.3 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-10.webp" width="640" height="480" aria-label="Booster T1 动作重定向结果"><source src="/document-assets/gvhmr-motion-reconstruction/media-10.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-10.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-10.webp" width="640" height="480" aria-label="Booster T1 动作重定向结果"><source src="/document-assets/gvhmr-motion-reconstruction/media-10.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-10.mp4">下载视频</a></video>
 <figcaption>Booster T1 动作重定向结果<span>10 秒 · 0.5 MB</span></figcaption>
 </figure>
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-05.webp" width="1440" height="810" aria-label="太极动作 · 输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-05.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-05.webp" width="1440" height="810" aria-label="太极动作 · 输入视频"><source src="/document-assets/gvhmr-motion-reconstruction/media-05.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-05.mp4">下载视频</a></video>
 <figcaption>太极动作 · 输入视频<span>40 秒 · 0.9 MB</span></figcaption>
 </figure>
 
 
 <figure class="document-video">
-<video controls playsinline preload="none" poster="/document-assets/gvhmr-motion-reconstruction/media-12.webp" width="640" height="480" aria-label="Booster T1 太极动作"><source src="/document-assets/gvhmr-motion-reconstruction/media-12.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-12.mp4">下载视频</a></video>
+<video controls playsinline preload="none" data-poster="/document-assets/gvhmr-motion-reconstruction/media-12.webp" width="640" height="480" aria-label="Booster T1 太极动作"><source src="/document-assets/gvhmr-motion-reconstruction/media-12.mp4" type="video/mp4" />你的浏览器暂不支持视频播放。<a href="/document-assets/gvhmr-motion-reconstruction/media-12.mp4">下载视频</a></video>
 <figcaption>Booster T1 太极动作<span>40 秒 · 1.1 MB</span></figcaption>
 </figure>

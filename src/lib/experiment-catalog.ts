@@ -1,9 +1,6 @@
-import type { ExampleId } from './examples';
-import type { ArmLesson } from './arm-types';
-import type { StudyId } from './study-assets';
-import { studies } from './studies';
+import type lessons from '../data/live.json';
 
-export type ExperimentId = ExampleId | `arm-${ArmLesson}` | StudyId;
+export type ExperimentId = keyof typeof lessons;
 type Entry = {
   id: ExperimentId;
   number: string;
@@ -12,11 +9,15 @@ type Entry = {
   description: string;
   connection: string;
   english: string;
-} & (
-  | { kind: 'basic'; example: ExampleId }
-  | { kind: 'arm'; lesson: ArmLesson }
-  | { kind: 'feature'; study: StudyId }
-);
+  kind:
+    | 'basic'
+    | 'arm'
+    | 'feature'
+    | 'oscillation'
+    | 'rotation'
+    | 'drive'
+    | 'contact';
+};
 
 // One directory drives the gallery, the lab navigation, and shareable URLs.
 export const experimentCatalog: Entry[] = [
@@ -27,7 +28,6 @@ export const experimentCatalog: Entry[] = [
     subject: '单摆',
     english: 'Motion & damping',
     kind: 'basic',
-    example: 'pendulum',
     description: '改变阻尼，观察摆幅如何随时间衰减。',
     connection: '先从一个自由转动的关节，认识运动与耗散。',
   },
@@ -38,8 +38,7 @@ export const experimentCatalog: Entry[] = [
     subject: '单连杆',
     english: 'Target & response',
     kind: 'basic',
-    example: 'actuator',
-    description: '调节 Kp 与 Kd，对照目标、响应和稳态误差。',
+    description: '保持 Kp 不变，比较不同 Kd 下的超调与收敛。',
     connection: '给关节加上执行器，理解目标怎样变成运动。',
   },
   {
@@ -49,7 +48,6 @@ export const experimentCatalog: Entry[] = [
     subject: '滑块',
     english: 'Contact & friction',
     kind: 'basic',
-    example: 'contact',
     description: '让方块以相同速度出发，比较摩擦与滑行距离。',
     connection: '先单独看清摩擦，再在实验 07 中用它完成夹持。',
   },
@@ -60,7 +58,6 @@ export const experimentCatalog: Entry[] = [
     subject: '四轴机械臂',
     english: 'A chain of bodies',
     kind: 'arm',
-    lesson: 'model',
     description: '查看刚体层级、关节和坐标轴，读懂运动链。',
     connection: '把单个关节连接起来，建立完整机械臂的结构。',
   },
@@ -71,7 +68,6 @@ export const experimentCatalog: Entry[] = [
     subject: '四轴机械臂',
     english: 'Control in concert',
     kind: 'arm',
-    lesson: 'control',
     description: '将实验 02 的 PD 控制用到多个关节，观察姿态变化。',
     connection: '从单关节响应，走向多个关节共同决定的末端姿态。',
   },
@@ -82,8 +78,7 @@ export const experimentCatalog: Entry[] = [
     subject: '四轴机械臂',
     english: 'Read the motion',
     kind: 'arm',
-    lesson: 'sensors',
-    description: '读取世界坐标、四元数和速度，对照命名传感器。',
+    description: '比较重力补偿开关前后的末端高度，认识位姿与速度传感器。',
     connection: '让运动变成可读取的数据，检验模型与控制的结果。',
   },
   {
@@ -93,23 +88,238 @@ export const experimentCatalog: Entry[] = [
     subject: '四轴机械臂',
     english: 'Hold & lift',
     kind: 'arm',
-    lesson: 'contact',
     description: '结合关节控制与摩擦，观察夹紧、抬升和滑落。',
     connection: '将前面的结构、控制、传感器和摩擦放进同一次实验。',
   },
-  ...Object.entries(studies).map(([id, spec]): Entry => ({
-    id: id as StudyId,
+  {
+    id: 'inverse-kinematics',
+    number: '08',
+    title: '末端追踪与逆运动学',
+    subject: '四轴机械臂',
+    english: 'A point in space',
     kind: 'feature',
-    study: id as StudyId,
-    number: spec.number,
-    title: spec.title,
-    subject: spec.subject,
-    english: spec.english,
-    description: spec.description,
-    connection: spec.connection,
-  })),
+    description: '比较两个目标点的逆解，观察末端怎样靠近目标。',
+    connection: '接着实验 05，把关节目标转换为空间中的一个位置。',
+  },
+  {
+    id: 'linkage',
+    number: '09',
+    title: '四连杆与闭环约束',
+    subject: '平面机构',
+    english: 'A loop, held together',
+    kind: 'feature',
+    description: '驱动一根连杆，观察闭环关系如何约束整个机构。',
+    connection: '在树形刚体结构之外，用连接约束闭合一条运动链。',
+  },
+  {
+    id: 'tendon',
+    number: '10',
+    title: '腱传动与弹性',
+    subject: '弹性传动',
+    english: 'Force along a line',
+    kind: 'feature',
+    description: '改变腱的阻尼，观察弹性传动中的伸长、滞后与振荡。',
+    connection: '从刚性连杆走向弹性路径，看清力如何沿着腱传递。',
+  },
+  {
+    id: 'scanner',
+    number: '11',
+    title: '射线测距与扫描',
+    subject: '环境感知',
+    english: 'Distance draws a world',
+    kind: 'feature',
+    description: '移动前景方块，比较测距射线遇到的第一个表面。',
+    connection: '从实验 06 读取自身状态，走向对周围环境的测量。',
+  },
+  {
+    id: 'spring',
+    number: '12',
+    title: '弹簧与固有频率',
+    subject: '线性振动',
+    english: 'Spring & period',
+    kind: 'oscillation',
+    description: '把弹簧换硬四倍，看看滑台往返一次需要多久。',
+    connection: '用平衡点两侧的转向时刻测量周期。',
+  },
+  {
+    id: 'coupling',
+    number: '13',
+    title: '耦合振子的能量交换',
+    subject: '耦合振动',
+    english: 'Coupled oscillators',
+    kind: 'oscillation',
+    description: '只拉动左边的滑块，观察右边何时接过振动。',
+    connection: '把两个单独的振子连起来，观察同相与反相运动的叠加。',
+  },
+  {
+    id: 'double-pendulum',
+    number: '14',
+    title: '双摆与初值敏感性',
+    subject: '非线性运动',
+    english: 'Double pendulum',
+    kind: 'oscillation',
+    description: '把起始角错开 0.005 rad，跟踪双摆末端的分离。',
+    connection: '用末端距离衡量初值误差怎样随时间变化。',
+  },
+  {
+    id: 'inertia',
+    number: '15',
+    title: '转动惯量与质量分布',
+    subject: '飞轮',
+    english: 'Moment of inertia',
+    kind: 'rotation',
+    description: '把配重移到外圈，比较同样力矩下的转速。',
+    connection: '平移配重会改变绕轴转动的惯量。',
+  },
+  {
+    id: 'gyro',
+    number: '16',
+    title: '陀螺的自转与进动',
+    subject: '陀螺',
+    english: 'Spin & precession',
+    kind: 'rotation',
+    description: '提高自转速度，比较倾斜轮轴绕支点转得多快。',
+    connection: '分清轮盘自转和轴在水平面内的进动。',
+  },
+  {
+    id: 'cartpole',
+    number: '17',
+    title: '小车上的摆杆',
+    subject: '吊载小车',
+    english: 'Cart & pendulum',
+    kind: 'oscillation',
+    description: '摆球松开时，小车会往哪边移动？',
+    connection: '加入水平滑动自由度，看支点随摆杆反向运动。',
+  },
+  {
+    id: 'torque-limit',
+    number: '18',
+    title: '执行器的力矩上限',
+    subject: '伺服控制',
+    english: 'Torque saturation',
+    kind: 'drive',
+    description: '同样的抬臂目标，电机限力后还能抬多高？',
+    connection: '把关节角和电机实际输出一起读出来，判断饱和造成的误差。',
+  },
+  {
+    id: 'gearing',
+    number: '19',
+    title: '传动比与输出行程',
+    subject: '齿轮传动',
+    english: 'Gear reduction',
+    kind: 'drive',
+    description: '把输入轮转一圈，比较从动轮的方向和行程。',
+    connection: '用关节等式模拟传动比，观察输入和输出角的符号。',
+  },
+  {
+    id: 'differential',
+    number: '20',
+    title: '差速轮的转向',
+    subject: '移动机器人',
+    english: 'Differential drive',
+    kind: 'drive',
+    description: '左右轮转角之和相同，给它们不同的目标会怎样？',
+    connection: '用轮距和转角差估计转向，再对照车体的实际姿态。',
+  },
+  {
+    id: 'reaction-wheel',
+    number: '21',
+    title: '反作用轮与角动量',
+    subject: '卫星姿态',
+    english: 'Reaction wheel',
+    kind: 'rotation',
+    description: '给飞轮加速，观察底盘为什么朝反方向转。',
+    connection: '把电机的相对转速换算到同一个惯性系。',
+  },
+  {
+    id: 'hoist',
+    number: '22',
+    title: '滑轮与行程交换',
+    subject: '吊装机构',
+    english: 'Pulley travel',
+    kind: 'drive',
+    description: '收绳目标相同，比较重物升高多少和牵引力的变化。',
+    connection: '分清手柄行程与升降行程，计算两段承重绳的作用。',
+  },
+  {
+    id: 'rebound',
+    number: '23',
+    title: '落球的回弹',
+    subject: '碰撞与恢复',
+    english: 'Bounce height',
+    kind: 'contact',
+    description: '从同一高度释放橡胶球，对比第一次回弹。',
+    connection: '通过反弹高度估算等效恢复系数，分清它与接触阻尼比的差异。',
+  },
+  {
+    id: 'incline',
+    number: '24',
+    title: '斜面上的静摩擦',
+    subject: '摩擦锥',
+    english: 'Static friction',
+    kind: 'contact',
+    description: '在 20° 斜面上改变摩擦系数，比较滑块的去留。',
+    connection: '从切向重力和法向支持力推导临界摩擦系数。',
+  },
+  {
+    id: 'compliance',
+    number: '25',
+    title: '软接触与压入深度',
+    subject: '接触刚度',
+    english: 'Soft contact',
+    kind: 'contact',
+    description: '同一个球头压到试样上，测量第一次下冲和静止压入量。',
+    connection: '从接触时间常数估计数值穿透量的变化。',
+  },
+  {
+    id: 'tipping',
+    number: '26',
+    title: '重心与倾覆临界点',
+    subject: '静态稳定性',
+    english: 'Balance & tipping',
+    kind: 'contact',
+    description: '物块从相同角度松开，移动重心会让它倒向哪边？',
+    connection: '看重心铅垂线是否越过支撑边。',
+  },
+  {
+    id: 'impact',
+    number: '27',
+    title: '两车碰撞与动量传递',
+    subject: '动量交换',
+    english: 'Cart collision',
+    kind: 'contact',
+    description: '让 1 kg 小车撞上静止靶车，观察它会不会倒退。',
+    connection: '检查两车碰撞前后的一维动量，再比较损失的动能。',
+  },
+  {
+    id: 'hard-stop',
+    number: '28',
+    title: '关节限位与制动',
+    subject: '行程限制',
+    english: 'Joint limits',
+    kind: 'drive',
+    description: '让曲柄撞向同一个角度上限，对比越界和恢复。',
+    connection: '在逐步仿真中寻找关节超过标称范围的峰值。',
+  },
+  {
+    id: 'suspension',
+    number: '29',
+    title: '四分之一车悬架',
+    subject: '车辆振动',
+    english: 'Quarter-car model',
+    kind: 'oscillation',
+    description: '车身松开后，改变减振器阻尼能压住几次反弹？',
+    connection: '分开读取车轮与车身的位移，比较两种质量的振动。',
+  },
+  {
+    id: 'range-array',
+    number: '30',
+    title: '多束测距与遮挡',
+    subject: '环境感知',
+    english: 'Rangefinder array',
+    kind: 'feature',
+    description: '平移近处的挡板，比较七束射线里哪几束会改读数。',
+    connection: '用每束射线第一次命中的表面解释距离跳变。',
+  },
 ];
-export const experimentHref = (id: ExperimentId) =>
-  `/lab/?example=${id}#experiment`;
-export const findExperiment = (id: string | null) =>
-  experimentCatalog.find((entry) => entry.id === id) ?? experimentCatalog[0];
+export const experimentHref = (id: ExperimentId) => `/lab/${id}/`;

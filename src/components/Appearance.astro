@@ -1,0 +1,58 @@
+---
+import works from '../data/works.json';
+---
+
+<button
+  type="button"
+  class="appearance-trigger"
+  aria-controls="appearance"
+  aria-expanded="false"
+  title="切换主题与显示设置"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m12 2 10 5.5L12 13 2 7.5 12 2ZM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5" />
+  </svg>
+  {works.map((w) => (
+    <span class={'in-' + w.id}>{w.name}</span>
+  ))}
+  <span class="sr-only">，切换主题与显示设置</span>
+  <svg viewBox="0 0 16 16" aria-hidden="true" class="chev">
+    <path d="m3 6 5 5 5-5" />
+  </svg>
+</button>
+<section id="appearance" hidden aria-label="主题与显示">
+  <h2>
+    全站主题 <small>01 — 03</small>
+  </h2>
+  <div class="editions" role="group" aria-label="选择主题">
+    {works.map((w) => (
+      <button type="button" data-world-choice={w.id} aria-pressed="false">
+        <img
+          src={'/art/' + w.id + '-96.webp'}
+          width="84"
+          height="84"
+          loading="lazy"
+          alt=""
+        />
+        <b>{w.name}</b>
+        <em lang="en">{w.en}</em>
+      </button>
+    ))}
+  </div>
+  <div class="pref-row">
+    阅读背景
+    <div role="group" aria-label="阅读背景">
+      <button data-ink="ink">深色</button>
+      <button data-ink="paper">浅色</button>
+    </div>
+  </div>
+  <div class="pref-row">
+    动效与性能
+    <div role="group" aria-label="动效与性能">
+      <button data-level="auto">自动</button>
+      <button data-level="lite">轻量</button>
+      <button data-level="full">完整</button>
+    </div>
+  </div>
+  <p class="pref-description" aria-live="polite"></p>
+</section>

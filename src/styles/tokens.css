@@ -1,65 +1,129 @@
-/* Feedstar's shared palette. Page styles inherit these; scene controls stay
-   legible over dark simulation canvases in either reading theme. */
 :root {
-  --bg: #050c18;
-  --bg-raised: #111f30;
-  --fg: #ecf4fb;
-  --fg-bright: #ffffff;
-  --muted: #adbed0;
-  --subtle: #8da6be;
-  --line: #a7c7e42e;
-  --accent: #96dcfb;
-  --accent-soft: #96dcfb14;
-  --art-bg: #112336;
-  --text-glow: #96dcfb2e;
-  --shadow: 0 20px 65px -35px #0009;
-  --surface: color-mix(in srgb, var(--bg-raised) 70%, var(--bg));
-  --scene-bg: #0b1728;
-  --scene-fg: #ecf4fb;
-  --scene-muted: #a9bdd3;
-  --scene-line: #a7c7e438;
-  --scene-accent: #96dcfb;
-  --scene-panel: #0b1728ed;
+  --page-gutter: clamp(22px, 6.25vw, 120px);
+  --page-width: 1400px;
+  --header-height: 84px;
+  --mono:
+    'SFMono-Regular', Consolas, 'Liberation Mono', 'PingFang SC',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC',
+    monospace;
+  --sans:
+    'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI',
+    'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --display:
+    'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --latin: var(--display);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --panel-radius: 24px;
+  --control-radius: 100px;
+  --frame: 42px 5px 42px 5px;
+  --track: 0.045em;
+  --weight: 680;
+  --bg: #080f13;
+  --bg-raised: #112127;
+  --fg: #e8f3f4;
+  --muted: #adbec3;
+  --subtle: #8ca7ad;
+  --accent: #90e4db;
+  --secondary: #e5add9;
+  --scene-accent: #90e4db;
+  --scene-bg: #08191f;
+  --artwork: url('/art/bloom-500.webp');
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --fg-bright: color-mix(in srgb, var(--fg) 68%, white);
+  --line: color-mix(in srgb, var(--fg) 17%, transparent);
+  --art-bg: color-mix(in srgb, var(--accent) 5%, var(--bg-raised));
+  --text-glow: color-mix(in srgb, var(--accent) 16%, transparent);
+  --shadow: 0 20px 65px -35px #000a;
+  --surface: color-mix(in srgb, var(--bg-raised) 68%, var(--bg));
+  --scene-fg: #f2f6fd;
+  --scene-muted: #bcc5d3;
+  --scene-line: color-mix(in srgb, var(--scene-accent) 24%, transparent);
+  --scene-panel: color-mix(in srgb, var(--scene-bg) 94%, transparent);
   --space: var(--bg);
   --space-deep: var(--bg-raised);
   --ink: var(--fg);
   --ink-soft: var(--muted);
   --space-line: var(--line);
-  --page-gutter: clamp(22px, 5vw, 88px);
-  --page-width: 1320px;
-  --panel-radius: 16px;
-  --control-radius: 999px;
-  --header-height: 84px;
-  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --serif: 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
-  --roman: Georgia, 'Times New Roman', serif;
-  --sans:
-    'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: dark;
 }
+:root[data-world='resonance'] {
+  --display: var(--sans);
+  --latin: var(--sans);
+  --track: -0.036em;
+  --weight: 780;
+  --panel-radius: 2px;
+  --control-radius: 2px;
+  --frame: 3px;
+  --bg: #0c0d1c;
+  --bg-raised: #191b32;
+  --fg: #f0f0fd;
+  --muted: #bfc1da;
+  --subtle: #9e9fc2;
+  --accent: #ffb895;
+  --secondary: #93a8ff;
+  --scene-accent: #ffb895;
+  --scene-bg: #0b0c22;
+  --artwork: url('/art/resonance-500.webp');
+}
+:root[data-world='eclipse'] {
+  --track: 0.04em;
+  --weight: 680;
+  --panel-radius: 13px;
+  --control-radius: 100px;
+  --frame: 120px 120px 6px 6px;
+  --bg: #130f0d;
+  --bg-raised: #231a16;
+  --fg: #f9f0e5;
+  --muted: #cebfb2;
+  --subtle: #b39e8d;
+  --accent: #ffb178;
+  --secondary: #f5d89f;
+  --scene-accent: #ffc38c;
+  --scene-bg: #181111;
+  --artwork: url('/art/eclipse-500.webp');
+}
 :root[data-theme='paper'] {
-  --bg: #f3f7fa;
-  --bg-raised: #e5eff5;
-  --fg: #132b40;
-  --fg-bright: #071827;
-  --muted: #415b71;
-  --subtle: #526a7c;
-  --line: #3259762b;
-  --accent: #096386;
-  --accent-soft: #0963860c;
-  --art-bg: #dae8f2;
-  --text-glow: #09638620;
+  --bg: #f4f8f4;
+  --bg-raised: #e0eeea;
+  --fg: #122c30;
+  --fg-bright: #051416;
+  --muted: #405f62;
+  --subtle: #526c70;
+  --accent: #03695f;
+  --secondary: #934678;
   --shadow: 0 20px 65px -35px #29334a3b;
   color-scheme: light;
+}
+:root[data-world='resonance'][data-theme='paper'] {
+  --bg: #f5f6fd;
+  --bg-raised: #e4e7f9;
+  --fg: #171933;
+  --muted: #4d5472;
+  --subtle: #5b607c;
+  --accent: #374ec6;
+  --secondary: #ab441d;
+}
+:root[data-world='eclipse'][data-theme='paper'] {
+  --bg: #f9f4ea;
+  --bg-raised: #f1e4d3;
+  --fg: #352116;
+  --muted: #67503e;
+  --subtle: #795f4b;
+  --accent: #984313;
+  --secondary: #845509;
+}
+:root:not([data-world='bloom']) .in-bloom,
+:root:not([data-world='resonance']) .in-resonance,
+:root:not([data-world='eclipse']) .in-eclipse {
+  display: none !important;
 }
 @media (max-width: 720px) {
   :root {
     --header-height: 64px;
   }
 }
-
 @media (max-height: 539px) {
   :root {
     --header-height: 54px;

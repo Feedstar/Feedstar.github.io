@@ -27,9 +27,11 @@ export function startSearch() {
     text: '',
     url: row.querySelector('a')!.getAttribute('href')!,
   }));
-  let loading = true;
+  let loading = false,
+    requested = false;
   let timer: ReturnType<typeof setTimeout>;
   const update = (writeURL = true) => {
+    if (!requested && query.value.trim()) void load();
     const matches = searchEntries(
       entries,
       query.value,
@@ -61,16 +63,17 @@ export function startSearch() {
     const params = new URLSearchParams(location.search);
     query.value = (params.get('q') || '').slice(0, 160);
     const value = params.get('type') || 'all';
-    kind.value = ['all', 'docs', 'journal', 'lab'].includes(value)
+    kind.value = ['all', 'docs', 'journal', 'lab', 'art'].includes(value)
       ? value
       : 'all';
     update(false);
   };
-  const load = async () => {
+  async function load() {
+    if (loading) return;
+    requested = true;
     loading = true;
     retry.hidden = true;
     error.hidden = true;
-    update(false);
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
     try {
@@ -104,7 +107,7 @@ export function startSearch() {
       loading = false;
       update(false);
     }
-  };
+  }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     clearTimeout(timer);
@@ -122,6 +125,7 @@ export function startSearch() {
   kind.addEventListener('change', () => update());
   retry.addEventListener('click', () => {
     void load();
+    update(false);
   });
   window.addEventListener('popstate', readURL);
   const examples = root.querySelector<HTMLElement>('.search-examples')!;
@@ -134,6 +138,22 @@ export function startSearch() {
       update();
     });
   });
+  const syncArtwork = () => {
+    for (const img of results.querySelectorAll<HTMLImageElement>(
+      '[data-kind=art] img',
+    )) {
+      const src = img.getAttribute('src');
+      if (!src) continue;
+      const next = src.replace(
+        /(?:-paper)?-96\.webp$/,
+        document.documentElement.dataset.theme === 'paper'
+          ? '-paper-96.webp'
+          : '-96.webp',
+      );
+      if (next !== src) img.src = next;
+    }
+  };
+  window.addEventListener('feedstar:change', syncArtwork);
+  syncArtwork();
   readURL();
-  void load();
 }

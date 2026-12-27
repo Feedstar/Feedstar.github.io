@@ -1,0 +1,258 @@
+---
+import traces from '../data/curves.json';
+import lessons from '../data/live.json';
+import '../styles/measurement.css';
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const key = id as keyof typeof traces;
+const { label, unit, ms, start, digits, cursor, curves } = traces[key];
+const names = lessons[key].names;
+const count = curves[0].length - 1;
+const peak = Math.max(...curves.flat()),
+  low = Math.min(...curves.flat());
+const pad = (peak - low) * 0.09;
+const height = peak - low + pad * 2;
+const time = (i: number) =>
+  ((i * ms + start) / 1000).toFixed(ms % 1 ? 4 : 3) + ' s';
+const y = (n: number) => (100 * (peak + pad - n)) / height + '%';
+const val = (n: number) => (n / 10 ** digits).toFixed(digits);
+// Tick labels use the integer sample units to avoid rounding away small changes.
+const wanted = (peak - low) / 3.5;
+const magnitude = 10 ** Math.floor(Math.log10(wanted));
+const interval = Math.max(
+  1,
+  Math.round(
+    magnitude * ([1, 2, 2.5, 5, 10].find((n) => n * magnitude >= wanted) ?? 10),
+  ),
+);
+const ticks = [];
+for (
+  let n = Math.ceil((low - pad * 0.55) / interval) * interval;
+  n <= peak + pad * 0.55;
+  n += interval
+) {
+  ticks.push({ label: String(n / 10 ** digits), top: y(n), zero: n === 0 });
+}
+const axisWidth = Math.max(2, ...ticks.map((tick) => tick.label.length));
+const notes = key === 'scanner' ? '−1 表示没有回波。' : '';
+---
+
+<figure
+  class="measurement"
+  aria-label={label + '，两组对照曲线'}
+  data-unit={unit}
+  data-step={ms}
+  data-start={start}
+  data-digits={digits}
+>
+  <figcaption>
+    <div>
+      <p class="sample-overline">
+        <i></i>MuJoCo 采样记录
+      </p>
+      <strong>
+        {label} <small>/ {unit}</small>
+      </strong>
+    </div>
+    <div class="range-go only-js">
+      <span class="sample-time">{time(cursor)}</span>
+      <button type="button" aria-label="播放采样记录" title="播放采样记录">
+        <svg
+          width="16"
+          height="16"
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path class="record-run" d="M5 2 18 10 5 18Z" />
+          <path class="record-stop" d="M5 3h3v14H5zm7 0h3v14h-3z" />
+        </svg>
+      </button>
+    </div>
+  </figcaption>
+  <div class="measurement-legend">
+    {curves.map((pts, i) => (
+      <div class={'series-' + i}>
+        <span class="curve-id">{i ? 'B' : 'A'}</span>
+        <span>{names[i]}</span>
+        <b>{val(pts[cursor])}</b>
+      </div>
+    ))}
+  </div>
+  <div class="trace-wrap" style={'--labels:' + axisWidth + 'ch'}>
+    <div class="sample-field" style={`--at:${(cursor / count) * 100}%`}>
+      <div class="sample-grid" aria-hidden="true"></div>
+      {ticks.map((tick) => (
+        <span
+          aria-hidden="true"
+          class:list={['sample-tick', { 'at-zero': tick.zero }]}
+          style={'top:' + tick.top}
+        >
+          <span>{tick.label}</span>
+        </span>
+      ))}
+      <svg
+        class="trace-lines"
+        aria-hidden="true"
+        viewBox={`0 ${-peak - pad} ${count} ${height}`}
+        preserveAspectRatio="none"
+      >
+        {curves.map((pts, i) => (
+          <polyline
+            class={'series-' + i}
+            stroke="currentColor"
+            stroke-width="2.2"
+            fill="none"
+            stroke-linejoin="round"
+            vector-effect="non-scaling-stroke"
+            points={pts.map((value, index) => index + ',' + -value).join(' ')}
+          />
+        ))}
+      </svg>
+      <div class="trace-probe" aria-hidden="true"></div>
+      {curves.map((pts, i) => (
+        <i
+          aria-hidden="true"
+          class={'trace-marker series-' + i}
+          style={'top:' + y(pts[cursor])}
+        ></i>
+      ))}
+      <input
+        type="range"
+        min="0"
+        max={count}
+        value={cursor}
+        step="1"
+        aria-label={'查阅' + label + '的两组记录'}
+        aria-valuetext={time(cursor)}
+        class="only-js"
+      />
+    </div>
+    <div class="sample-scale">
+      <small>{time(0)}</small>
+      <span class="only-js">拖动查看</span>
+      <small>{time(count)}</small>
+    </div>
+  </div>
+  <div class="measurement-foot">
+    <p class="measurement-note">
+      两组均从 start 关键帧起算，每隔 {ms} ms 取一个点。{notes}
+    </p>
+    <a
+      href={'/samples/' + id + '.csv'}
+      download={'feedstar-' + id + '.csv'}
+      aria-label={'下载 CSV，' + label + '的两组采样数据'}
+    >
+      下载 CSV <span aria-hidden="true">↓</span>
+    </a>
+  </div>
+</figure>
+
+<script>
+  for (const plot of document.querySelectorAll<HTMLElement>('.measurement')) {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
+      plot.querySelector<T>(s)!;
+    const slider = $<HTMLInputElement>('input');
+    const field = $('.sample-field');
+    const button = $<HTMLButtonElement>('button');
+    const time = $('.sample-time');
+    const { step, start, digits, unit } = plot.dataset;
+    const count = Number(slider.max);
+    const series = Array.from(plot.querySelectorAll('polyline'));
+    const scale = plot
+      .querySelector('svg.trace-lines')!
+      .getAttribute('viewBox')!
+      .split(' ')
+      .map(Number);
+    const outputs = plot.querySelectorAll('.measurement-legend b');
+    const markers = plot.querySelectorAll<HTMLElement>('.trace-marker');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function show(i: number) {
+      const stamp =
+        ((Number(start) + Number(step) * i) / 1000).toFixed(
+          Number(step) % 1 ? 4 : 3,
+        ) + ' s';
+      slider.value = String(i);
+      time.textContent = stamp;
+      const words = [stamp];
+      field.style.setProperty('--at', (i / count) * 100 + '%');
+      series.forEach((line, j) => {
+        const point = line.points.getItem(i).y;
+        const value = (-point / 10 ** Number(digits)).toFixed(Number(digits));
+        outputs[j].textContent = value;
+        markers[j].style.top = ((point - scale[1]) / scale[3]) * 100 + '%';
+        words.push((j ? 'B ' : 'A ') + value + ' ' + unit);
+      });
+      slider.setAttribute('aria-valuetext', words.join('，'));
+    }
+    let raf = 0;
+    function playing(on: boolean) {
+      button.classList.toggle('playing', on);
+      button.title = on ? '暂停采样记录' : '播放采样记录';
+      button.setAttribute('aria-label', button.title);
+    }
+    function stop() {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      playing(false);
+    }
+    button.addEventListener('click', () => {
+      if (raf) {
+        stop();
+        return;
+      }
+      const origin = Number(slider.value) >= count ? 0 : Number(slider.value);
+      let current = origin,
+        startTime = performance.now();
+      const interval = Math.max(23, Number(step));
+      playing(true);
+      show(origin);
+      const tick = (now: number) => {
+        const next = Math.min(
+          count,
+          origin + Math.floor(Math.max(0, now - startTime) / interval),
+        );
+        if (next !== current) {
+          show(next);
+          current = next;
+        }
+        if (next === count) stop();
+        else raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    slider.addEventListener('pointerdown', stop);
+    slider.addEventListener('input', () => {
+      stop();
+      show(Number(slider.value));
+    });
+    document.addEventListener('visibilitychange', stop);
+    window.addEventListener('pagehide', stop);
+    const layer = plot.querySelector('.trace-lines')!;
+    if ('IntersectionObserver' in window) {
+      let drawn = false;
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) stop();
+        else if (!drawn) {
+          drawn = true;
+          if (
+            !reduced.matches &&
+            document.documentElement.dataset.lite !== 'true' &&
+            layer.animate
+          )
+            layer.animate(
+              [
+                { clipPath: 'inset(0 100% 0 0)' },
+                { clipPath: 'inset(0 0 0 0)' },
+              ],
+              { duration: 940, easing: 'cubic-bezier(.22,.7,.3,1)' },
+            );
+        }
+      }).observe(plot);
+    }
+    show(Number(slider.value));
+  }
+</script>

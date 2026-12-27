@@ -3,7 +3,7 @@ import { contentDirectory } from '../lib/content-directory';
 import { escapeXml as xml } from '../lib/content-dates.mjs';
 export const GET: APIRoute = async ({ site }) => {
   const content = (await contentDirectory()).filter(
-    (entry) => entry.kind !== 'lab',
+    (entry) => entry.kind !== 'art',
   );
   const urls = [
     ...['/', '/lab/', '/journal/', '/docs/', '/about/', '/subscribe/'].map(
