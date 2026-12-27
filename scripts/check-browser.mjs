@@ -433,13 +433,16 @@ async function live() {
           .locator('canvas')
           .first()
           .waitFor({ state: 'visible' });
-        await page.waitForFunction(
-          () =>
-            document
-              .querySelector('.viewer-foot [role=status]')
-              ?.textContent.includes('右键平移'),
-          null,
-          { timeout: 45000 },
+        await page
+          .locator('.viewer-window[data-live-state="ready"]')
+          .waitFor({ timeout: 45000 });
+        assert.equal(
+          await viewer
+            .contentFrame()
+            .locator('#pan:not([hidden])')
+            .getAttribute('aria-pressed'),
+          'false',
+          key + ' must start in rotation mode',
         );
         if (count === 0) {
           const { checkInput, checkWindow } =

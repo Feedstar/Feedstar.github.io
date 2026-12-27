@@ -17,9 +17,12 @@ export function setupLab() {
   const stage = live.querySelector<HTMLElement>('.viewer-window')!;
   // Right clicks on the surrounding controls stay inside the workbench too.
   live.addEventListener('contextmenu', (event) => event.preventDefault());
-  live.addEventListener('mousedown', (event) => {
+  function blockSecondary(event: MouseEvent) {
     if (event.button === 2) event.preventDefault();
-  });
+  }
+  live.addEventListener('pointerdown', blockSecondary);
+  live.addEventListener('mousedown', blockSecondary);
+  live.addEventListener('auxclick', blockSecondary);
   const label = live.querySelector<HTMLElement>('[role=status]')!;
   const enlarge = live.querySelector<HTMLButtonElement>('[data-enlarge]')!;
   const exit = live.querySelector<HTMLButtonElement>('[data-close]')!;
@@ -70,6 +73,7 @@ export function setupLab() {
   function detach() {
     clearTimeout(timer);
     stage.setAttribute('aria-busy', 'false');
+    delete stage.dataset.liveState;
     stage.replaceChildren();
   }
   function close(focus = true) {
@@ -127,12 +131,13 @@ export function setupLab() {
     if (event.data?.live !== 'ready' && event.data?.live !== 'error') return;
     clearTimeout(timer);
     stage.setAttribute('aria-busy', 'false');
+    stage.dataset.liveState = event.data.live;
     label.textContent =
       event.data.live === 'error'
         ? '工作台加载中断，请检查网络和图形加速后重新开始。'
         : touch.matches
           ? '在画面上拖动可调整视角。'
-          : '左键旋转，右键平移，滚轮缩放。可拖入 XML 更换模型。';
+          : '左键旋转，Alt + 左键平移，滚轮缩放。可拖入 XML 更换模型。';
   });
   function choose(next: string) {
     variant = next;

@@ -34,9 +34,10 @@
     return;
   }
   const canvas = document.getElementById('canvas');
-  // Cancel browser defaults only. SDL needs the original button-2 mouse
-  // stream. Cancelling pointerdown or stopping propagation would break pan.
+  // Suppress page defaults inside this sandbox. Browser-level gestures (e.g.
+  // Edge Forward) can run before a page ever receives a right-button event.
   function suppressDefault(e) {
+    if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return;
     if (
       e.type === 'contextmenu' ||
       e.type === 'dragstart' ||
@@ -46,6 +47,7 @@
       e.preventDefault();
   }
   for (const type of [
+    'pointerdown',
     'mousedown',
     'mousemove',
     'mouseup',
@@ -57,10 +59,129 @@
       capture: true,
       passive: false,
     });
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button === 2 && canvas.hasPointerCapture?.(e.pointerId) === false)
-      canvas.setPointerCapture(e.pointerId);
+
+  // Studio listens to mouse events. Cancel pointerdown to avoid a second
+  // compatibility mouse stream, then deliver a single pan directly to Studio.
+  // Both left-button paths work without any physical secondary-button input.
+  const pan = document.getElementById('pan');
+  let armed = false;
+  let drag = null;
+  function arm(next) {
+    armed = next;
+    pan.setAttribute('aria-pressed', String(next));
+    canvas.classList.toggle('armed', next);
+  }
+  function sendMouse(type, e, buttons = 2) {
+    canvas.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        button: type === 'mousemove' ? 0 : 2,
+        buttons: type === 'mouseup' ? 0 : buttons,
+        clientX: e.clientX,
+        clientY: e.clientY,
+        screenX: e.screenX,
+        screenY: e.screenY,
+        movementX: e.movementX,
+        movementY: e.movementY,
+        ctrlKey: e.ctrlKey,
+        shiftKey: e.shiftKey,
+        metaKey: e.metaKey,
+      }),
+    );
+  }
+  // Studio computes drag deltas from rendered cursor positions. Separate
+  // arrival, movement and release so even a drag shorter than a frame pans.
+  function samplePan() {
+    if (!drag) return;
+    const { start, last, sent } = drag;
+    if (!sent) {
+      sendMouse('mousemove', start, 0);
+      drag.sent = start;
+      return;
+    }
+    if (!drag.down) {
+      sendMouse('mousedown', start);
+      drag.down = true;
+      return;
+    }
+    if (sent.clientX !== last.clientX || sent.clientY !== last.clientY) {
+      sendMouse('mousemove', last);
+      drag.sent = last;
+    } else if (drag.released) {
+      finish();
+    }
+  }
+  function finish() {
+    if (drag) {
+      const { last, down } = drag;
+      drag = null;
+      if (down) sendMouse('mouseup', last);
+      if (canvas.hasPointerCapture(last.pointerId))
+        canvas.releasePointerCapture(last.pointerId);
+      canvas.classList.remove('panning');
+    }
+    if (armed) arm(false);
+  }
+  // A hover after release must not overwrite a pending final position.
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      if (drag?.released && e.isTrusted && !e.buttons)
+        e.stopImmediatePropagation();
+    },
+    true,
+  );
+  pan.addEventListener('click', () => {
+    if (drag?.released) finish();
+    arm(!armed);
+    canvas.focus({ preventScroll: true });
   });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (pan.hidden) return;
+    if (drag?.released) finish();
+    const shortcut = e.button === 0 && (armed || e.altKey);
+    if (e.pointerType !== 'mouse' || (!shortcut && e.button !== 2)) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    canvas.focus({ preventScroll: true });
+    drag = { start: e, last: e, sent: null, down: false, released: false };
+    canvas.classList.add('panning');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag?.start.pointerId !== e.pointerId || drag.released) return;
+    e.preventDefault();
+    if (!(e.buttons & drag.start.buttons)) return finish();
+    drag.last = e;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (drag?.start.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    drag.last = e;
+    drag.released = true;
+    canvas.classList.remove('panning');
+    if (armed) arm(false);
+  });
+  for (const type of ['pointercancel', 'lostpointercapture'])
+    canvas.addEventListener(type, (e) => {
+      if (drag?.start.pointerId === e.pointerId && !drag.released) finish();
+    });
+  window.addEventListener('blur', finish);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) finish();
+  });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && (armed || drag)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        finish();
+      }
+    },
+    true,
+  );
 
   const message = (state) =>
     parent.postMessage({ live: state }, location.origin);
@@ -73,6 +194,8 @@
   function fail() {
     if (stopped) return;
     say('工作台加载中断，请检查网络和浏览器图形加速后重试。');
+    finish();
+    pan.hidden = true;
     stopped = true;
     message('error');
   }
@@ -126,9 +249,11 @@
     try {
       const action = pending.shift();
       if (action) await action();
+      samplePan();
       await studio.renderFrame();
       if (!ready) {
         ready = true;
+        pan.hidden = false;
         say('');
         message('ready');
       }
