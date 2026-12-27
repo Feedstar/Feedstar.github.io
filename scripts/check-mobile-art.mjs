@@ -80,6 +80,15 @@ async function covers({ page, visit, touch, worldNames }) {
         'none',
         'Keep the layout label clear of the interaction hint',
       );
+      await page.waitForFunction(() => {
+        const header = document.querySelector('.site-header.is-scrolled');
+        if (!header) return false;
+        const style = getComputedStyle(header);
+        return (
+          !style.backgroundColor.startsWith('rgba') &&
+          style.backdropFilter === 'none'
+        );
+      });
       const box = await first.boundingBox();
       const x = box.x + 0.35 * box.width,
         y = box.y + box.height * 0.55;

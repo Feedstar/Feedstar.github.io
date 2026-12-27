@@ -27,6 +27,7 @@ export function setupLab() {
   const mobile = live.querySelector<HTMLElement>('.mobile-view')!;
   const sides = mobile.querySelectorAll<HTMLButtonElement>('[data-side]');
   const help = root.querySelector<HTMLElement>('.launch-info')!;
+  const touch = matchMedia('(pointer: coarse)');
   const xml = root.querySelector<HTMLAnchorElement>('[data-xml]')!;
   let variant =
     new URL(location.href).searchParams.get('case') === 'b' ? 'b' : 'a';
@@ -127,9 +128,11 @@ export function setupLab() {
     clearTimeout(timer);
     stage.setAttribute('aria-busy', 'false');
     label.textContent =
-      event.data.live === 'ready'
-        ? '左键旋转，右键平移，滚轮缩放。可拖入 XML 更换模型。'
-        : '工作台加载中断，请检查网络和图形加速后重新开始。';
+      event.data.live === 'error'
+        ? '工作台加载中断，请检查网络和图形加速后重新开始。'
+        : touch.matches
+          ? '在画面上拖动可调整视角。'
+          : '左键旋转，右键平移，滚轮缩放。可拖入 XML 更换模型。';
   });
   function choose(next: string) {
     variant = next;

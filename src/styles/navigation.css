@@ -17,8 +17,18 @@
 .site-header:is(.is-scrolled, .menu-open, .prefs-open) {
   height: min(var(--header-height), 68px);
   border-color: var(--line);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--bg);
+}
+/* Keep scrolling canvases and the Live launcher out of the mobile header.
+   In lightweight mode the blur is disabled, so the backing must be opaque. */
+@media (min-width: 741px) and (pointer: fine) {
+  @supports (backdrop-filter: blur(12px)) {
+    :where(html:not([data-lite='true']))
+      .site-header:is(.is-scrolled, .menu-open, .prefs-open) {
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+    }
+  }
 }
 .brand {
   display: inline-flex;
