@@ -223,7 +223,7 @@ const Subhead = home ? 'h3' : 'h2';
                 : home && kind === 'journal'
                   ? '(max-width: 600px) 90vw, (max-width: 980px) 44vw, 22vw'
                   : !home && kind === 'journal'
-                    ? '200px'
+                    ? '(max-width: 1360px) 200px, 256px'
                     : undefined
             }
           />

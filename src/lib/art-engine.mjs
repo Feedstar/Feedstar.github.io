@@ -157,8 +157,13 @@ export async function createGallery(canvas, full = false) {
      c*=trim;
      frag=vec4(c,.18+.6*trim*lit);
    }else{
+     // A nearly edge-on petal can interpolate a little beyond the mesh.
+     // pow(negative, 7.) is undefined in GLSL. Even one NaN in the float
+     // target spreads into a dark rectangle through all four bloom passes.
+     u=sat(u);
+     v=sat(v);
      float rip=abs(sin(65.*v+1.3*sin(u*7.+T*.55+id)));
-     float ribs=pow(1.-rip,3.);
+     float ribs=pow(sat(1.-rip),3.);
      float silk=sq(sin(pi*v));
      float shine=pow(sat(.5+.5*dot(refl,normalize(vec3(-.65,.45,.55)))),15.);
      float back=pow(sat(.5+.5*dot(refl,normalize(vec3(.8,-.5,.45)))),8.);

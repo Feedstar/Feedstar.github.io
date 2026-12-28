@@ -15,6 +15,9 @@ export class Track {
   rate = 12;
   swing = 0;
   angular = 0;
+  curl = 0;
+  curlSpeed = 0;
+  cruise = 0;
   hold = false;
   idle = 0;
   constructor(friction = 5.1) {
@@ -24,12 +27,12 @@ export class Track {
     this.hold = true;
     this.idle = 0;
     this.target = null;
-    this.velocity = 0;
+    this.velocity = this.cruise = 0;
   }
   stop() {
     this.hold = false;
     this.target = null;
-    this.velocity = this.angular = 0;
+    this.velocity = this.angular = this.curlSpeed = this.cruise = 0;
   }
   move(dx, dt) {
     const speed = clamp(dx / dt, -10, 10);
@@ -48,16 +51,17 @@ export class Track {
     }
   }
   seek(target, instant = false, rate = 12) {
+    this.cruise = 0;
     this.rate = rate;
     this.target = target;
     if (instant) {
       this.position = target;
       this.target = null;
       this.velocity = 0;
-      this.angular = this.swing = 0;
+      this.angular = this.swing = this.curl = this.curlSpeed = 0;
     }
   }
-  tick(dt, pendulum = false) {
+  tick(dt, pendulum = false, drive = 0) {
     if (this.hold) {
       this.idle += dt;
       if (this.idle > 0.055) this.velocity *= Math.exp(-dt * 22);
@@ -79,24 +83,43 @@ export class Track {
         this.position += (this.velocity * (1 - decay)) / this.friction;
         this.velocity *= decay;
         if (Math.abs(this.velocity) < 0.003) this.velocity = 0;
+      } else if (drive || this.cruise) {
+        // Integrate a continuous belt independently of the fling. Braking
+        // on a link takes just a few pixels, with a gentler return to speed.
+        const rate = drive ? 6 : 22;
+        const speed = damp(this.cruise, drive, rate, dt);
+        this.position += drive * dt + (this.cruise - speed) / rate;
+        this.cruise = Math.abs(speed - drive) < 0.0001 ? drive : speed;
       }
     }
     if (pendulum) {
-      const deflection = clamp(-this.velocity * 2.25, -12, 12);
+      // Two damped modes. The clip turns first and the free end sweeps
+      // past it on braking or reversal. Small substeps also cover slow frames.
+      const deflection = clamp(-(this.velocity + this.cruise) * 1.1, -5, 5);
       for (let left = dt; left > 0; left -= 1 / 120) {
         const h = Math.min(1 / 120, left);
         this.angular +=
-          ((deflection - this.swing) * 126 - this.angular * 10) * h;
+          ((deflection - this.swing) * 100 - this.angular * 10) * h;
         this.swing += this.angular * h;
+        this.curlSpeed +=
+          ((-this.swing / 5 - this.curl) * 100 - this.curlSpeed * 10) * h;
+        this.curl += this.curlSpeed * h;
       }
       if (Math.abs(this.swing) < 0.002 && Math.abs(this.angular) < 0.02)
         this.swing = this.angular = 0;
+      if (Math.abs(this.curl) < 0.0005 && Math.abs(this.curlSpeed) < 0.005)
+        this.curl = this.curlSpeed = 0;
     }
     return (
       this.hold ||
+      this.cruise !== 0 ||
       this.target !== null ||
       this.velocity !== 0 ||
-      (pendulum && (this.swing !== 0 || this.angular !== 0))
+      (pendulum &&
+        (this.swing !== 0 ||
+          this.angular !== 0 ||
+          this.curl !== 0 ||
+          this.curlSpeed !== 0))
     );
   }
 }

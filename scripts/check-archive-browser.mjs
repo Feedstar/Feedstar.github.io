@@ -50,6 +50,79 @@ const back = page.locator('[data-step="-1"]').first();
 const x = (locator) =>
   locator.evaluate((el) => el.getBoundingClientRect().left);
 const current = page.locator('.entry[data-current]');
+// Inspect translation, not the changing angle of a note swinging in place.
+const offsets = () =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.track-control:not([hidden])')].map(
+      ({ dataset: { track } }) => {
+        const el = document.querySelector('.entry[data-row="' + track + '"]');
+        return new DOMMatrix(getComputedStyle(el).transform).m41;
+      },
+    ),
+  );
+// Read the actual lower edge in canvas space. Translating or rotating a
+// rigid card cannot change this profile.
+const paperEdge = () =>
+  page
+    .locator('.entry')
+    .first()
+    .locator('.leaf')
+    .evaluate((canvas) => {
+      const ctx = canvas.getContext('2d');
+      const { width, height } = canvas;
+      return [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((x) => {
+        const col = ctx.getImageData(Math.round(width * x), 0, 1, height).data;
+        let y = height - 1;
+        while (y > 0 && col[4 * y + 3] < 128) y--;
+        return y;
+      });
+    });
+async function checkTransport(kind) {
+  let edge;
+  if (kind === 'journal') {
+    await page.locator('.entry').first().locator('.leaf').waitFor();
+    edge = await paperEdge();
+    assert(
+      Math.min(...edge) > 140 && Math.max(...edge) - Math.min(...edge) >= 3,
+      'Lifted paper corners',
+    );
+  }
+  const start = await offsets();
+  await page.waitForTimeout(620);
+  const moved = await offsets();
+  if (edge)
+    assert.notDeepEqual(await paperEdge(), edge, 'Paper flexes as it moves');
+  assert.equal(start.length, kind === 'journal' ? 3 : 1);
+  for (const [i, at] of start.entries())
+    assert(
+      (moved[i] - at) * (i === 1 ? 1 : -1) > 4,
+      kind + ' track ' + i + ' should travel immediately',
+    );
+  const centre = page.locator('.entry').first();
+  await page.mouse.move(
+    ...(await centre.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    })),
+  );
+  await page.waitForTimeout(350);
+  const resting = await offsets();
+  await page.waitForTimeout(310);
+  const whileReading = await offsets();
+  assert(Math.abs(resting[0] - whileReading[0]) < 0.5, kind + ' hover brake');
+  for (const row of [1, 2].slice(0, start.length - 1))
+    assert(Math.abs(resting[row] - whileReading[row]) > 2, 'independent rows');
+  await page.mouse.move(1, 1);
+  await page.waitForFunction(
+    (x) =>
+      new DOMMatrix(
+        getComputedStyle(document.querySelector('.entry')).transform,
+      ).m41 <
+      x - 5,
+    whileReading[0],
+    { timeout: 1800 },
+  );
+}
 try {
   console.log(
     moz ? 'Firefox' : process.env.BROWSER_CHANNEL || 'Chrome',
@@ -61,6 +134,7 @@ try {
   for (const kind of ['lab', 'journal', 'docs']) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await visit(kind);
+    if (kind !== 'docs') await checkTransport(kind);
     if (kind === 'lab') {
       const first = await current.getAttribute('data-id');
       await page.waitForFunction(

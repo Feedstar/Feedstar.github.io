@@ -6,6 +6,7 @@ import {
   Track,
   wrap,
 } from './motion.mjs';
+import { paperSheet } from './paper.mjs';
 
 const { abs, sin, cos, round, min, max } = Math;
 const pixels = (x) => x.toFixed(2) + 'px';
@@ -31,7 +32,7 @@ function printTraces(link, i) {
     );
     svg.append(path);
   }
-  link.append(svg);
+  link.querySelector('.entry-info').append(svg);
 }
 
 function drawStrings(stage, lines, width, height, sag) {
@@ -63,12 +64,7 @@ export function lineScene(root, stage, lab, select) {
   const labels = new Map(
     links.map((link) => [link, link.querySelector('.entry-info')]),
   );
-  const ordinal = new Map(
-    links.map((link) => [
-      link,
-      Number(link.querySelector('.exhibit').dataset.ordinal),
-    ]),
-  );
+  const sheets = new Map();
   let lines = [],
     width,
     unit,
@@ -76,10 +72,23 @@ export function lineScene(root, stage, lab, select) {
     sag,
     station,
     railHeight,
-    elapsed = 0,
-    next = 4.2,
     activeIndex = -1;
-  if (!lab) links.forEach(printTraces);
+  if (!lab) {
+    const watch =
+      window.IntersectionObserver &&
+      new IntersectionObserver(
+        (records) => {
+          for (const entry of records)
+            sheets.get(entry.target).observe(entry.isIntersecting);
+        },
+        { rootMargin: '40px' },
+      );
+    links.forEach((link, i) => {
+      printTraces(link, i);
+      sheets.set(link, paperSheet(link));
+      watch?.observe(link);
+    });
+  }
 
   function reset(items) {
     const count = lab ? 1 : lineCount(items.length);
@@ -91,13 +100,19 @@ export function lineScene(root, stage, lab, select) {
       const track = new Track(lab ? 5.42 : 4.05);
       if (!lab && (row === 1 || entries.length === 2)) track.position = 0.5;
       for (const link of entries) link.dataset.row = row;
-      return { track, entries };
+      return {
+        track,
+        entries,
+        elapsed: 0,
+        rest: 0,
+        frozen: false,
+        speed: lab ? 1 / 5.45 : [0.146, -0.116, 0.133][row],
+      };
     });
     for (const [i, container] of controls.entries()) {
       container.hidden = !(lines[i]?.entries.length > 1);
     }
     activeIndex = -1;
-    next = elapsed + 4.2;
     resize();
   }
   function resize() {
@@ -123,9 +138,22 @@ export function lineScene(root, stage, lab, select) {
         : clamp(width * 0.161, 180, 256);
       unit = cardWidth * (compact ? 1.15 : 1.21);
       sag = clamp(width * 0.025, 14, 43);
-      span = round(cardWidth * 0.555) + (compact ? 106 : 110) + sag + 31;
       stage.style.setProperty('--paper-width', pixels(cardWidth));
+      // Measure once per layout so long titles, font substitution and
+      // text zoom all leave space for the lifted corners.
+      const small = width <= 720;
+      const titleHeight = max(
+        64,
+        ...Array.from(labels.values(), (label) => label.offsetHeight),
+      );
+      const height = Math.ceil(
+        cardWidth * 0.515 + (small ? 15 : 19) + titleHeight + 34,
+      );
+      span = height + sag + 31;
+      stage.style.setProperty('--paper-height', pixels(height));
       stage.style.setProperty('--length', pixels(span * lines.length + 23));
+      for (const sheet of sheets.values())
+        sheet.resize(cardWidth, height, small);
       drawStrings(stage, lines, width, span, sag);
       for (const [i, control] of controls.entries())
         control.style.top = pixels((i + 0.53) * span);
@@ -139,37 +167,34 @@ export function lineScene(root, stage, lab, select) {
         : clamp(Math.floor(y / span), 0, lines.length - 1);
     return lines[index];
   }
-  function draw(dt, run, wait, reduced) {
+  function draw(dt, run, wait, reduced, hover, focus) {
     let moving = false;
-    if (run && !wait) elapsed += dt;
     for (const [row, line] of lines.entries()) {
       const { entries, track } = line;
       const n = entries.length;
       if (!n) continue;
-      if (
-        lab &&
-        run &&
-        !wait &&
-        n > 1 &&
-        elapsed > next &&
-        !track.hold &&
-        track.target === null
-      ) {
-        track.seek(round(track.position) + 1, false, 5.85);
-        next = elapsed + 5.45;
-      }
-      const active = track.tick(dt, !lab && !reduced);
-      moving = active || moving;
+      if (line.frozen && !run && dt > 0) continue;
+      if (run) line.frozen = false;
+      const reading = lab
+        ? wait
+        : entries.includes(hover) || entries.includes(focus);
+      if (run && !reading) line.elapsed += dt;
+      line.rest = max(0, line.rest - dt);
+      const auto = run && !reading && n > 1 && !line.rest;
+      const active = track.tick(dt, !lab && !reduced, auto ? line.speed : 0);
+      moving = active || moving || (run && line.rest > 0);
       if (
         dt > 0 &&
         !active &&
-        (lab || wait || !run) &&
+        (lab || reading || !run) &&
         line.at === track.position &&
-        line.angle === track.swing
+        line.angle === track.swing &&
+        line.bend === track.curl
       )
         continue;
       line.at = track.position;
       line.angle = track.swing;
+      line.bend = track.curl;
       if (lab) {
         const idx = wrap(round(track.position), n);
         if (idx !== activeIndex) {
@@ -194,6 +219,7 @@ export function lineScene(root, stage, lab, select) {
         if (abs(x) > half + unit * 0.64) {
           if (!link.hasAttribute('data-out')) {
             link.setAttribute('data-out', '');
+            sheets.get(link)?.hide();
             link.style.transform = 'translate3d(-200vw,0,0)';
           }
           continue;
@@ -220,16 +246,16 @@ export function lineScene(root, stage, lab, select) {
             opacity * (0.57 + 0.43 * Math.exp(-0.68 * d * d)),
           );
         } else {
-          const k = ordinal.get(link);
+          const sheet = sheets.get(link);
+          const k = sheet.index;
           const f = 1 - (x / half) ** 2;
           const wave = sin(k * 2.36);
           y = row * span + 24 + sag * f;
           turn =
-            3.2 * wave +
-            1.35 * cos(k * 5) +
-            1.65 * sin(0.98 * elapsed + k) +
-            track.swing * (1 + 0.19 * sin(k)) +
-            (0.55 * track.angular) / 12;
+            2.35 * wave +
+            0.85 * cos(k * 5) +
+            1.12 * sin(0.98 * line.elapsed + k) +
+            track.swing * (0.68 + 0.09 * sin(k));
           link.style.transform =
             'translate3d(' +
             pixels(x + half) +
@@ -239,6 +265,11 @@ export function lineScene(root, stage, lab, select) {
             turn.toFixed(2) +
             'deg)';
           link.style.opacity = String(opacity);
+          sheet.draw(
+            line.elapsed,
+            track,
+            dt === 0 || (!active && (reading || !run)),
+          );
         }
         link.style.pointerEvents = opacity < 0.13 ? 'none' : '';
       }
@@ -255,31 +286,39 @@ export function lineScene(root, stage, lab, select) {
       track.position + nearest(i - track.position, entries.length),
       instant,
     );
-    next = elapsed + 4.55;
+    line.frozen = false;
+    line.rest = 2;
   }
   function step(index, amount, instant) {
     const line = lines[index];
     if (!line || line.entries.length === 1) return;
     const { entries, track } = line;
     const position = track.target ?? track.position;
-    const target =
-      amount > 0
+    const target = lab
+      ? round(position) + amount
+      : amount > 0
         ? Math.floor(position + 0.025) + 1
         : Math.ceil(position - 0.025) - 1;
     track.seek(target, instant);
-    next = elapsed + 4.55;
+    line.frozen = false;
+    line.rest = 2;
     return entries[wrap(target, entries.length)];
   }
   return {
     draw,
+    hide() {
+      for (const sheet of sheets.values()) sheet.hide();
+    },
     reset,
     resize,
     center,
     step,
     stop(reduced) {
-      for (const { track } of lines) {
+      for (const line of lines) {
+        const { track } = line;
+        line.frozen = true;
         track.stop();
-        if (reduced) track.swing = 0;
+        if (reduced) track.swing = track.curl = 0;
       }
     },
     index: (link) => Number(link.dataset.row),
@@ -287,6 +326,7 @@ export function lineScene(root, stage, lab, select) {
       const row = rowAt(x, y, link);
       if (!row || row.entries.length < 2) return;
       const { track } = row;
+      row.frozen = false;
       track.grab();
       return {
         move(dx, dy, dt) {
@@ -294,8 +334,9 @@ export function lineScene(root, stage, lab, select) {
         },
         release(idle, reduced) {
           track.release(idle, lab || reduced, reduced);
-          if (reduced) track.swing = track.angular = 0;
-          next = elapsed + 4.55;
+          if (reduced)
+            track.swing = track.angular = track.curl = track.curlSpeed = 0;
+          row.rest = 2;
         },
       };
     },

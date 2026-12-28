@@ -3,6 +3,7 @@
 .scene-foot,
 .archive .assembly,
 .clasp,
+.leaf,
 .archive .star,
 .ink-trace,
 .archive:not(.featured):not([data-scene]) .archive-tools {
@@ -279,8 +280,7 @@
 [data-scene]:is([data-paused='true'], [data-suspended]) * {
   animation-play-state: paused !important;
 }
-[data-scene='lab'][data-layout='gallery'] .archive-items,
-[data-scene='journal'][data-layout='gallery'] .archive-items {
+[data-scene='lab'][data-layout='gallery'] .archive-items {
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -584,6 +584,22 @@
   height: var(--length, 900px);
   flex-grow: 0;
 }
+/* Only shade the two ends. A mask spanning the full moving stack would
+   require compositing the whole sheet collection into one large surface. */
+[data-scene='journal'][data-layout='gallery'] .scene-viewport::before,
+[data-scene='journal'][data-layout='gallery'] .scene-viewport::after {
+  content: '';
+  position: absolute;
+  z-index: 100;
+  inset: 0 auto 0 0;
+  width: 13%;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+[data-scene='journal'][data-layout='gallery'] .scene-viewport::after {
+  inset-inline: auto 0;
+  transform: scaleX(-1);
+}
 [data-scene='journal'][data-layout='gallery'] .scene-foot {
   margin-top: auto;
 }
@@ -592,6 +608,7 @@
   content: '';
   inset: 0;
   z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 20% 80%, transparent);
   background: radial-gradient(
     ellipse at 30% 60%,
     color-mix(in srgb, var(--secondary) 7%, transparent),
@@ -617,7 +634,7 @@
   --binding: #303339;
   width: var(--paper-width);
   color: var(--ink);
-  height: calc(var(--paper-width) * 0.555 + 110px);
+  height: var(--paper-height);
   padding: 19px 15px 13px;
   border-radius: 2px;
   background:
@@ -630,9 +647,7 @@
     inset 0 1px 2px #fff9;
   transform-origin: 50% -7px;
   margin-top: 6px;
-  transition:
-    scale 0.33s var(--ease-out),
-    box-shadow 0.35s var(--ease-out);
+  transition: scale 0.23s var(--ease-out);
 }
 [data-scene='journal'][data-layout='gallery'] .entry:before {
   content: '';
@@ -746,6 +761,7 @@
 }
 [data-scene='journal'][data-layout='gallery'] .entry .entry-info {
   padding-top: 10px;
+  transform-origin: 50% 34px;
 }
 [data-scene='journal'][data-layout='gallery'] .entry-meta {
   color: color-mix(in srgb, var(--ink) 84%, transparent);
@@ -772,15 +788,15 @@
   text-wrap: pretty;
 }
 [data-scene='journal'][data-layout='gallery']
-  .entry:is(:hover, :focus-visible)
+  .entry:is([data-reading], :focus-visible)
   h2 {
   color: var(--drawing);
 }
-[data-scene='journal'] .ink-trace {
+[data-scene='journal'][data-layout='gallery'] .ink-trace {
   display: block;
   position: absolute;
-  right: 14px;
-  top: calc(var(--paper-width) * 0.515 + 28px);
+  right: 0;
+  top: 9px;
   width: 43px;
   fill: none;
   stroke: var(--drawing);
@@ -791,15 +807,39 @@
   stroke-width: 1.8;
   opacity: 0.64;
 }
+@media screen {
+  [data-scene='journal'][data-layout='gallery'] .entry[data-paged] {
+    background: none;
+    box-shadow: none;
+  }
+  [data-scene='journal'][data-layout='gallery']
+    .entry[data-paged]
+    :is(.exhibit, .photo) {
+    visibility: hidden;
+  }
+  [data-scene='journal'][data-layout='gallery'] .entry[data-paged]::before,
+  [data-scene='journal'][data-layout='gallery'] .entry[data-paged]::after {
+    display: none;
+  }
+  [data-scene='journal'][data-layout='gallery']
+    .entry[data-paged]
+    :is(.entry-info, .leaf) {
+    will-change: transform;
+  }
+  [data-scene='journal'][data-layout='gallery'] .entry[data-paged] .leaf {
+    position: absolute;
+    display: block;
+    inset: 0 auto auto -20%;
+    width: 140%;
+    height: 104%;
+    pointer-events: none;
+  }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-scene='journal'][data-layout='gallery']:not([data-dragging])
-    .entry:is(:hover, :focus-visible) {
-    scale: 1.074;
+    .entry:is([data-reading], :focus-visible) {
+    scale: 1.048;
     z-index: 5;
-    box-shadow:
-      2px 35px 40px -19px #0009,
-      0 16px 22px -5px #0005,
-      inset 0 1px 2px #fffa;
   }
 }
 
@@ -1159,8 +1199,6 @@
     font-size: 10px;
   }
   [data-scene='journal'][data-layout='gallery'] .ink-trace {
-    right: 10px;
-    top: calc(var(--paper-width) * 0.515 + 25px);
     width: 30px;
   }
   .track-control button,
@@ -1237,6 +1275,8 @@
   }
   [data-scene]
     :is(.landscape, .scene-foot, .exhibit, .clasp, .ink-trace, .star),
+  [data-scene] .scene-viewport::before,
+  [data-scene] .scene-viewport::after,
   [data-scene] .entry::before,
   [data-scene] .entry::after {
     display: none !important;

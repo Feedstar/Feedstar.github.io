@@ -23,6 +23,7 @@ function setup(root) {
     last = 0,
     blocked = 0,
     hover,
+    readingCaption = false,
     gesture;
   let links = all,
     selected,
@@ -47,6 +48,13 @@ function setup(root) {
     selectedIndex = index;
     if (!hover) show(link, index);
   }
+  function setHover(link) {
+    if (kind === 'journal') {
+      hover?.removeAttribute('data-reading');
+      link?.setAttribute('data-reading', '');
+    }
+    hover = link;
+  }
   const scene =
     kind === 'docs'
       ? starsScene(root, viewport, select)
@@ -61,13 +69,14 @@ function setup(root) {
     if (!onscreen || covered || !gallery()) return;
     const dt = last ? Math.min(0.058, (now - last) * 0.001) : 0.016;
     last = now;
+    const focus = document.activeElement?.matches(
+      '.entry:focus-visible,.scene-current',
+    )
+      ? document.activeElement
+      : null;
     const waiting =
-      gesture ||
-      wheel ||
-      hover ||
-      now < blocked ||
-      document.activeElement?.matches('.entry:focus-visible,.scene-current');
-    const active = scene.draw(dt, !paused, waiting, reduced);
+      gesture || wheel || hover || readingCaption || now < blocked || focus;
+    const active = scene.draw(dt, !paused, waiting, reduced, hover, focus);
     if (active || (!paused && !waiting)) wake();
     else {
       last = 0;
@@ -113,7 +122,9 @@ function setup(root) {
     end();
     finishWheel();
     blocked = 0;
-    hover = undefined;
+    setHover();
+    readingCaption = false;
+    scene.hide?.();
     for (const link of all) {
       link.querySelector('.entry-info').removeAttribute('style');
       link.removeAttribute('data-current');
@@ -169,7 +180,7 @@ function setup(root) {
     });
 
   function step(index, delta, focus = false) {
-    hover = undefined;
+    setHover();
     finishWheel();
     blocked = performance.now() + 3200;
     const target = scene.step(index, delta, reduced);
@@ -192,6 +203,13 @@ function setup(root) {
     playback();
   });
   caption?.addEventListener('blur', wake);
+  caption?.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') readingCaption = true;
+  });
+  caption?.addEventListener('pointerleave', () => {
+    readingCaption = false;
+    wake();
+  });
 
   for (const link of all) {
     link.addEventListener('blur', wake);
@@ -210,14 +228,25 @@ function setup(root) {
         step(scene.index(link), e.key === 'ArrowLeft' ? -1 : 1, true);
       }
     });
-    link.addEventListener('pointerenter', (e) => {
-      if (!gallery() || e.pointerType === 'touch' || gesture) return;
-      hover = link;
-      show(link, links.indexOf(link));
-    });
+    // Passing under a parked cursor must not stop an entire conveyor.
+    link.addEventListener(
+      kind === 'docs' ? 'pointerenter' : 'pointermove',
+      (e) => {
+        if (
+          !gallery() ||
+          e.pointerType === 'touch' ||
+          gesture ||
+          hover === link
+        )
+          return;
+        setHover(link);
+        show(link, links.indexOf(link));
+        wake();
+      },
+    );
     link.addEventListener('pointerleave', () => {
       if (hover !== link) return;
-      hover = undefined;
+      setHover();
       show(selected, selectedIndex);
       wake();
     });
@@ -271,7 +300,7 @@ function setup(root) {
         )
           return end();
         gesture.active = true;
-        hover = undefined;
+        setHover();
         show(selected, selectedIndex);
         viewport.setPointerCapture(e.pointerId);
         root.setAttribute('data-dragging', '');
@@ -346,7 +375,7 @@ function setup(root) {
       }
       if (!wheel) return;
       e.preventDefault();
-      hover = undefined;
+      setHover();
       wheel.move(
         -dx *
           (e.deltaMode === 1

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { bodies, assignStars, starGroup } from '../src/lib/archive/sky.mjs';
+import { pageShape } from '../src/lib/archive/paper.mjs';
 import {
   Track,
   nearest,
@@ -72,7 +73,60 @@ function coast(hz) {
   return [speed, stop];
 }
 const reference = coast(60);
+function travel(hz) {
+  const belt = new Track();
+  for (let i = 0; i < hz * 3; i++) belt.tick(1 / hz, false, 0.2);
+  const at = belt.position;
+  assert(at > 0.56 && at < 0.6);
+  for (let i = 0; i < hz; i++) belt.tick(1 / hz);
+  assert(belt.position - at < 0.01 && belt.cruise === 0);
+  belt.tick(1 / hz, false, -0.15);
+  const before = belt.position;
+  belt.grab();
+  for (let i = 0; i < hz; i++) belt.tick(1 / hz, true, -0.15);
+  assert.equal(belt.position, before);
+  return at;
+}
+const cruise = travel(60);
+// The clip leads the motion. The free edge catches up after braking,
+// even though no more input events are arriving.
+for (const sign of [-1, 1]) {
+  const sheet = new Track(4.05);
+  sheet.grab();
+  for (let i = 0; i < 14; i++) {
+    sheet.move(sign * 0.1, 1 / 60);
+    sheet.tick(1 / 60, true);
+  }
+  assert(sheet.swing * sign < -4 && Math.abs(sheet.curl) < 0.5);
+  sheet.release(0, false);
+  for (let i = 0; i < 15; i++) sheet.tick(1 / 60, true);
+  assert(sheet.angular * sign > 0 && sheet.curl * sign > 1);
+  for (let i = 0; i < 300; i++) sheet.tick(1 / 60, true);
+  assert.equal(sheet.tick(1 / 60, true), false);
+  assert.equal(sheet.curl, 0);
+}
+for (let i = 0; i < 30; i++) {
+  for (const bend of [-1.25, 0, 1.25]) {
+    const { x, y } = pageShape(i, i * 0.37, -4.8 * bend, bend);
+    assert.equal(x(0.5, 0), 0.5);
+    assert.equal(y(0.5, 0), 0);
+    if (bend) assert((x(0.5, 1) - 0.5) * Math.sign(bend) > 0.08);
+    assert(
+      (y(0, 1) + y(1, 1)) / 2 < y(0.5, 1),
+      'The loose corners should lift',
+    );
+    for (let u = 0; u <= 1; u += 1 / 16)
+      for (let v = 0; v <= 1; v += 1 / 16) {
+        assert(
+          x(u, v) >= -0.2 && x(u, v) <= 1.2 && y(u, v) >= 0 && y(u, v) <= 1.04,
+        );
+        if (u > 0) assert(x(u, v) > x(u - 1 / 16, v));
+        if (v > 0) assert(y(u, v) > y(u, v - 1 / 16));
+      }
+  }
+}
 for (const hz of [30, 90, 120, 144]) {
+  assert(Math.abs(travel(hz) - cruise) < 0.0001);
   const result = coast(hz);
   assert(result.every((v, i) => Math.abs(v - reference[i]) < 0.0001));
 }
@@ -155,7 +209,7 @@ for (const [w, h, width, height] of [
   }
 }
 console.log(
-  'PASS: balanced stellar assignment, wrap, inertial motion and',
+  'PASS: balanced stellar assignment, wrap, inertial motion, paper flex and',
   samples,
   'sphere projections.',
 );

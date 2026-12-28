@@ -2,9 +2,43 @@
 // Sample the visible 2D surface independently of the renderer, including the
 // mobile RGBA path and the no-worker fallback.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import traces from '../src/data/curves.json' with { type: 'json' };
+
+// Two idle poses where a single invalid petal sample used to spread through
+// four bloom passes. The patch takes on the background colour, not pure black.
+export async function checkPetals(page) {
+  const files = await readdir(new URL('../dist/_astro/', import.meta.url));
+  const engine = files.find((name) => /^art-engine\..+\.js$/.test(name));
+  assert(engine);
+  const samples = await page.evaluate(async (url) => {
+    const { createGallery } = await import(url);
+    const canvas = document.createElement('canvas');
+    const art = await createGallery(canvas, true);
+    const gl = canvas.getContext('webgl2');
+    const pixels = new Uint8Array(256 * 256 * 4);
+    const patches = [];
+    art.resize(1144);
+    for (const t of [5.595025, 6.6199]) {
+      art.draw(1, t, 0.47);
+      gl.readPixels(444, 444, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      if (gl.getError() || gl.isContextLost()) throw Error('Petal readback');
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i] <= 11 && pixels[i + 1] <= 18 && pixels[i + 2] <= 22)
+          count++;
+      patches.push(count);
+    }
+    art.release();
+    return patches;
+  }, '/_astro/' + engine);
+  assert.deepEqual(
+    samples,
+    [0, 0],
+    'Missing light in the centre of Tidal Bloom',
+  );
+}
 
 export async function checkScenes({
   page,
@@ -109,6 +143,7 @@ export async function checkScenes({
   };
   await visit('/');
   await visible('.gallery.is-live');
+  await checkPetals(page);
   for (const world of worldNames) {
     for (const bg of ['ink', 'paper']) {
       await switchTo(world, bg);
@@ -334,13 +369,35 @@ export async function checkScenes({
           }),
         ),
       );
+    } else if (url === '/journal/') {
+      // The print is drawn on a flexible 2D sheet, including without WebGL.
+      const leaf = '.entry:not([data-out])[data-paged] .leaf';
+      await visible(leaf);
+      const print = await page
+        .locator(leaf)
+        .first()
+        .evaluate(async (canvas) => {
+          await canvas.closest('.entry').querySelector('.photo img').decode();
+          const { width: w, height: h } = canvas;
+          const ctx = canvas.getContext('2d');
+          const pixels = ctx.getImageData(
+            w * 0.3,
+            h * 0.15,
+            w * 0.4,
+            h * 0.22,
+          ).data;
+          let low = 255,
+            high = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            low = Math.min(low, pixels[i + 1]);
+            high = Math.max(high, pixels[i + 1]);
+          }
+          return high - low;
+        });
+      assert(print > 35, 'No photograph painted on the note without WebGL');
     } else {
       const selector =
-        url === '/'
-          ? '.static-frame'
-          : url === '/lab/'
-            ? '.entry[data-current] .assembly img'
-            : '.entry:not([data-out]) .photo img';
+        url === '/' ? '.static-frame' : '.entry[data-current] .assembly img';
       await visible(selector);
       await page
         .locator(selector)
