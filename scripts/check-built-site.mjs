@@ -4,6 +4,7 @@ import { paths, makeLiveModel } from '../src/lib/live-models.mjs';
 import { readingFigures } from '../src/lib/reading-figures.mjs';
 import assert from 'node:assert/strict';
 import { searchEntries } from '../src/lib/search.mjs';
+import { assignStars } from '../src/lib/archive/sky.mjs';
 const root = new URL('../dist/', import.meta.url);
 const read = (name) => fs.readFileSync(new URL(name, root), 'utf8');
 const index = JSON.parse(read('search-index.json'));
@@ -79,8 +80,44 @@ assert.deepEqual(
   articleLinks(main('index.html').split('id="writing"')[1], 'journal'),
   journalURLs.slice(-4).reverse(),
 );
-for (const kind of ['lab', 'docs', 'journal'])
-  assert.match(main(kind + '/index.html'), /class="vignette"/);
+for (const kind of ['lab', 'docs', 'journal']) {
+  const gallery = main(kind + '/index.html');
+  assert.ok(gallery.includes('data-stage="' + kind + '"'));
+  assert.ok(gallery.includes('class="scene-viewport"'));
+  assert.equal(
+    (gallery.match(/data-track="/g) || []).length,
+    kind === 'journal' ? 3 : 1,
+  );
+  assert.doesNotMatch(gallery, /class="vignette\b|\/art\/stages\/prisms-/);
+  assert.deepEqual(
+    articleLinks(gallery, kind),
+    byKind(kind).map((entry) => entry.url),
+  );
+}
+const stars = Array.from(
+  main('docs/index.html').matchAll(/data-star="([a-z]+)"/g),
+  (m) => m[1],
+);
+assert.deepEqual(
+  stars,
+  assignStars(orderedDocs.map((doc) => doc.id.split(':')[1])),
+);
+for (const [i, star] of stars.entries()) {
+  const image = 'art/sky/' + star + '.webp';
+  assert(fs.existsSync(new URL(image, root)));
+  assert(main('search/index.html').includes('/art/sky/' + star + '-80.webp'));
+  assert.equal(star, orderedDocs[i].star);
+  assert(
+    main(orderedDocs[i].url.slice(1) + 'index.html').includes('/' + image),
+  );
+}
+for (const lab of byKind('lab')) {
+  assert(
+    main('lab/index.html').includes(
+      'data-exhibit="part/' + lab.id.split(':')[1] + '"',
+    ),
+  );
+}
 for (const [kind, urls] of [
   ['docs', documentURLs],
   ['journal', journalURLs],

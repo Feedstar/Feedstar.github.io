@@ -87,7 +87,7 @@ function primitive(g, part, world, extent) {
   });
 }
 
-export function exhibit({ mesh, world }, recording) {
+export function exhibit({ mesh, world }, recording, seated = false) {
   const { bodies, lines, paths, anchors, bounds, extent, view, samples } =
     recording;
   const draw = bodies.map((parts) =>
@@ -103,7 +103,7 @@ export function exhibit({ mesh, world }, recording) {
   );
   const [left, right, bottom, top] = bounds;
   const zoom = Math.min(2.27 / (right - left), 1.319 / (top - bottom));
-  const lift = Math.max(0, 1.27 - (top - bottom) * zoom) * 0.55;
+  const lift = seated ? 0 : Math.max(0, 1.27 - (top - bottom) * zoom) * 0.55;
   const mount = group(
     move(0, lift - 0.655, 0),
     scale(zoom),

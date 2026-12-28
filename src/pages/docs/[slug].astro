@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { compareDocumentDates } from '../../lib/document-order';
+import { compareDocumentDates, documentStars } from '../../lib/document-order';
 import Layout from '../../layouts/Layout.astro';
 import ReadingToc from '../../components/ReadingToc.astro';
 import ArticleMasthead from '../../components/ArticleMasthead.astro';
@@ -8,10 +8,12 @@ import DocumentBody from '../../components/DocumentBody.astro';
 import '../../styles/documents.css';
 export async function getStaticPaths() {
   const documents = (await getCollection('docs')).sort(compareDocumentDates);
+  const stars = documentStars(documents);
   return documents.map((post, index) => ({
     params: { slug: post.id },
     props: {
       post,
+      star: stars.get(post.id),
       number: String(index + 1).padStart(2, '0'),
       next: documents[(index + 1) % documents.length],
     },
@@ -37,6 +39,7 @@ const { Content, headings } = await render(post);
 >
   <ArticleMasthead
     kind="docs"
+    star={Astro.props.star}
     id={post.id}
     title={post.data.title}
     description={post.data.description}

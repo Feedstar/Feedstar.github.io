@@ -23,8 +23,14 @@
 - 改动机械臂或逆运动学初始条件后执行 `node scripts/live-seeds.mjs`。改动采样或模型后执行 `node scripts/live-curves.mjs --write`，再核对文章引用的具体读数。实验页、手记和 `/samples/实验名.csv` 共用同一组舍入后的数据。CSV 的第一列为秒，其余两列附带条件与单位。
 - `public/examples/measure.py` 可以从下载的 XML 导出每一步的传感器读数。它与网页曲线的采样间隔和单位可能不同，详见 [采样说明](../public/examples/measure.txt)。
 - [封面提示词](covers/prompts.json) 和 [源文件名](covers/sources.json) 对应 67 张 AI 生成插图。仓库保留四种尺寸的 WebP。用 `node scripts/prepare-images.mjs 原图目录 design/covers/sources.json` 从原图重建。文档正文中的原始图像与视频独立维护。
-- 改动模型后再执行 `npm run build:exhibits`。固定版本的 MuJoCo 从各实验的 A 或 B 组起始关键帧采样，在 `public/art/exhibits/` 写入 30 份几何和位姿记录。封面只插值回放这些记录，实时实验由 MuJoCo Live 运行。手记封面用同一实验的两条测量序列绘制曲线，文档封面将对应图片贴到晶体上。
-- `npm run build:art` 重新生成 24 个首页静帧、18 个栏目静帧和 4 张分享图。需要支持 WebGL 2 的 Chromium 浏览器及中文无衬线字体。Windows 默认使用 Edge，其他平台默认使用 Chrome，环境变量 `BROWSER_CHANNEL` 可改选浏览器。
+- 改动模型后再执行 `npm run build:exhibits`。固定版本的 MuJoCo 从各实验的 A 或 B 组起始关键帧采样，在 `public/art/exhibits/` 写入 30 份几何和位姿记录。流水线和实验封面插值回放这些记录。脚本还从同一模型渲染工件静帧，放入 `public/art/parts/`。实时实验由 MuJoCo Live 运行。手记便签用同一实验的两条测量序列绘制曲线。
+- `npm run build:art` 重新生成 24 个首页静帧、12 个分享图素材和 4 张分享图。需要支持 WebGL 2 的 Chromium 浏览器及中文无衬线字体。Windows 默认使用 Edge，其他平台默认使用 Chrome，环境变量 `BROWSER_CHANNEL` 可改选浏览器。
+
+## 栏目交互与新增文档
+
+栏目共用原生链接、筛选和列表模式。默认画廊分别是实验室的循环传送带、手记的独立挂绳和文档的球面星图。拖动时保留竖向页面滚动。键盘可用 Tab 逐项访问，用左右方向键切换当前轨道的条目。浏览器记住每个栏目的布局选择。
+
+文档按发布日期、原有排序值和文件名依次分配星体。每轮七种各用一次，按文件标识从本轮余下样式中抽取。按时间追加文章时已有星体保持不变，回填较早日期或改变排序可能重新分配后续样式。无须在文章中配置星体。超过八篇时自动均分为多组，可用星图下方的箭头切换。用 `npm run build:sky` 重新渲染星体、列表缩略图和星尘纹理，修改分享图则运行 `node scripts/prepare-share.mjs docs`。
 
 ## 发布前检查
 
@@ -37,6 +43,7 @@ npm run build
 npm run check:site
 npm run check:ui
 npm run check:scenes
+npm run check:archives
 npm run check:exhibits
 npm run check:mobile
 node scripts/prepare-art.mjs --check-bounds
@@ -45,7 +52,7 @@ npm run check:live-input
 npm run check:live
 ```
 
-`check:ui` 检查首屏、设置持久化、旧链接、键盘操作、搜索与资源故障恢复，以及 12 种窗口尺寸下的三套主题。`check:scenes` 抽取浏览器提交的帧，检查透明边缘、画面变化、长按、导出、暂停、回收和无 GPU 回退。取景检查还会对九个栏目场景各采样 360 次。
+`check:ui` 检查首屏、设置持久化、旧链接、键盘操作、搜索与资源故障恢复，以及 12 种窗口尺寸下的三套主题。`check:scenes` 抽取浏览器提交的帧，检查透明边缘、画面变化、长按、导出、暂停、回收和无 GPU 回退。`check:archives` 验证自动轮转、暂停、横滚、拖动惯性、独立挂绳、星体命中、跨组轮转和多种视口中的标题可读性。安装 Playwright 的 Firefox 后，运行 `npm run check:archives -- --firefox` 可在 Firefox 复测。
 
 `check:exhibits` 遍历 67 个入口的三套主题及两种布局，验证封面绘制、延迟加载、筛选、暂停、拖动和导航。`check:mobile` 在 Chromium 手机模拟视口中采集最终合成画面，检查黑块、长按、横竖屏、沉浸模式和阅读背景，并对 201 个画廊视图检查绘制。每组都测试横拖预览、竖向滚动和轻点打开。发布前还应在实际手机上复核浏览器合成和触控表现。
 
@@ -53,6 +60,6 @@ npm run check:live
 
 ## 运行预算
 
-轻量模式使用静帧，访客可以主动播放。完整动画只在可见时绘制，自动调节分辨率和帧率。首页和栏目只展示完成的帧。可见封面共用一个 WebGL 上下文，按画面分区渲染，离屏后回收纹理。支持工作线程时把运算移出主线程。触屏设备和窄视口使用稳定的二维画布展示通过检查的像素帧。启动工作台时释放封面渲染资源。文档视频默认不预加载，搜索正文索引按需读取。
+轻量模式默认暂停，入口仍可手动拖动和切换，访客可以主动播放。完整动画只在可见时绘制，自动调节分辨率和帧率。首页和栏目只展示完成的帧。可见封面共用一个 WebGL 上下文，按画面分区渲染，离屏后回收纹理。支持工作线程时把运算移出主线程。触屏设备和窄视口使用稳定的二维画布展示通过检查的像素帧。启动工作台时释放封面渲染资源。文档视频默认不预加载，搜索正文索引按需读取。
 
 `npm run measure` 模拟双核、六倍 CPU 降速、120 ms 延迟和 1.5 Mibit/s 下载带宽，关闭浏览器缓存，分别检查桌面和手机视口。2026 年 12 月 27 日的本地检查中，轻量首页在两个视口的首载资源均约 160 KiB。这个数字不包含主动启动的 MuJoCo Live。模拟数据用于回归对比，访客体验仍取决于设备、网络和浏览器。

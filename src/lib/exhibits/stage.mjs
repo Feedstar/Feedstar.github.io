@@ -68,7 +68,7 @@ out vec4 frag;
 uniform sampler2D cover;
 uniform vec4 state;
 uniform vec3 pose;
-uniform vec3 tint,secondary;
+uniform vec3 tint;
 float sat(float x){return clamp(x,0.,1.);}
 float line(float x,float w){return w*w/(w*w+x*x);}
 vec3 lightbox(vec3 r){
@@ -115,42 +115,6 @@ void main(){
  vec3 r=reflect(-eye,n);
  float facing=sat(abs(dot(n,eye)));
  vec3 env=lightbox(r);
- if(m>4.9){
-   // The cut rim samples the same photograph at a different depth for
-   // each wavelength. Facet normals are constant across each cut.
-   vec3 ray=refract(-eye,n,.64);
-   vec2 offset=ray.xy*.12;
-   float edge=1.-facing;
-   float shine=line(r.x-.38*r.y+.72*sin(t*.94+.31*point.y),.029);
-   float streak=line(r.y+.42*r.x-.57,.027);
-   float flash=line(point.x-.37*point.y-1.92*sin(t*.74),.052);
-   float band=.5+.5*sin(1.84*point.x+2.45*point.y+r.x*2.1+t*.79);
-   vec3 dye=mix(tint,secondary,band)*base;
-   vec3 glass;
-   if(m<5.1){
-     vec3 ink=texture(cover,uv+offset).rgb;
-     float edgeTint=smoothstep(.28,.53,max(abs(uv.y-.5),abs(uv.x-.5)));
-     glass=ink*(.98-.19*edge)+(.024+.13*edgeTint)*dye+env*.022;
-     glass+=(.043+.09*power)*flash+.026*shine;
-   }else{
-     // A second reflection from the pavilion breaks the image up near
-     // the girdle; the large table remains clear enough to read the photo.
-     vec3 direction=reflect(ray,normalize(vec3(.62*point.xy,-.59)));
-     vec2 v=.5+.5*sin(2.1*direction.xy+uv*2.52);
-     vec3 ink=vec3(texture(cover,v+.19*offset).r,texture(cover,v).g,texture(cover,v-.19*offset).b);
-     vec3 internal=lightbox(direction);
-     float stripe=direction.x+.42*direction.y;
-     float cut=smoothstep(.04,.31,abs(stripe));
-     float light=.12+.43*cut+.31*streak+.34*shine;
-     glass=ink*(.12+.31*cut)+dye*light*(.16+.72*internal);
-     glass+=dye*edge*(.34+.27*sin(direction.y*17.))+env*(.056+.17*pow(edge,3.));
-     glass+=vec3(.81,.91,1.)*(.67*shine+.28*flash+.84*line(stripe-.6,.026));
-     glass+=.37*dye*line(direction.y+.51,.048);
-     if(m>5.9)glass=dye*(.16+.72*band)*internal+env*.256+.28*shine;
-   }
-   frag=vec4(glass,1.);
-   return;
- }
  if(m>2.9){
    vec3 ink=texture(cover,uv).rgb;
    float gloss=line(point.x-.36*point.y-1.92*sin(.84*t),.094);
@@ -179,14 +143,6 @@ export async function createStage(gl, world) {
       [0.03, 0.88, 0.9],
       [0.1, 0.55, 1],
       [1, 0.66, 0.1],
-    ][world],
-  );
-  gl.uniform3fv(
-    u.secondary,
-    [
-      [0.8, 0.29, 1],
-      [0.35, 0.14, 1],
-      [0.96, 0.14, 0.04],
     ][world],
   );
   gl.enable(gl.DEPTH_TEST);

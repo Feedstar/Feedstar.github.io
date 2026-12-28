@@ -25,7 +25,12 @@ let last = 0,
   total = 0,
   cap = 60,
   covered = false;
-const playing = (c) => !c.link.hidden && c.section.dataset.paused === 'false';
+const playing = (c) => {
+  if (c.link.hidden || c.section.dataset.paused !== 'false') return false;
+  if (!c.section.hasAttribute('data-scene')) return true;
+  const gallery = c.section.dataset.layout === 'gallery';
+  return gallery ? c.kind === 'part' : c.kind !== 'part';
+};
 const active = () => !failed && !covered && visible.size > 0;
 const next = () => {
   if (!frame && !busy && active()) frame = requestAnimationFrame(update);
@@ -98,8 +103,7 @@ async function mount(c) {
     !ready ||
     !playing(c) ||
     !visible.has(c) ||
-    !c.img.naturalWidth ||
-    !c.img.complete
+    (c.kind !== 'part' && (!c.img.naturalWidth || !c.img.complete))
   )
     return;
   const target = worker;
@@ -107,9 +111,10 @@ async function mount(c) {
   c.source = c.img.currentSrc;
   const ticket = ++c.ticket;
   try {
-    const image = local ? c.img : await createImageBitmap(c.img);
+    const image =
+      c.kind === 'part' ? null : local ? c.img : await createImageBitmap(c.img);
     if (target !== worker || ticket !== c.ticket || c.state !== 'pending') {
-      image.close?.();
+      image?.close?.();
       return;
     }
     target.postMessage(
@@ -124,7 +129,7 @@ async function mount(c) {
         trace: c.slot.dataset.trace,
         image,
       },
-      [image],
+      image ? [image] : [],
     );
   } catch {
     if (target === worker && ticket === c.ticket) {
@@ -151,7 +156,11 @@ function observe() {
   covered =
     document.hidden ||
     document.body.classList.contains('in-theater') ||
-    Boolean(document.querySelector('dialog[open],.site-header.prefs-open'));
+    Boolean(
+      document.querySelector(
+        'dialog[open],.site-header:is(.prefs-open,.menu-open)',
+      ),
+    );
   clearTimeout(trim);
   if (active() && Array.from(visible).some(playing)) {
     if (!worker) spawn();
@@ -239,6 +248,7 @@ function update(now) {
       age: c.age,
       power: c.power,
       phase: c.index * 2.39996,
+      current: c.kind === 'part' && c.link.hasAttribute('data-current'),
       x: c.x,
       y: c.y,
       slide: c.slide,
@@ -284,6 +294,7 @@ function update(now) {
 
 function aim(c, e) {
   const rect = c.slot.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
   c.tx = clamp(((e.clientX - rect.left) * 2) / rect.width - 1, -1, 1);
   c.ty = clamp(((e.clientY - rect.top) * 2) / rect.height - 1, -1, 1);
 }
@@ -298,7 +309,7 @@ function controls(c) {
   c.bound = true;
   c.focus = link.matches(':focus-visible');
   link.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'touch') {
+    if (e.pointerType !== 'touch' && visible.has(c)) {
       c.hover = true;
       aim(c, e);
     }
@@ -323,12 +334,13 @@ function controls(c) {
     { passive: true },
   );
   link.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0 || !visible.has(c)) return;
     c.down = true;
     c.suppress = false;
     link.setAttribute('data-press', '');
     aim(c, e);
     if (
+      c.kind !== 'part' &&
       playing(c) &&
       slot.contains(e.target) &&
       slot.hasAttribute('data-drawn')
@@ -429,16 +441,17 @@ for (const section of document.querySelectorAll(
       width: 0,
     };
     cards.set(c.key, c);
-    c.img.addEventListener('load', () => {
-      // A list thumbnail can be replaced by a full-width gallery source.
-      // Preserve the last painted frame until the sharper texture is ready.
-      if (c.state !== 'idle' && c.source !== c.img.currentSrc) {
-        c.ticket++;
-        c.state = 'idle';
-        worker?.postMessage({ type: 'remove', key: c.key });
-      }
-      mount(c);
-    });
+    if (c.kind !== 'part')
+      c.img.addEventListener('load', () => {
+        // A list thumbnail can be replaced by a full-width gallery source.
+        // Preserve the last painted frame until the sharper texture is ready.
+        if (c.state !== 'idle' && c.source !== c.img.currentSrc) {
+          c.ticket++;
+          c.state = 'idle';
+          worker?.postMessage({ type: 'remove', key: c.key });
+        }
+        mount(c);
+      });
     sizes?.observe(slot);
     viewport?.observe(slot);
   }

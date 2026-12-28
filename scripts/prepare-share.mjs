@@ -45,17 +45,18 @@ try {
     ],
     [
       'docs',
-      'stages/prisms-bloom',
+      'sky/spiral',
       '03  /  Documents',
       '工作文档',
       '机器人建模、训练与动作迁移',
     ],
   ]) {
+    if (process.argv[2] && process.argv[2] !== key) continue;
     const home = key === 'feedstar';
     await page.setContent(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>
  body{background:radial-gradient(ellipse 60% 83% at 73% 47%,#14363666,transparent),#080f13;font-family:"Segoe UI Variable Display","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#effbfa;margin:0}
  header,footer,section,img{position:absolute}
- img{top:50%;left:73%;transform:translate(-50%,-50%);width:${home ? 660 : key === 'lab' ? 812 : 744}px;mask-image:${home ? 'radial-gradient(closest-side,black 70%,transparent 100%)' : 'none'}}
+ img{top:50%;left:73%;transform:translate(-50%,-50%);width:${home ? 660 : key === 'lab' ? 812 : key === 'docs' ? 590 : 744}px;mask-image:${home ? 'radial-gradient(closest-side,black 70%,transparent 100%)' : 'none'}}
  header{left:77px;top:58px;display:flex;align-items:center;font-weight:800;font-size:29px;letter-spacing:-.05em}
  svg{width:56px;height:56px;margin-right:13px}
  section{left:77px;top:50%;transform:translateY(-50%)}

@@ -3,6 +3,7 @@ import { createStage } from './stage.mjs';
 
 const systems = {
   lab: () => import('./lab.mjs'),
+  part: () => import('./part.mjs'),
   journal: () => import('./journal.mjs'),
   docs: () => import('./docs.mjs'),
 };
@@ -26,10 +27,13 @@ export function start(layer, send) {
     try {
       const mount = await compose(data);
       if (objects.get(data.key) !== record) return;
-      record.item = mount(data);
+      const item = await mount(data);
+      if (objects.get(data.key) !== record) return item?.close();
+      if (!item) return;
+      record.item = item;
       send({ type: 'loaded', key: data.key, ticket: data.ticket });
     } finally {
-      data.image.close?.();
+      data.image?.close?.();
     }
   }
   function paint({ items, width: w, height: h, columns, paper, revision }) {

@@ -30,7 +30,7 @@ export async function checkScenes({
     const ctx = tmp.getContext('2d', { willReadFrequently: true });
     function sample(bitmap) {
       const hero = bitmap.matches('.art-canvas');
-      if (hero || bitmap.closest('.vignette')) {
+      if (hero || bitmap.closest('.assembly')) {
         ctx.globalCompositeOperation = 'copy';
         ctx.drawImage(bitmap, 0, 0, 32, 32);
         const pixels = ctx.getImageData(0, 0, 32, 32).data;
@@ -113,6 +113,7 @@ export async function checkScenes({
     for (const bg of ['ink', 'paper']) {
       await switchTo(world, bg);
       await next(4);
+      if (world !== 'resonance') await visible('.sky-field > b.star');
       const color = await page
         .locator('.gallery')
         .evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -180,46 +181,56 @@ export async function checkScenes({
     'valid hero frames, both backgrounds, holds, releases, immersion, resizing and transparent exports.',
   );
   let frames = 0;
-  for (const section of ['lab', 'journal', 'docs']) {
+  const snapshot = () =>
+    page
+      .locator('.archive .entry')
+      .evaluateAll((nodes) => nodes.map((el) => el.style.transform).join('/'));
+  const changed = async (before) =>
+    page.waitForFunction(
+      (s) =>
+        [...document.querySelectorAll('.archive .entry')]
+          .map((el) => el.style.transform)
+          .join('/') !== s,
+      before,
+    );
+  for (const section of ['journal', 'docs', 'lab']) {
     await visit('/' + section + '/');
+    await visible('.archive[data-scene=' + section + ']');
     for (const world of worldNames) {
       for (const bg of ['ink', 'paper']) {
         await switchTo(world, bg);
-        await visible('.vignette.drawing');
-        await next(4);
-        await touch('.vignette canvas');
-        await next(5);
-        await page.mouse.up();
+        await page.mouse.move(1, 1);
+        if (section === 'lab') await next(4);
+        else await changed(await snapshot());
         await click('.stage-play');
         assert.equal(
-          await page.locator('.vignette').getAttribute('data-paused'),
+          await page.locator('.archive').getAttribute('data-paused'),
           'true',
         );
-        const stop = await count();
-        await page.waitForTimeout(90);
+        const stop = await count(),
+          positions = await snapshot();
+        await page.waitForTimeout(165);
         assert.equal(await count(), stop);
+        assert.equal(await snapshot(), positions, section + ' paused');
         await click('.stage-play');
-        await next(3);
+        if (section === 'lab') await next(4);
+        else await changed(await snapshot());
       }
     }
     frames += await count();
   }
-  await page.evaluate(() =>
-    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
-  );
-  await page.waitForSelector('.vignette[data-suspended]', {
-    state: 'attached',
-  });
+  await click('.appearance-trigger');
+  await page.waitForSelector('.archive[data-suspended]', { state: 'attached' });
   await page.waitForTimeout(5300);
   assert(
-    !page.workers().some((worker) => worker.url().includes('vignette-worker')),
+    !page.workers().some((worker) => worker.url().includes('entry-worker')),
   );
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.keyboard.press('Escape');
   await next(4);
   console.log(
     'PASS:',
     frames,
-    'valid archive frames in all 18 combinations, pause, resume and disposal.',
+    'workpiece frames, 18 archive combinations, pause, resume and disposal.',
   );
 
   await visit('/about/');
@@ -294,7 +305,9 @@ export async function checkScenes({
   for (const url of ['/', '/docs/', '/journal/', '/lab/']) {
     await visit(url);
     await visible(
-      url === '/' ? '.gallery.waiting' : '.vignette[data-paused=true]',
+      url === '/'
+        ? '.gallery.waiting'
+        : '.archive[data-scene][data-paused=true]',
     );
     assert.equal(page.workers().length, 0);
   }
@@ -310,17 +323,35 @@ export async function checkScenes({
   for (const url of ['/', '/docs/', '/journal/', '/lab/']) {
     await visit(url);
     if (url === '/') await visible('.gallery.no-gpu');
-    await visible(url === '/' ? '.static-frame' : '.vignette img');
-    if (url !== '/')
-      await page.waitForSelector('.vignette[data-poster]', {
-        state: 'attached',
-      });
-    assert(
+    if (url !== '/') await visible('.archive[data-scene]');
+    if (url === '/docs/') {
+      await page.locator('.star i').evaluateAll((nodes) =>
+        Promise.all(
+          nodes.map(async (el) => {
+            const img = new Image();
+            img.src = getComputedStyle(el).backgroundImage.split('"')[1];
+            await img.decode();
+          }),
+        ),
+      );
+    } else {
+      const selector =
+        url === '/'
+          ? '.static-frame'
+          : url === '/lab/'
+            ? '.entry[data-current] .assembly img'
+            : '.entry:not([data-out]) .photo img';
+      await visible(selector);
       await page
-        .locator(url === '/' ? '.static-frame' : '.vignette img')
+        .locator(selector)
         .first()
-        .evaluate((img) => img.complete && img.naturalWidth > 0),
-    );
+        .evaluate((img) => img.decode());
+    }
+    if (url !== '/') {
+      const at = await snapshot();
+      await click('[data-track="0"] [data-step="1"]');
+      await changed(at);
+    }
   }
   console.log('PASS: reduced motion and missing GPU fallbacks.');
 }

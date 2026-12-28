@@ -8,6 +8,7 @@ import '../styles/exhibits.css';
 interface Props {
   kind: 'lab' | 'journal' | 'docs';
   id: string;
+  star?: string;
   number?: string;
   detail?: boolean;
   small?: boolean;
@@ -18,6 +19,7 @@ interface Props {
 const {
   kind,
   id,
+  star,
   number,
   detail = false,
   small = false,
@@ -53,6 +55,11 @@ function trace(id: string) {
 
 <span
   class="exhibit"
+  style={
+    star
+      ? '--stellar-mark:url(/art/sky/' + star + (detail ? '' : '-80') + '.webp)'
+      : undefined
+  }
   data-exhibit={kind + '/' + id}
   data-ordinal={number || experiment?.number || '01'}
   data-trace={trace(id)}
@@ -111,9 +118,13 @@ function trace(id: string) {
         document.documentElement.dataset.lite !== 'true' && !reduced.matches;
       if (
         !Array.from(near).some((region) =>
-          region.hasAttribute('data-auto-art')
-            ? auto
-            : region.dataset.paused === 'false',
+          region.hasAttribute('data-scene') &&
+          region.dataset.layout === 'gallery' &&
+          region.dataset.archive !== 'lab'
+            ? false
+            : region.hasAttribute('data-auto-art')
+              ? auto
+              : region.dataset.paused === 'false',
         )
       )
         return;
@@ -132,7 +143,7 @@ function trace(id: string) {
       viewport.observe(area.querySelector('.archive-items') ?? area);
       changes.observe(area, {
         attributes: true,
-        attributeFilter: ['data-paused'],
+        attributeFilter: ['data-paused', 'data-layout'],
       });
     }
     reduced.addEventListener('change', activate);

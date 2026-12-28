@@ -103,35 +103,28 @@
 [data-world='eclipse'] .exhibit[data-exhibit^='journal/'] .photo {
   outline-color: #edd5ac;
 }
-.exhibit[data-exhibit^='docs/']:not([data-drawn])::after {
+.exhibit[data-exhibit^='docs/'] .photo {
+  border-radius: 4px;
+  width: 80%;
+  height: 77%;
+}
+.exhibit[data-exhibit^='docs/']:has(.photo img[src])::after {
   content: '';
   position: absolute;
-  inset: 7% 8%;
-  z-index: -1;
-  background: conic-gradient(
-    from 30deg,
-    var(--accent),
-    var(--secondary),
-    var(--surface),
-    var(--accent),
-    var(--fg),
-    var(--secondary),
-    var(--accent)
-  );
+  pointer-events: none;
+  inset: 0 0 auto auto;
+  width: 27%;
+  aspect-ratio: 1;
+  background: var(--stellar-mark) center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px #0006);
 }
-.exhibit[data-exhibit^='docs/'] .photo,
-.exhibit[data-exhibit^='docs/']:not([data-drawn])::after {
-  clip-path: polygon(
-    18% 4%,
-    81% 0,
-    100% 30%,
-    98% 75%,
-    75% 100%,
-    19% 97%,
-    0 68%,
-    1% 27%
-  );
-  border-radius: 0;
+.reading-cover .exhibit[data-exhibit^='docs/']::after {
+  width: 22%;
+  transition: scale 0.42s var(--ease-out);
+}
+.reading-cover:is(:hover, :focus-visible)
+  .exhibit[data-exhibit^='docs/']::after {
+  scale: 1.1;
 }
 
 /* Connections between adjacent pieces run behind the objects. */
@@ -141,7 +134,7 @@
   pointer-events: none;
 }
 [data-world='bloom']
-  .archive-journal[data-layout='gallery']
+  .archive-journal:not([data-scene])[data-layout='gallery']
   .exhibit[data-drawn]::after {
   content: '';
   inset: 9% calc(-1 * clamp(10px, 1.3vw, 24px)) auto;
@@ -153,7 +146,7 @@
   margin-inline: calc(clamp(10px, 1.3vw, 24px) - clamp(9px, 1vw, 16px));
 }
 [data-world='resonance']
-  .archive-lab[data-layout='gallery']
+  .archive-lab:not([data-scene])[data-layout='gallery']
   .exhibit[data-drawn]::after {
   content: '';
   inset: 85% calc(-1 * clamp(14px, 1.26vw, 23px)) auto;

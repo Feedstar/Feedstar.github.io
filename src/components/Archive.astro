@@ -1,5 +1,5 @@
 ---
-import Vignette from './Vignette.astro';
+import ArchiveScene from './ArchiveScene.astro';
 import Exhibit from './Exhibit.astro';
 import { contentDirectory } from '../lib/content-directory';
 import { experimentCatalog } from '../lib/experiment-catalog';
@@ -63,6 +63,7 @@ const items = !home
       ? entries.slice(-4).reverse()
       : entries;
 const list = home && kind === 'docs';
+const Stage = home ? Fragment : 'div';
 const heading = kind + '-title';
 const Heading = home ? 'h2' : 'h1';
 const Subhead = home ? 'h3' : 'h2';
@@ -97,7 +98,6 @@ const Subhead = home ? 'h3' : 'h2';
         {meta.title}
         <sup>{String(entries.length).padStart(2, '0')}</sup>
       </Heading>
-      {!home && <p class="archive-intro">{meta.intro}</p>}
     </div>
     {home ? (
       <a class="see-all" href={'/' + kind + '/'}>
@@ -105,7 +105,7 @@ const Subhead = home ? 'h3' : 'h2';
         <span>↗</span>
       </a>
     ) : (
-      <Vignette {kind} />
+      <p class="archive-intro">{meta.intro}</p>
     )}
   </header>
   {!home && (
@@ -120,18 +120,13 @@ const Subhead = home ? 'h3' : 'h2';
           </button>
         ))}
       </div>
-      <span class="archive-gesture">
-        <svg viewBox="0 0 30 16" width="30" height="16" aria-hidden="true">
-          <path d="m6 3-5 5 5 5M1 8h8m15-5 5 5-5 5m5-5h-8" />
-          <circle cx="15" cy="8" r="3.5" />
-        </svg>
-        {kind === 'lab'
-          ? '横拖封面看模型'
-          : kind === 'journal'
-            ? '横拖纸页，点按阅读'
-            : '横拖水晶，点按阅读'}
-      </span>
       <div class="display-choice" role="group" aria-label="浏览方式">
+        <button class="stage-play" type="button" aria-label="播放本页动画">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path class="stage-stop" d="M6 4v12m8-12v12" stroke-width="3" />
+            <path class="stage-run" d="m6 4 9 6-9 6z" fill="currentColor" />
+          </svg>
+        </button>
         <button
           data-layout-choice="gallery"
           aria-label="画廊"
@@ -139,7 +134,22 @@ const Subhead = home ? 'h3' : 'h2';
           aria-pressed="true"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" />
+            {kind === 'lab' ? (
+              <path d="M4 10V4h5v6m2 0V2h5v8M4 12h12a3 3 0 0 1 0 6H4a3 3 0 0 1 0-6Zm1 3h.2m4.7 0h.2m4.7 0h.2" />
+            ) : kind === 'journal' ? (
+              <path d="M1 4q9 4 18 0M3 8l5 1-1 7-5-1zM12 9l5-1 1 7-5 1z" />
+            ) : (
+              <>
+                <circle cx="10" cy="10" r="6.7" />
+                <ellipse
+                  cx="10"
+                  cy="10"
+                  rx="9.5"
+                  ry="3"
+                  transform="rotate(-32 10 10)"
+                />
+              </>
+            )}
           </svg>
         </button>
         <button
@@ -156,97 +166,125 @@ const Subhead = home ? 'h3' : 'h2';
       <span role="status" class="sr-only"></span>
     </div>
   )}
-  <div class="archive-items">
-    {items.map((item, i) => (
-      <a
-        href={item.url}
-        class="entry"
-        data-belongs={item.group}
-        data-id={item.id}
-      >
-        <Exhibit
-          {kind}
-          number={item.number}
-          id={item.id}
-          eager={!home && i === 0}
-          defer={home || i > 0}
-          sizes={
-            list
-              ? '120px'
-              : home && kind === 'journal'
-                ? '(max-width: 600px) 90vw, (max-width: 980px) 44vw, 22vw'
-                : undefined
-          }
-        />
-        <div class="entry-info">
-          <div class="entry-meta">
-            <span class="entry-no">{item.number}</span>
-            <span>{item.category}</span>
-            {kind === 'docs' && (
-              <ContentDates
-                publishedDate={item.publishedDate}
-                updatedDate={item.updatedDate}
+  <Stage class={home ? undefined : 'scene-viewport'}>
+    {!home && <ArchiveScene {kind} />}
+    <div class="archive-items">
+      {items.map((item, i) => (
+        <a
+          href={item.url}
+          class="entry"
+          data-belongs={item.group}
+          data-id={item.id}
+          data-star={item.star}
+          draggable={home ? undefined : 'false'}
+        >
+          {!home && kind === 'lab' && (
+            <span
+              class="exhibit assembly"
+              aria-hidden="true"
+              data-exhibit={'part/' + item.id}
+              data-ordinal={item.number}
+            >
+              <img
+                width="648"
+                height="432"
+                alt=""
+                loading="lazy"
+                src={'/art/parts/' + item.id + '.webp'}
+                draggable="false"
               />
-            )}
+              <canvas width="1" height="1"></canvas>
+            </span>
+          )}
+          {!home && kind === 'journal' && (
+            <span class="clasp" aria-hidden="true">
+              <i></i>
+            </span>
+          )}
+          {item.star && !home && (
+            <span
+              class="star"
+              aria-hidden="true"
+              style={'--star-image:url(/art/sky/' + item.star + '.webp)'}
+            >
+              <i></i>
+            </span>
+          )}
+          <Exhibit
+            {kind}
+            star={item.star}
+            number={item.number}
+            id={item.id}
+            eager={!home && kind === 'journal' && i === 0}
+            defer={home || kind !== 'journal' || i > 0}
+            sizes={
+              list
+                ? '120px'
+                : home && kind === 'journal'
+                  ? '(max-width: 600px) 90vw, (max-width: 980px) 44vw, 22vw'
+                  : !home && kind === 'journal'
+                    ? '200px'
+                    : undefined
+            }
+          />
+          <div class="entry-info">
+            <div class="entry-meta">
+              <span class="entry-no">{item.number}</span>
+              <span>{item.category}</span>
+              {kind === 'docs' && (
+                <ContentDates
+                  publishedDate={item.publishedDate}
+                  updatedDate={item.updatedDate}
+                />
+              )}
+            </div>
+            <Subhead>{item.title}</Subhead>
+            <p>{item.description}</p>
           </div>
-          <Subhead>{item.title}</Subhead>
-          <p>{item.description}</p>
+          <span class="entry-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ))}
+    </div>
+  </Stage>
+  {!home && (
+    <div class="scene-foot">
+      <div class="gesture-cue">
+        <svg viewBox="0 0 36 18" width="36" height="18" aria-hidden="true">
+          <path d="m6 4-5 5 5 5M1 9h10m19-5 5 5-5 5m5-5H25" />
+          <circle cx="18" cy="9" r="3.8" />
+        </svg>
+        {kind === 'lab'
+          ? '横拖传送带，选择实验'
+          : kind === 'journal'
+            ? '每层都能左右拖动，点按纸页阅读'
+            : '拖动星图，点按星辰阅读'}
+      </div>
+      {kind === 'docs' && (
+        <div role="group" class="sky-pages" aria-label="切换星图" hidden>
+          <button type="button" data-sky="-1" aria-label="上一组星辰">
+            ←
+          </button>
+          <span></span>
+          <button type="button" data-sky="1" aria-label="下一组星辰">
+            →
+          </button>
         </div>
-        <span class="entry-arrow" aria-hidden="true">
-          ↗
+      )}
+      {kind !== 'journal' && (
+        <a class="scene-current" tabindex="-1">
+          <span class="scene-count" aria-hidden="true"></span>
+          <span class="current-name"></span>
+          <span class="current-excerpt"></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+      {kind === 'journal' && (
+        <span class="string-key" lang="en">
+          MuJoCo · Field notes
         </span>
-      </a>
-    ))}
-  </div>
+      )}
+    </div>
+  )}
 </section>
-<script>
-  const root = document.querySelector<HTMLElement>('.archive:not(.featured)');
-  if (root) {
-    const filters = root.querySelectorAll<HTMLButtonElement>('[data-group]');
-    const modes = root.querySelectorAll<HTMLButtonElement>(
-      '[data-layout-choice]',
-    );
-    const items = root.querySelectorAll<HTMLAnchorElement>('[data-belongs]');
-    const status = root.querySelector<HTMLElement>('[role=status]')!;
-    const key = 'feedstar-view-' + root.dataset.archive;
-    function mode(value: string) {
-      if (!root) return;
-      root.dataset.layout = value;
-      modes.forEach((b) =>
-        b.setAttribute(
-          'aria-pressed',
-          String(b.dataset.layoutChoice === value),
-        ),
-      );
-      items.forEach((a) => {
-        const img = a.querySelector('img')!;
-        if (!img.dataset.grid) img.dataset.grid = img.sizes;
-        img.sizes = value === 'list' ? '120px' : img.dataset.grid;
-      });
-    }
-    try {
-      if (localStorage.getItem(key) === 'list') mode('list');
-    } catch {}
-    modes.forEach((b) =>
-      b.addEventListener('click', () => {
-        mode(b.dataset.layoutChoice!);
-        try {
-          localStorage.setItem(key, b.dataset.layoutChoice!);
-        } catch {}
-      }),
-    );
-    filters.forEach((b) =>
-      b.addEventListener('click', () => {
-        filters.forEach((it) =>
-          it.setAttribute('aria-pressed', String(it === b)),
-        );
-        items.forEach((item) => {
-          item.hidden =
-            !!b.dataset.group && b.dataset.group !== item.dataset.belongs;
-        });
-        status.textContent =
-          '已显示 ' + [...items].filter((a) => !a.hidden).length + ' 项';
-      }),
-    );
-  }
-</script>

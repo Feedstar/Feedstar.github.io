@@ -102,6 +102,7 @@ const entries = await contentDirectory();
             ) : (
               <Exhibit
                 kind={entry.kind}
+                star={entry.star}
                 id={entry.id.split(':')[1]}
                 number={entry.kind === 'docs' ? String(i + 1) : undefined}
                 small

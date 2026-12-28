@@ -1,3 +1,4 @@
+import { exploreScene } from './check-scene-links.mjs';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { validFrame } from '../src/lib/frame-surface.mjs';
@@ -54,25 +55,24 @@ async function covers({ page, visit, touch, worldNames }) {
         document.querySelector('[data-world-choice=' + w + ']').click();
         document.querySelector('[data-layout-choice=gallery]').click();
       }, world);
-      const entries = page.locator('.entry .exhibit');
-      const length = await entries.count();
-      for (let i = length - 1; i >= 0; i--) {
-        const card = entries.nth(i);
-        await card.evaluate((el) =>
-          el.scrollIntoView({ behavior: 'instant', block: 'center' }),
-        );
-        await page.waitForFunction((i) => {
-          const item = document.querySelectorAll('.entry .exhibit')[i];
+      const length = await exploreScene(page, section, (key) =>
+        page.waitForFunction((key) => {
+          const item = document.querySelector('[data-exhibit="' + key + '"]');
           return (
             item.hasAttribute('data-visible') &&
             item.hasAttribute('data-drawn') &&
             item.querySelector('canvas').paints >= 3
           );
-        }, i);
-        count++;
-      }
-      const first = entries.first();
-      const href = await first.evaluate((el) => el.closest('a').pathname);
+        }, key),
+      );
+      count += length;
+      await page.locator('[data-layout-choice=gallery]').click();
+      const transform = () =>
+        page
+          .locator('.archive .entry')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.style.transform).join('/'),
+          );
       assert.equal(
         await page
           .locator('.archive-tools')
@@ -80,27 +80,23 @@ async function covers({ page, visit, touch, worldNames }) {
         'none',
         'Keep the layout label clear of the interaction hint',
       );
-      await page.waitForFunction(() => {
-        const header = document.querySelector('.site-header.is-scrolled');
-        if (!header) return false;
-        const style = getComputedStyle(header);
-        return (
-          !style.backgroundColor.startsWith('rgba') &&
-          style.backdropFilter === 'none'
-        );
-      });
-      const box = await first.boundingBox();
-      const x = box.x + 0.35 * box.width,
-        y = box.y + box.height * 0.55;
+      const box = await page.locator('.scene-viewport').boundingBox();
+      const x = box.x + 0.42 * box.width,
+        y = box.y + (section === 'journal' ? 140 : box.height * 0.48);
       const start = await page.evaluate(() => scrollY);
       const src = page.url();
-      await page.evaluate(() => (window.slides = []));
+      const at = await transform();
       await touch('touchStart', x, y);
       for (let j = 1; j <= 10; j++)
         await touch('touchMove', x + box.width * 0.038 * j, y + 2);
-      await page.waitForFunction(() => window.slides.some((s) => s > 0.38));
+      assert.equal(
+        await page.locator('.archive[data-dragging]').count(),
+        1,
+        section + ' lost touch capture during drag',
+      );
       await touch('touchEnd');
       await page.waitForTimeout(135);
+      assert.notEqual(await transform(), at, section + ' did not move');
       assert.equal(src, page.url(), 'Horizontal drag followed the link');
       assert(
         Math.abs((await page.evaluate(() => scrollY)) - start) < 2,
@@ -126,11 +122,29 @@ async function covers({ page, visit, touch, worldNames }) {
         start,
       );
       assert.equal(src, page.url(), 'Vertical swipe followed the link');
-      await first.evaluate((el) =>
-        el.scrollIntoView({ behavior: 'instant', block: 'center' }),
-      );
-      await page.waitForTimeout(100);
-      const tap = await first.boundingBox();
+      await page.waitForFunction(() => {
+        const header = document.querySelector('.site-header.is-scrolled');
+        if (!header) return false;
+        const style = getComputedStyle(header);
+        return (
+          !style.backgroundColor.startsWith('rgba') &&
+          style.backdropFilter === 'none'
+        );
+      });
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await page.locator('[data-layout-choice=gallery]').click();
+      await page.locator('.stage-play').click();
+      const first = page
+        .locator(
+          section === 'journal'
+            ? '.archive .entry'
+            : '.archive .entry[data-current]',
+        )
+        .first();
+      const href = await first.evaluate((el) => el.pathname);
+      const target = first.locator('h2');
+      await target.scrollIntoViewIfNeeded();
+      const tap = await target.boundingBox();
       await touch(
         'touchStart',
         tap.x + tap.width * 0.55,
@@ -187,8 +201,6 @@ export async function mobileArt({ page, visit, click, worldNames }) {
     };
     const send = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (data, ...rest) {
-      if (window.slides && data.items)
-        window.slides.push(...data.items.map((a) => a.slide));
       if (data.frame?.length === 10) {
         const [scene, , , x, , , pressure, burst, , paper] = data.frame;
         window.inputs.push({ scene, x, pressure, burst, paper });

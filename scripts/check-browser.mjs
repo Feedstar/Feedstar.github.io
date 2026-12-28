@@ -517,6 +517,9 @@ try {
     await layout();
   }
   assert.deepEqual(failures, []);
+} catch (error) {
+  if (failures.length) console.error(failures);
+  throw error;
 } finally {
   await browser.close();
   server.close();

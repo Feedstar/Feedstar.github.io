@@ -8,6 +8,7 @@ import captions from '../src/data/captions.json' with { type: 'json' };
 import art from '../design/covers/prompts.json' with { type: 'json' };
 import sources from '../design/covers/sources.json' with { type: 'json' };
 import lessons from '../src/data/live.json' with { type: 'json' };
+import { bodies } from '../src/lib/archive/sky.mjs';
 const file = (name) => new URL('../' + name, import.meta.url);
 const load = (name) => readFileSync(file(name));
 const arm = load('src/art/arm.svg').toString();
@@ -61,13 +62,22 @@ const checkWebp = async (name, width, height, maxKiB) => {
   );
   return createHash('sha256').update(data).digest('hex');
 };
+const skies = new Set();
+for (const body of bodies) {
+  skies.add(await checkWebp('art/sky/' + body, 320, 320, 80));
+  await checkWebp('art/sky/' + body + '-80', 80, 80, 10);
+}
+assert.equal(skies.size, bodies.length);
+await checkWebp('art/sky/dust', 1920, 960, 64);
+for (const id of Object.keys(lessons))
+  await checkWebp('art/parts/' + id, 648, 432, 48);
 for (const work of works) {
   assert(work.name && work.alt && work.note && work.axis);
   const path = 'art/' + work.id;
   for (const suffix of ['.svg', '-score.svg'])
     assert(statSync(file('public/' + path + suffix)).size < 8192);
   for (const background of ['', '-paper']) {
-    for (const section of ['workshop', 'prisms', 'pages'])
+    for (const section of ['workshop', 'pages'])
       await checkWebp(
         'art/stages/' + section + '-' + work.id + background,
         832,

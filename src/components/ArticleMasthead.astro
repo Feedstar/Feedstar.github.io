@@ -12,6 +12,7 @@ interface Props {
   number: string;
   category: string;
   cover?: string;
+  star?: string;
   publishedDate?: string;
   updatedDate?: string;
 }
@@ -69,7 +70,7 @@ const artwork = notes ? '/covers/journal/' + id + '.webp' : cover;
         rel="noopener"
         style={`view-transition-name:cover-${kind}-${id}`}
       >
-        <Exhibit {kind} {id} {number} detail eager />
+        <Exhibit {kind} {id} {number} star={Astro.props.star} detail eager />
         <span class="reading-expand" aria-hidden="true">
           <svg
             width="16"

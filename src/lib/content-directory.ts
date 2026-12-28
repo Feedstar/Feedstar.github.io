@@ -1,6 +1,6 @@
 import works from '../data/works.json';
 import { getCollection } from 'astro:content';
-import { compareDocumentDates } from './document-order';
+import { compareDocumentDates, documentStars } from './document-order';
 import { experimentCatalog, experimentHref } from './experiment-catalog';
 
 export interface DirectoryEntry {
@@ -13,6 +13,7 @@ export interface DirectoryEntry {
   tags: string[];
   text: string;
   cover?: string;
+  star?: string;
   publishedDate?: string;
   updatedDate?: string;
 }
@@ -41,8 +42,10 @@ export async function contentDirectory(): Promise<DirectoryEntry[]> {
     getCollection('journal'),
     getCollection('docs'),
   ]);
+  documents.sort(compareDocumentDates);
+  const stars = documentStars(documents);
   return [
-    ...documents.sort(compareDocumentDates).map((entry) => ({
+    ...documents.map((entry) => ({
       id: `docs:${entry.id}`,
       kind: 'docs' as const,
       url: `/docs/${entry.id}/`,
@@ -52,6 +55,7 @@ export async function contentDirectory(): Promise<DirectoryEntry[]> {
       tags: entry.data.tags,
       text: plainText(entry.body || ''),
       cover: entry.data.cover,
+      star: stars.get(entry.id),
       publishedDate: entry.data.publishedDate,
       updatedDate: entry.data.updatedDate,
     })),
