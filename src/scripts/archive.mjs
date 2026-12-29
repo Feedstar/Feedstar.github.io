@@ -124,7 +124,6 @@ function setup(root) {
     blocked = 0;
     setHover();
     readingCaption = false;
-    scene.hide?.();
     for (const link of all) {
       link.querySelector('.entry-info').removeAttribute('style');
       link.removeAttribute('data-current');

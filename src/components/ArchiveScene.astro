@@ -30,29 +30,8 @@ const label = { lab: '个实验', journal: '篇手记', docs: '份文档' }[kind
   )}
   {kind === 'journal' && (
     <svg class="strings" width="100%" height="100%" aria-hidden="true">
-      <defs>
-        <linearGradient id="thread">
-          <stop stop-color="#b68c5b" />
-          <stop offset=".48" stop-color="#e8c796" />
-          <stop offset="1" stop-color="#ad8548" />
-        </linearGradient>
-      </defs>
       {bands.map(() => (
-        <g>
-          <path
-            stroke="#0e0b08"
-            stroke-opacity=".32"
-            stroke-width="3.5"
-            transform="translate(0 2)"
-          />
-          <path stroke="url(#thread)" stroke-width="1.8" />
-          <path
-            stroke="#55381e"
-            stroke-opacity=".63"
-            stroke-dasharray="2 3"
-            stroke-width=".9"
-          />
-        </g>
+        <path stroke="currentColor" />
       ))}
     </svg>
   )}

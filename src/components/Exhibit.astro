@@ -51,6 +51,8 @@ function trace(id: string) {
     )
     .join('/');
 }
+const curves = trace(id);
+const ordinal = number || experiment?.number || '01';
 ---
 
 <span
@@ -61,8 +63,8 @@ function trace(id: string) {
       : undefined
   }
   data-exhibit={kind + '/' + id}
-  data-ordinal={number || experiment?.number || '01'}
-  data-trace={trace(id)}
+  data-ordinal={ordinal}
+  data-trace={curves}
   data-print={kind === 'journal' ? experiment?.english : undefined}
   role={description ? 'img' : undefined}
   aria-label={description}
@@ -91,6 +93,62 @@ function trace(id: string) {
       decorative={!detail}
     />
   )}
+  {!detail && !small && curves && (
+    <svg class="note-print" viewBox="0 0 768 512" aria-hidden="true">
+      <path
+        fill="var(--sheet)"
+        fill-rule="evenodd"
+        d="M0 0H768V512H0ZM23 53V407H745V53Z"
+      />
+      <g fill="currentColor" font-family="Arial,sans-serif" font-weight="700">
+        <text x="23" y="33" font-size="19">
+          FEEDSTAR
+        </text>
+        <text x="745" y="33" font-size="19" text-anchor="end">
+          Nº {ordinal}
+        </text>
+        <text x="23" y="463" font-size="27">
+          {experiment?.english}
+        </text>
+      </g>
+      <path stroke="currentColor" stroke-width="4" d="M23 480h84" />
+      {curves.split('/').map((row, i) => (
+        <polyline
+          fill="none"
+          stroke={i ? 'var(--pen)' : 'currentColor'}
+          stroke-width="3"
+          points={Array.from(
+            row,
+            (v, k) =>
+              394 + k * 6.75 + ',' + Math.round(482 - parseInt(v, 36) * 1.65),
+          ).join(' ')}
+        />
+      ))}
+      <g class="in-bloom">
+        <circle
+          cx="384"
+          cy="26"
+          r="21"
+          fill="#b97932"
+          stroke="#815129"
+          stroke-width="3"
+        />
+        <circle cx="382" cy="23" r="16" fill="#eab968" />
+      </g>
+      <path
+        class="in-resonance"
+        d="M9 0v512M759 0v512"
+        stroke="#739ecf"
+        stroke-width="18"
+      />
+      <path
+        class="in-eclipse"
+        d="M384 0v512"
+        stroke="#945729"
+        stroke-width="4"
+      />
+    </svg>
+  )}
   <canvas width="1" height="1" aria-hidden="true"></canvas>
 </span>
 <script>
@@ -118,9 +176,7 @@ function trace(id: string) {
         document.documentElement.dataset.lite !== 'true' && !reduced.matches;
       if (
         !Array.from(near).some((region) =>
-          region.hasAttribute('data-scene') &&
-          region.dataset.layout === 'gallery' &&
-          region.dataset.archive !== 'lab'
+          region.dataset.scene === 'docs' && region.dataset.layout === 'gallery'
             ? false
             : region.hasAttribute('data-auto-art')
               ? auto

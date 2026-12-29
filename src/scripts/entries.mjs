@@ -1,5 +1,5 @@
 import { needsPixels, surface } from '../lib/frame-surface.mjs';
-
+import { clamp, noteBatch, noteTracks } from '../lib/archive/motion.mjs';
 import { supportsWorker, localChannel } from '../lib/art-channel.mjs';
 const prefs = document.documentElement.dataset;
 let local = !supportsWorker() || !window.createImageBitmap;
@@ -7,8 +7,9 @@ const pixels = needsPixels();
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const cards = new Map();
 const visible = new Set();
+const journal = document.querySelector('.archive-journal:not(.featured)');
+const onRopes = () => journal?.dataset.layout === 'gallery';
 const names = ['bloom', 'resonance', 'eclipse'];
-const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 let worker,
   ready = false,
   busy = false,
@@ -23,13 +24,16 @@ let last = 0,
   ratio = 1,
   slow = 0,
   total = 0,
+  batch = Infinity,
   cap = 60,
   covered = false;
 const playing = (c) => {
   if (c.link.hidden || c.section.dataset.paused !== 'false') return false;
   if (!c.section.hasAttribute('data-scene')) return true;
   const gallery = c.section.dataset.layout === 'gallery';
-  return gallery ? c.kind === 'part' : c.kind !== 'part';
+  return gallery
+    ? c.kind === 'part' || c.kind === 'journal'
+    : c.kind !== 'part';
 };
 const active = () => !failed && !covered && visible.size > 0;
 const next = () => {
@@ -68,6 +72,7 @@ function reset() {
     c.power = c.x = c.y = c.age = c.slide = 0;
   }
   total = slow = 0;
+  batch = Infinity;
   cap = local || prefs.lite === 'true' ? 30 : 60;
   ratio = prefs.lite === 'true' ? 0.72 : local ? 0.87 : 1;
   observe();
@@ -145,6 +150,7 @@ function release(c) {
   c.slot.removeAttribute('data-drawn');
   c.canvas.width = c.canvas.height = 1;
   c.age = 0;
+  c.painted = 0;
 }
 function observe() {
   if (document.querySelector('#live-stage:not([hidden])')) {
@@ -202,9 +208,14 @@ function receive({ data }) {
       }
       const cost = performance.now() - sent;
       if (cost > (cap === 60 ? 23 : 45)) slow++;
-      if (++total >= 36) {
-        if (slow >= 11) {
-          if (ratio > 0.7) ratio *= 0.8;
+      // When the full set misses its frame budget, interleave only the
+      // sheet meshes. Position and input still run at display cadence.
+      const dense = onRopes() && visible.size > 7;
+      if (++total >= (dense ? 18 : 36)) {
+        if (slow >= (dense ? 5 : 11)) {
+          if (dense && batch > 6)
+            batch = batch === Infinity && visible.size > 8 ? 8 : 6;
+          else if (ratio > 0.7) ratio *= 0.8;
           else cap = 30;
         } else if (slow === 0 && ratio < 1 && prefs.lite !== 'true')
           ratio = Math.min(1, ratio + 0.04);
@@ -229,7 +240,9 @@ function update(now) {
     return;
   }
   const dt = last ? Math.min((now - last) * 0.001, 0.064) : 0.016;
-  const items = [];
+  const ropes = onRopes();
+  const limited = ropes && visible.size > batch;
+  const candidates = [];
   let width = 0;
   for (const c of visible) {
     if (!playing(c) || c.state !== 'ready') continue;
@@ -242,20 +255,32 @@ function update(now) {
     c.time += dt * (1 + c.power * 0.24);
     c.slide +=
       ((c.drag?.turn || 0) - c.slide) * (1 - Math.exp(-dt * (c.drag ? 26 : 6)));
-    items.push({
+    const track = ropes && noteTracks.get(c.link);
+    const item = {
       key: c.key,
       time: c.time,
       age: c.age,
-      power: c.power,
+      power: track
+        ? Math.max(c.power, Math.min(1, Math.abs(track.swing) / 6))
+        : c.power,
       phase: c.index * 2.39996,
       current: c.kind === 'part' && c.link.hasAttribute('data-current'),
       x: c.x,
       y: c.y,
-      slide: c.slide,
-    });
+      slide: track ? -clamp(track.curl * 0.74, -1, 1) : c.slide,
+    };
+    if (limited) {
+      item.painted = c.painted;
+      item.active = Boolean(
+        power || track?.hold || Math.abs(track?.velocity || 0) > 0.4,
+      );
+    }
+    candidates.push(item);
     width = Math.max(width, c.width);
   }
-  if (!items.length) return;
+  if (!candidates.length) return;
+  const items = limited ? noteBatch(candidates, now, batch) : candidates;
+  if (limited) for (const item of items) cards.get(item.key).painted = now;
   deadline = (last && now - deadline < step ? deadline : now) + step;
   last = now;
   const columns = Math.ceil(Math.sqrt((items.length * 2) / 3));
@@ -264,6 +289,7 @@ function update(now) {
   // must never reserve a gallery-sized drawing buffer per link.
   const budget = pixels ? 610000 : 1550000;
   const max = Math.min(
+    limited ? 264 : Infinity,
     pixels ? 588 : 756,
     Math.sqrt((1.5 * budget) / (columns * rows)),
     2048 / columns,
@@ -309,7 +335,7 @@ function controls(c) {
   c.bound = true;
   c.focus = link.matches(':focus-visible');
   link.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'touch' && visible.has(c)) {
+    if (!onRopes() && e.pointerType !== 'touch' && visible.has(c)) {
       c.hover = true;
       aim(c, e);
     }
@@ -317,6 +343,8 @@ function controls(c) {
   link.addEventListener(
     'pointermove',
     (e) => {
+      if (onRopes() && e.pointerType !== 'touch' && !e.buttons)
+        c.hover = visible.has(c);
       if (!e.isPrimary || (!c.hover && !c.down)) return;
       aim(c, e);
       if (c.drag && c.drag.id === e.pointerId) {
@@ -341,6 +369,7 @@ function controls(c) {
     aim(c, e);
     if (
       c.kind !== 'part' &&
+      !onRopes() &&
       playing(c) &&
       slot.contains(e.target) &&
       slot.hasAttribute('data-drawn')
@@ -436,6 +465,7 @@ for (const section of document.querySelectorAll(
       y: 0,
       power: 0,
       age: 0,
+      painted: 0,
       time: 0,
       slide: 0,
       width: 0,

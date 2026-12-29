@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 // Native keyboard traversal must also reach entries outside a faded edge,
 // behind a nearer star, and on a different track. Use the reduced-motion
 // path to complete the selection instantly, then inspect the real artwork.
-export async function exploreScene(page, kind, checkPart) {
+export async function exploreScene(page, kind, checkMotion) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForSelector(
     '.archive[data-scene=' + kind + '][data-paused=true]',
@@ -15,7 +15,7 @@ export async function exploreScene(page, kind, checkPart) {
   const size = await entries.count();
   const seen = new Set();
   if (kind === 'journal')
-    assert.equal(await page.locator('.strings g:visible').count(), 3);
+    assert.equal(await page.locator('.strings path:visible').count(), 3);
   if (kind === 'docs') {
     const stars = await entries.evaluateAll((nodes) =>
       nodes.map((el) => el.dataset.star),
@@ -48,15 +48,21 @@ export async function exploreScene(page, kind, checkPart) {
     await entry.locator('h2').scrollIntoViewIfNeeded();
     const id = await entry.getAttribute('data-id');
     if (kind === 'lab') {
-      await checkPart('part/' + id);
+      await checkMotion('part/' + id);
       await entry.locator('.assembly img').evaluate((img) => img.decode());
     } else if (kind === 'journal') {
       await page.waitForFunction(
         () =>
           document.activeElement.querySelector('.photo img')?.naturalWidth > 0,
       );
-      assert.equal(await entry.locator('.ink-trace path').count(), 2);
-      assert(await entry.locator('.clasp').isVisible());
+      const sheet = entry.locator('.exhibit');
+      assert.match(
+        await sheet.getAttribute('data-trace'),
+        /^[0-9a-z]{53}\/[0-9a-z]{53}$/,
+      );
+      assert(await sheet.getAttribute('data-print'));
+      await checkMotion('journal/' + id);
+      assert(await sheet.locator('canvas').isVisible());
     } else {
       await entry.locator('.star i').evaluate(async (icon) => {
         const star = new Image();

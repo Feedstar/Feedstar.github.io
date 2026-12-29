@@ -6,6 +6,36 @@ import { readFile, readdir } from 'node:fs/promises';
 import sharp from 'sharp';
 import traces from '../src/data/curves.json' with { type: 'json' };
 
+// Measure the silhouette inside the canvas. Moving a flat rectangle along
+// the rope or rotating its wrapper cannot produce a changing curved edge.
+async function checkPaper(page) {
+  const sheet = page.locator('.entry').first().locator('.exhibit[data-drawn]');
+  await sheet.waitFor();
+  assert(await sheet.locator('.note-print').isHidden());
+  const shapes = new Set();
+  for (let i = 0; i < 9; i++) {
+    const edge = await sheet.locator('canvas').evaluate((canvas) => {
+      const { width, height } = canvas;
+      const pixels = canvas
+        .getContext('2d')
+        .getImageData(0, 0, width, height).data;
+      const ys = Array.from({ length: 9 }, (_, k) => {
+        const x = Math.round(width * (0.2 + 0.075 * k));
+        let y = height - 1;
+        while (y && pixels[4 * (y * width + x) + 3] < 230) y--;
+        return y / height;
+      });
+      return ys.map((y, k) =>
+        Math.round(1000 * (y - ys[0] - ((ys[8] - ys[0]) * k) / 8)),
+      );
+    });
+    if (edge.some((y) => Math.abs(y) > 6)) shapes.add(edge.join(','));
+    if (shapes.size >= 2) return;
+    await page.waitForTimeout(135);
+  }
+  assert.fail('The pinned sheet must flex while the row travels');
+}
+
 // Two idle poses where a single invalid petal sample used to spread through
 // four bloom passes. The patch takes on the background colour, not pure black.
 export async function checkPetals(page) {
@@ -64,7 +94,7 @@ export async function checkScenes({
     const ctx = tmp.getContext('2d', { willReadFrequently: true });
     function sample(bitmap) {
       const hero = bitmap.matches('.art-canvas');
-      if (hero || bitmap.closest('.assembly')) {
+      if (hero || bitmap.closest('.assembly, [data-scene=journal] .exhibit')) {
         ctx.globalCompositeOperation = 'copy';
         ctx.drawImage(bitmap, 0, 0, 32, 32);
         const pixels = ctx.getImageData(0, 0, 32, 32).data;
@@ -235,8 +265,10 @@ export async function checkScenes({
       for (const bg of ['ink', 'paper']) {
         await switchTo(world, bg);
         await page.mouse.move(1, 1);
-        if (section === 'lab') await next(4);
+        if (section !== 'docs') await next(4);
         else await changed(await snapshot());
+        if (section === 'journal' && world === 'bloom' && bg === 'ink')
+          await checkPaper(page);
         await click('.stage-play');
         assert.equal(
           await page.locator('.archive').getAttribute('data-paused'),
@@ -248,7 +280,7 @@ export async function checkScenes({
         assert.equal(await count(), stop);
         assert.equal(await snapshot(), positions, section + ' paused');
         await click('.stage-play');
-        if (section === 'lab') await next(4);
+        if (section !== 'docs') await next(4);
         else await changed(await snapshot());
       }
     }
@@ -265,7 +297,7 @@ export async function checkScenes({
   console.log(
     'PASS:',
     frames,
-    'workpiece frames, 18 archive combinations, pause, resume and disposal.',
+    'workpiece and journal frames, 18 archive combinations, pause, resume and disposal.',
   );
 
   await visit('/about/');
@@ -369,40 +401,28 @@ export async function checkScenes({
           }),
         ),
       );
-    } else if (url === '/journal/') {
-      // The print is drawn on a flexible 2D sheet, including without WebGL.
-      const leaf = '.entry:not([data-out])[data-paged] .leaf';
-      await visible(leaf);
-      const print = await page
-        .locator(leaf)
-        .first()
-        .evaluate(async (canvas) => {
-          await canvas.closest('.entry').querySelector('.photo img').decode();
-          const { width: w, height: h } = canvas;
-          const ctx = canvas.getContext('2d');
-          const pixels = ctx.getImageData(
-            w * 0.3,
-            h * 0.15,
-            w * 0.4,
-            h * 0.22,
-          ).data;
-          let low = 255,
-            high = 0;
-          for (let i = 0; i < pixels.length; i += 4) {
-            low = Math.min(low, pixels[i + 1]);
-            high = Math.max(high, pixels[i + 1]);
-          }
-          return high - low;
-        });
-      assert(print > 35, 'No photograph painted on the note without WebGL');
     } else {
       const selector =
-        url === '/' ? '.static-frame' : '.entry[data-current] .assembly img';
+        url === '/'
+          ? '.static-frame'
+          : url === '/journal/'
+            ? '.entry:not([data-out]) .exhibit .photo img'
+            : '.entry[data-current] .assembly img';
       await visible(selector);
       await page
         .locator(selector)
         .first()
         .evaluate((img) => img.decode());
+      if (url === '/journal/') {
+        const sheet = page.locator('.entry').first().locator('.note-print');
+        await sheet.waitFor();
+        assert.deepEqual(
+          await sheet
+            .locator('polyline')
+            .evaluateAll((lines) => lines.map((line) => line.points.length)),
+          [53, 53],
+        );
+      }
     }
     if (url !== '/') {
       const at = await snapshot();

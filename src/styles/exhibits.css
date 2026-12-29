@@ -103,6 +103,37 @@
 [data-world='eclipse'] .exhibit[data-exhibit^='journal/'] .photo {
   outline-color: #edd5ac;
 }
+/* While loading or with animation disabled, frame the native photograph
+   with the same measured curves. No canvas updates or GPU required. */
+.note-print {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 78%;
+  pointer-events: none;
+  --sheet: #f5f0de;
+  --pen: #c05a2a;
+  color: #143638;
+}
+[data-world='resonance'] .note-print {
+  --sheet: #164b98;
+  --pen: #ffb975;
+  color: #e4f5ff;
+}
+[data-world='eclipse'] .note-print {
+  --sheet: #f5e7c9;
+  color: #4c2e23;
+}
+.archive-journal[data-layout='gallery'] .exhibit:not([data-drawn]) .note-print {
+  display: block;
+}
+.archive-journal[data-layout='gallery'] .exhibit .photo {
+  outline: none;
+  border-radius: 0;
+  height: 77%;
+  width: 77%;
+}
 .exhibit[data-exhibit^='docs/'] .photo {
   border-radius: 4px;
   width: 80%;

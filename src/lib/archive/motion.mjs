@@ -5,6 +5,20 @@ export const ease = (t) => t * t * (3 - 2 * t);
 export const damp = (from, to, rate, dt) =>
   to + (from - to) * Math.exp(-rate * dt);
 
+// The lazy cover renderer reads the same drag springs as the rope.
+// No per-frame DOM events or style reads are needed to drive the mesh.
+export const noteTracks = new WeakMap();
+
+// Update every position and animation clock, but share the drawing budget
+// on slow displays. Give the active rope first choice without starving the
+// rest. A constant batch size avoids reallocating the atlas on odd counts.
+export function noteBatch(items, now, limit) {
+  if (items.length <= limit) return items;
+  const rank = (item) => (now - item.painted) * (item.active ? 3 : 1);
+  items.sort((a, b) => rank(b) - rank(a));
+  return items.slice(0, limit);
+}
+
 // Velocity is measured in item intervals per second, independent of screen
 // size and pointer event frequency. An exact exponential coast also gives
 // a reproducible stopping distance on 60 Hz and 144 Hz displays.
@@ -95,7 +109,8 @@ export class Track {
     if (pendulum) {
       // Two damped modes. The clip turns first and the free end sweeps
       // past it on braking or reversal. Small substeps also cover slow frames.
-      const deflection = clamp(-(this.velocity + this.cruise) * 1.1, -5, 5);
+      // During automatic travel the cover has its own breeze, as on the home page.
+      const deflection = clamp(-this.velocity * 1.1, -5, 5);
       for (let left = dt; left > 0; left -= 1 / 120) {
         const h = Math.min(1 / 120, left);
         this.angular +=

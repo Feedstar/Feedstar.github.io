@@ -60,38 +60,57 @@ const offsets = () =>
       },
     ),
   );
-// Read the actual lower edge in canvas space. Translating or rotating a
-// rigid card cannot change this profile.
-const paperEdge = () =>
-  page
-    .locator('.entry')
-    .first()
-    .locator('.leaf')
-    .evaluate((canvas) => {
-      const ctx = canvas.getContext('2d');
-      const { width, height } = canvas;
-      return [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((x) => {
-        const col = ctx.getImageData(Math.round(width * x), 0, 1, height).data;
-        let y = height - 1;
-        while (y > 0 && col[4 * y + 3] < 128) y--;
-        return y;
-      });
-    });
 async function checkTransport(kind) {
-  let edge;
   if (kind === 'journal') {
-    await page.locator('.entry').first().locator('.leaf').waitFor();
-    edge = await paperEdge();
+    const card = page.locator('.entry').first();
+    await card.locator('.photo img').evaluate((img) => img.decode());
+    const shape = await card.evaluate((link) => {
+      const box = link.querySelector('.exhibit').getBoundingClientRect();
+      const caption = link.querySelector('h2').getBoundingClientRect();
+      const root = link.closest('.archive');
+      return {
+        aspect: box.width / box.height,
+        gap: caption.top - box.bottom,
+        canvases: link.querySelectorAll('canvas').length,
+        overlays: ['::before', '::after'].some(
+          (pseudo) =>
+            getComputedStyle(link.querySelector('.photo'), pseudo).content !==
+            'none',
+        ),
+        fullSizeEffects: ['::before', '::after'].some((pseudo) => {
+          const css = getComputedStyle(root, pseudo);
+          return (
+            css.content !== 'none' &&
+            css.display !== 'none' &&
+            (css.backgroundImage.includes('radial-gradient') ||
+              css.maskImage !== 'none')
+          );
+        }),
+      };
+    });
+    assert.equal(
+      shape.fullSizeEffects,
+      false,
+      'Avoid repainting viewport-sized gradient layers while notes move',
+    );
+    assert.equal(
+      shape.overlays,
+      false,
+      'Keep the moving native photo free of inset shadows and overlays',
+    );
+    assert.equal(
+      shape.canvases,
+      1,
+      'Reuse the featured cover, without a second drawing surface',
+    );
     assert(
-      Math.min(...edge) > 140 && Math.max(...edge) - Math.min(...edge) >= 3,
-      'Lifted paper corners',
+      Math.abs(shape.aspect - 1.5) < 0.01 && shape.gap > 0,
+      'Same 3:2 print and separate title as on the home page',
     );
   }
   const start = await offsets();
   await page.waitForTimeout(620);
   const moved = await offsets();
-  if (edge)
-    assert.notDeepEqual(await paperEdge(), edge, 'Paper flexes as it moves');
   assert.equal(start.length, kind === 'journal' ? 3 : 1);
   for (const [i, at] of start.entries())
     assert(

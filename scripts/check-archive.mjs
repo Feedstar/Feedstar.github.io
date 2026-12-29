@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { bodies, assignStars, starGroup } from '../src/lib/archive/sky.mjs';
-import { pageShape } from '../src/lib/archive/paper.mjs';
 import {
   Track,
   nearest,
   wrap,
   lineCount,
+  noteBatch,
   placeOnLine,
 } from '../src/lib/archive/motion.mjs';
 import {
@@ -51,6 +51,25 @@ assert.notDeepEqual(
   'shuffle the next group',
 );
 assert.deepEqual([1, 5, 6, 10, 30, 31].map(lineCount), [1, 1, 2, 2, 3, 3]);
+
+// A delayed renderer should keep the sheet under the pointer responsive
+// while still updating every parked sheet, including the odd one out.
+const stack = Array.from({ length: 23 }, (_, i) => ({
+  active: i < 7,
+  painted: 0,
+  count: 0,
+}));
+for (let frame = 1; frame <= 120; frame++) {
+  const batch = noteBatch([...stack], frame, 8);
+  assert.equal(new Set(batch).size, 8);
+  for (const sheet of batch) {
+    sheet.painted = frame;
+    sheet.count++;
+  }
+}
+assert(stack.every((sheet) => sheet.count > 12));
+assert(stack[0].count > stack[22].count * 2);
+assert.equal(noteBatch(stack, 121, 23), stack);
 
 // Fling the same distance at different event and display rates.
 function coast(hz) {
@@ -104,26 +123,6 @@ for (const sign of [-1, 1]) {
   for (let i = 0; i < 300; i++) sheet.tick(1 / 60, true);
   assert.equal(sheet.tick(1 / 60, true), false);
   assert.equal(sheet.curl, 0);
-}
-for (let i = 0; i < 30; i++) {
-  for (const bend of [-1.25, 0, 1.25]) {
-    const { x, y } = pageShape(i, i * 0.37, -4.8 * bend, bend);
-    assert.equal(x(0.5, 0), 0.5);
-    assert.equal(y(0.5, 0), 0);
-    if (bend) assert((x(0.5, 1) - 0.5) * Math.sign(bend) > 0.08);
-    assert(
-      (y(0, 1) + y(1, 1)) / 2 < y(0.5, 1),
-      'The loose corners should lift',
-    );
-    for (let u = 0; u <= 1; u += 1 / 16)
-      for (let v = 0; v <= 1; v += 1 / 16) {
-        assert(
-          x(u, v) >= -0.2 && x(u, v) <= 1.2 && y(u, v) >= 0 && y(u, v) <= 1.04,
-        );
-        if (u > 0) assert(x(u, v) > x(u - 1 / 16, v));
-        if (v > 0) assert(y(u, v) > y(u, v - 1 / 16));
-      }
-  }
 }
 for (const hz of [30, 90, 120, 144]) {
   assert(Math.abs(travel(hz) - cruise) < 0.0001);
